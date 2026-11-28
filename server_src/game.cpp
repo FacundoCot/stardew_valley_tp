@@ -58,7 +58,7 @@ Game::Game(std::shared_ptr<const World> world_param,
     if (farm == nullptr) {
         throw std::invalid_argument("el mundo tiene que tener granja");
     }
-    const auto house = std::dynamic_pointer_cast<const InteriorZone>(
+    house = std::dynamic_pointer_cast<const InteriorZone>(
         world->zone(ZoneId::HOUSE_ZONE));
     if (house == nullptr) {
         throw std::invalid_argument("el mundo tiene que tener casa");
@@ -199,14 +199,14 @@ Game::MovementResult Game::move_player_unlocked(
             return MovementResult::BLOCKED;
         }
 
-        if (player.zone == ZoneId::FARM_ZONE) {
-            const CellPos pos{
-                static_cast<int>(step_x), static_cast<int>(step_y)
-            };
+        const ObjectPos pos{
+            player.zone,
+            static_cast<int>(step_x),
+            static_cast<int>(step_y)
+        };
 
-            if (has_placed_object_unlocked(pos)) {
-                return MovementResult::BLOCKED;
-            }
+        if (has_placed_object_unlocked(pos)) {
+            return MovementResult::BLOCKED;
         }
 
     }
@@ -716,10 +716,11 @@ ServerMessage Game::game_state(int client_id) const {
     msg.projectiles = projectile_snapshot(me.zone);
     msg.inventory = inventory_state(client_id);
     msg.time = time_state();
-    msg.farm_plots = farm_plots_state();
     if (me.zone == ZoneId::FARM_ZONE) {
-        msg.placed_objects = placed_objects_state();
+        msg.farm_plots = farm_plots_state();
     }
+    msg.placed_objects = placed_objects_state(me.zone);
+    msg.open_chest = chest_state(client_id, me);
     msg.multiplayer_enabled = multiplayer_enabled;
 
     return msg;
@@ -892,6 +893,7 @@ GameSaveData Game::get_save_data(const std::string& game_code, const std::string
 
     for (const auto& [pos, type] : decorations) {
         data.decorations.push_back({
+            pos.zone,
             pos.x,
             pos.y,
             type
@@ -901,6 +903,7 @@ GameSaveData Game::get_save_data(const std::string& game_code, const std::string
     for (const auto& [pos, chest] : chests) {
         ChestSaveData chest_data{};
 
+        chest_data.zone = pos.zone;
         chest_data.x = pos.x;
         chest_data.y = pos.y;
 
@@ -986,14 +989,20 @@ void Game::restore_save_data(const GameSaveData& data) {
     }
 
     for (const auto& saved : data.decorations) {
-        if (!is_decoration(saved.type) || !can_place_object_unlocked(saved.x, saved.y)) {
+        const ObjectPos pos{saved.zone, saved.x, saved.y};
+
+        if (!is_decoration(saved.type) ||
+            !can_place_object_unlocked(pos)) {
             throw std::runtime_error("Decoracion guardada invalida");
         }
-        decorations.emplace(CellPos{saved.x, saved.y}, saved.type);
+
+        decorations.emplace(pos, saved.type);
     }
 
     for (const auto& saved : data.chests) {
-        if (!can_place_object_unlocked(saved.x, saved.y)) {
+        const ObjectPos pos{saved.zone, saved.x, saved.y};
+
+        if (!can_place_object_unlocked(pos)) {
             throw std::runtime_error("Posicion de cofre invalida");
         }
 
@@ -1006,11 +1015,12 @@ void Game::restore_save_data(const GameSaveData& data) {
                     item_data.index,
                     item,
                     item_data.quantity)) {
-                throw std::runtime_error("Inventario de cofre invalido");
+                throw std::runtime_error(
+                    "Inventario de cofre invalido");
             }
         }
 
-        chests.emplace(CellPos{saved.x, saved.y}, std::move(chest));
+        chests.emplace(pos, std::move(chest));
     }
 }
 
@@ -1454,8 +1464,8 @@ bool Game::till_soil(int client_id, int x, int y) {
 
     CellPos pos{x, y};
 
-    if (has_placed_object_unlocked(pos)) {
-    return false;
+    if (has_placed_object_unlocked({ZoneId::FARM_ZONE, x, y})) {
+        return false;
     }
 
     bool inserted = farm_plots.emplace(pos, FarmPlot{}).second;
@@ -1805,47 +1815,66 @@ bool Game::is_decoration(ItemType type) {
     }
 }
 
-bool Game::has_placed_object_unlocked(const CellPos& pos) const {
-    return decorations.find(pos) != decorations.end() 
-           || chests.find(pos) != chests.end();
+bool Game::has_placed_object_unlocked(const ObjectPos& pos) const {
+    return decorations.find(pos) != decorations.end() ||
+           chests.find(pos) != chests.end();
 }
 
-bool Game::can_place_object_unlocked(int x, int y) const {
-    if (x < 0 || y < 0 || x >= farm->width() || y >= farm->height()) {
+bool Game::can_place_object_unlocked(const ObjectPos& pos) const {
+    const auto& [zone, x, y] = pos;
+
+    if (zone != ZoneId::FARM_ZONE &&
+        zone != ZoneId::HOUSE_ZONE) {
         return false;
     }
 
-    const size_t index = static_cast<size_t>(y) * farm->width() + x;
+    const auto area = world->zone(zone);
 
-    const Tile tile = farm->grid()[index];
+    if (x < 0 || y < 0 ||
+        x >= area->width() || y >= area->height()) {
+        return false;
+    }
+
+    const auto& grid = zone == ZoneId::FARM_ZONE
+                       ? farm->grid()
+                       : house->grid();
+
+    const size_t index =
+        static_cast<size_t>(y) * area->width() + x;
+
+    const Tile tile = grid[index];
 
     if (tile != Tile::GRASS && tile != Tile::FLOOR) {
         return false;
     }
 
-    const CellPos pos{x, y};
-
     if (has_placed_object_unlocked(pos) ||
-        farm_plots.find(pos) != farm_plots.end() ||
-        farm->portal_at(x + 0.5f, y + 0.5f)) {
+        area->portal_at(x + 0.5f, y + 0.5f)) {
         return false;
     }
 
-    // No colocar sobre camas
-    for (const auto& [bed_x, bed_y] : farm->beds()) {
-        if (std::floor(bed_x) == x &&
-            std::floor(bed_y) == y) {
+    // Validaciones exclusivas de la granja
+    if (zone == ZoneId::FARM_ZONE) {
+        if (farm_plots.find(CellPos{x, y}) != farm_plots.end() ||
+            farm->cabin().contains_cell(x, y)) {
             return false;
         }
     }
 
-    // No colocar sobre jugadores
+    // No colocar sobre la cama de la casa
+    if (zone == ZoneId::HOUSE_ZONE &&
+        static_cast<int>(shared_bed_position.first) == x &&
+        static_cast<int>(shared_bed_position.second) == y) {
+        return false;
+    }
+
+    // No colocar sobre jugadores de la misma zona
     for (const auto& entry : players) {
         const Player& player = entry.second;
 
-        if (player.zone == ZoneId::FARM_ZONE &&
-            std::floor(player.x) == x &&
-            std::floor(player.y) == y) {
+        if (player.zone == zone &&
+            static_cast<int>(player.x) == x &&
+            static_cast<int>(player.y) == y) {
             return false;
         }
     }
@@ -1853,9 +1882,9 @@ bool Game::can_place_object_unlocked(int x, int y) const {
     // No bloquear posiciones de llegada de portales
     for (const auto& entry : world->zones_data()) {
         for (const Portal& portal : entry.second->get_portals()) {
-            if (portal.destination == ZoneId::FARM_ZONE &&
-                std::floor(portal.arrival.first) == x &&
-                std::floor(portal.arrival.second) == y) {
+            if (portal.destination == zone &&
+                static_cast<int>(portal.arrival.first) == x &&
+                static_cast<int>(portal.arrival.second) == y) {
                 return false;
             }
         }
@@ -1879,20 +1908,21 @@ bool Game::place_object(int client_id, int x, int y) {
 
     Player& player = players.at(client_it->second);
 
-    if (player.zone != ZoneId::FARM_ZONE ||
-        player.unconscious) {
+    if (player.unconscious) {
         return false;
     }
 
-    if (!can_place_object_unlocked(x, y)) {
+    const ObjectPos pos{player.zone, x, y};
+
+    if (!can_place_object_unlocked(pos)) {
         return false;
     }
 
     const int player_x =
-        static_cast<int>(std::floor(player.x));
+        static_cast<int>(player.x);
 
     const int player_y =
-        static_cast<int>(std::floor(player.y));
+        static_cast<int>(player.y);
 
     if (std::abs(player_x - x) > 1 ||
         std::abs(player_y - y) > 1) {
@@ -1908,10 +1938,7 @@ bool Game::place_object(int client_id, int x, int y) {
         return false;
     }
 
-    const ItemType type =
-        slots[slot]->get_item().get_type();
-
-    const CellPos pos{x, y};
+    const ItemType type = slots[slot]->get_item().get_type();
 
     if (type == ItemType::CHEST) {
         chests.try_emplace(pos);
@@ -1936,12 +1963,16 @@ bool Game::place_object(int client_id, int x, int y) {
     return true;
 }
 
-std::vector<PlacedObjectState> Game::placed_objects_state() const {
+std::vector<PlacedObjectState> Game::placed_objects_state(ZoneId zone) const {
     std::vector<PlacedObjectState> result;
 
     result.reserve(decorations.size() + chests.size());
 
     for (const auto& [pos, type] : decorations) {
+        if (pos.zone != zone) {
+            continue;
+        }
+
         result.push_back({
             static_cast<uint16_t>(pos.x),
             static_cast<uint16_t>(pos.y),
@@ -1950,7 +1981,11 @@ std::vector<PlacedObjectState> Game::placed_objects_state() const {
     }
 
     for (const auto& entry : chests) {
-        const CellPos& pos = entry.first;
+        const ObjectPos& pos = entry.first;
+
+        if (pos.zone != zone) {
+            continue;
+        }
 
         result.push_back({
             static_cast<uint16_t>(pos.x),
@@ -1962,16 +1997,17 @@ std::vector<PlacedObjectState> Game::placed_objects_state() const {
     return result;
 }
 
-bool Game::near_chest_unlocked(const Player& player, const CellPos& pos) const {
+bool Game::near_chest_unlocked(const Player& player, const ObjectPos& pos) const {
 
-    if (player.zone != ZoneId::FARM_ZONE) {
+    if (player.zone != pos.zone) {
         return false;
     }
 
     const int player_x = static_cast<int>(player.x);
     const int player_y = static_cast<int>(player.y);
 
-    return std::abs(player_x - pos.x) <= 1 && std::abs(player_y - pos.y) <= 1;
+    return std::abs(player_x - pos.x) <= 1 &&
+           std::abs(player_y - pos.y) <= 1;
 }
 
 bool Game::close_chest_unlocked(int client_id) {
@@ -2005,7 +2041,7 @@ bool Game::open_chest(int client_id, int x, int y) {
 
     Player& player = players.at(client_it->second);
 
-    const CellPos pos{x, y};
+    const ObjectPos pos{player.zone, x, y};
 
     if (player.unconscious || !near_chest_unlocked(player, pos)) {
         return false;
@@ -2111,4 +2147,45 @@ bool Game::withdraw_item(int client_id, int slot_index, RemoveMode mode) {
     }
 
     return chest->storage.transfer_item(player.inventory, slot_index, mode);
+}
+
+// optional ya que nuestro open_chest espera optional
+std::optional<ChestState> Game::chest_state(int client_id, const Player& player) const {
+
+    if (clock.is_finished() || player.unconscious) {
+        return std::nullopt;
+    }
+
+    for (const auto& [pos, chest] : chests) {
+        if (chest.get_opened_by() != client_id ||
+            !near_chest_unlocked(player, pos)) {
+            continue;
+        }
+
+        ChestState state{};
+
+        state.cell_x = static_cast<uint16_t>(pos.x);
+        state.cell_y = static_cast<uint16_t>(pos.y);
+
+        const auto& stacks = chest.storage.get_stacks();
+
+        for (size_t i = 0; i < stacks.size(); ++i) {
+            if (!stacks[i]) {
+                continue;
+            }
+
+            const Stack& stack = *stacks[i];
+
+            state.slot_vector.push_back({
+                static_cast<uint8_t>(i),
+                stack.get_item().get_type(),
+                stack.get_item().get_quality(),
+                static_cast<uint8_t>(stack.get_quantity())
+            });
+        }
+
+        return state;
+    }
+
+    return std::nullopt;
 }

@@ -134,6 +134,10 @@ std::optional<Stack> Storage::remove_item(int index, RemoveMode mode) {
     const int current = stack.get_quantity();
     const int to_remove = quantity_to_remove(current, mode);
 
+    if (to_remove == 0) {
+        return std::nullopt;
+    }
+
     // creo el stack a devolver con lo que saque
     Stack removed(stack.get_item(), to_remove);
 

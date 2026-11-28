@@ -349,3 +349,37 @@ void GameManager::place_object(int client_id, int x, int y) {
         send_system_message(client_id, "You cannot place this object here");
     }
 }
+
+void GameManager::open_chest(int client_id, int x, int y) {
+    if (game->open_chest(client_id, x, y)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot open this chest");
+    }
+}
+
+void GameManager::close_chest(int client_id) {
+    if (game->close_chest(client_id)) {
+        send_state();
+    }
+}
+
+void GameManager::deposit_item(
+        int client_id, int slot_index, RemoveMode mode) {
+
+    if (game->deposit_item(client_id, slot_index, mode)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot deposit item");
+    }
+}
+
+void GameManager::withdraw_item(
+        int client_id, int slot_index, RemoveMode mode) {
+
+    if (game->withdraw_item(client_id, slot_index, mode)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot withdraw item");
+    }
+}

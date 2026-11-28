@@ -180,4 +180,42 @@ public:
     void execute(GameActionHandler& handler) const override;
 };
 
+class OpenChestAction : public ClientAction {
+private:
+    int x;
+    int y;
+
+public:
+    OpenChestAction(int x, int y);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class CloseChestAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DepositItemAction : public ClientAction {
+private:
+    int slot_index;
+    RemoveMode mode;
+
+public:
+    DepositItemAction(int slot_index, RemoveMode mode);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class WithdrawItemAction : public ClientAction {
+private:
+    int slot_index;
+    RemoveMode mode;
+
+public:
+    WithdrawItemAction(int slot_index, RemoveMode mode);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
 #endif

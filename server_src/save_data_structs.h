@@ -17,12 +17,14 @@ struct ItemSaveData {
 };
 
 struct DecorationSaveData {
+    ZoneId zone;
     int x;
     int y;
     ItemType type;
 };
 
 struct ChestSaveData {
+    ZoneId zone;
     int x;
     int y;
     std::vector<ItemSaveData> inventory;

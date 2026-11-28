@@ -7,9 +7,11 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <optional>
 #include "character_appearance.h"
 #include "item_types.h"
 #include "zone.h"
+#include "merchant_pos.h"
 
 enum class DayFinished : uint8_t {
     NOT_FINISHED = 0,
@@ -149,6 +151,12 @@ struct InventorySlotState {
     uint8_t quantity;
 };
 
+struct ChestState {
+    uint16_t cell_x;
+    uint16_t cell_y;
+    std::vector<InventorySlotState> slot_vector;
+};
+
 struct InventoryState {
     uint32_t coins = 0;
     uint8_t selected_slot = 0;
@@ -215,6 +223,7 @@ struct ServerMessage {
   std::vector<uint8_t> world_info;
   std::vector<FarmPlotState> farm_plots;
   std::vector<PlacedObjectState> placed_objects;
+  std::optional<ChestState> open_chest;
   bool multiplayer_enabled = false;
 };
 
@@ -240,6 +249,8 @@ struct ClientMessage {
   uint8_t slot_index = 0;
   uint16_t target_cell_x = 0; //posiciones en las que el jugador
   uint16_t target_cell_y = 0; //quiere realizar la accion
+  RemoveMode remove_mode = RemoveMode::ONE;
+  MerchantType merchant = MerchantType::PIERRE;
 };
 
 #endif

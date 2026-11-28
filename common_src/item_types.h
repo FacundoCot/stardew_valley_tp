@@ -60,10 +60,10 @@ enum class ItemType : uint8_t {
     BEAM
 };
 
-enum class RemoveMode {
-    ONE,
-    HALF,
-    ALL
+enum class RemoveMode : uint8_t {
+    ONE = 0,
+    HALF = 1,
+    ALL = 2
 };
 
 #endif

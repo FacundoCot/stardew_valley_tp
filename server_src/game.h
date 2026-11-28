@@ -46,6 +46,25 @@ inline bool is_weakened(int health, int max_health) {
     return health > 0 && health * 100 <= max_health * WEAKENED_HEALTH_PERCENT;
 }
 
+struct ObjectPos {
+    ZoneId zone;
+    int x;
+    int y;
+
+    // es necesario esto ya que lo voy a usar como clave de un map
+    bool operator<(const ObjectPos& other) const {
+        if (zone != other.zone) {
+            return zone < other.zone;
+        }
+
+        if (x != other.x) {
+            return x < other.x;
+        }
+
+        return y < other.y;
+    }
+};
+
 struct Player {
     float x;
     float y;
@@ -82,6 +101,7 @@ private:
 
     std::shared_ptr<const World> world;
     std::shared_ptr<const FarmZone> farm;
+    std::shared_ptr<const InteriorZone> house;
     std::pair<float, float> shared_bed_position;
     GameConfig config;
     EnemyConfig enemy_config;
@@ -101,8 +121,8 @@ private:
     mutable std::mutex mtx;
     Queue<std::shared_ptr<ClientAction>> actions;
     std::map<CellPos, FarmPlot> farm_plots;
-    std::map<CellPos, ItemType> decorations;
-    std::map<CellPos, Chest> chests;
+    std::map<ObjectPos, ItemType> decorations;
+    std::map<ObjectPos, Chest> chests;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -139,16 +159,16 @@ private:
     void update_robin_catalog_unlocked();
 
     //interacciones con objetos
-    bool is_in_own_bed_unlocked(const std::string& player_name, const Player& player) const;
-    bool has_placed_object_unlocked(const CellPos& pos) const;
-    bool can_place_object_unlocked(int x, int y) const;
+    bool has_placed_object_unlocked(const ObjectPos& pos) const;
+    bool can_place_object_unlocked(const ObjectPos& pos) const;
     bool is_decoration(ItemType type);
-    std::vector<PlacedObjectState> placed_objects_state() const;
+    std::vector<PlacedObjectState> placed_objects_state(ZoneId zone) const;
     //cofres
-    bool near_chest_unlocked(const Player& player, const CellPos& pos) const;
+    bool near_chest_unlocked(const Player& player, const ObjectPos& pos) const;
     bool close_chest_unlocked(int client_id);
     void close_unavailable_chests_unlocked();
     Chest* get_open_chest_unlocked(int client_id, const Player& player);
+    std::optional<ChestState> chest_state(int client_id, const Player& player) const;
 
 public:
     explicit Game(std::shared_ptr<const World> world, const GameConfig& config,
