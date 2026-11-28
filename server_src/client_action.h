@@ -218,4 +218,14 @@ public:
     void execute(GameActionHandler& handler) const override;
 };
 
+class CollectAnimalProductAction : public ClientAction {
+private:
+    int animal_id;
+
+public:
+    explicit CollectAnimalProductAction(int animal_id);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
 #endif

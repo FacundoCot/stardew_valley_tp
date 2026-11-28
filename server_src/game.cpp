@@ -13,6 +13,8 @@
 #include "common_src/village_zone.h"
 #include "vampire.h"
 #include <iostream>
+#include "cow.h"
+#include "chicken.h"
 
 namespace {
     const float PLAYER_STEP = 1.0f;
@@ -480,6 +482,17 @@ bool Game::update(float dt) {
         }
     }
 
+    for (auto& [id, animal] : animals) {
+        auto next = animal->next_position(dt, rng);
+
+        if (next && can_place_object_unlocked(
+                {ZoneId::FARM_ZONE, next->x, next->y})) {
+
+            animal->move_to(*next);
+            changed = true;
+        }
+    }
+
     projectiles.erase(std::remove_if(projectiles.begin(), projectiles.end(),
         [&](const std::unique_ptr<Projectile>& projectile) {
             changed = true;
@@ -815,6 +828,7 @@ ServerMessage Game::game_state(int client_id) const {
     msg.time = time_state();
     if (me.zone == ZoneId::FARM_ZONE) {
         msg.farm_plots = farm_plots_state();
+        msg.animals = animal_snapshot();
     }
     msg.placed_objects = placed_objects_state(me.zone);
     msg.open_chest = chest_state(client_id, me);
@@ -883,6 +897,10 @@ bool Game::start_next_day_game() {
         entry.second.advance_day();
     }
 
+    for (auto& [id, animal] : animals) {
+        animal->advance_day();
+    }
+
     clock.start_next_day();
     update_robin_catalog_unlocked();
     ready_clients.clear();
@@ -926,68 +944,83 @@ bool Game::name_to_client_id(int& client_id, const std::string& player_name) con
     return false;
 }
 
-GameSaveData Game::get_save_data(const std::string& game_code, const std::string& game_name, 
-    const std::string& owner_name, const std::string& world_name, bool multiplayer) const {
-    std::lock_guard<std::mutex> lock(mtx);
+std::vector<ItemSaveData> Game::save_inventory(const Storage& storage) const {
+    std::vector<ItemSaveData> items;
 
-    GameSaveData data;
-    data.game_code = game_code;
-    data.game_name = game_name;
-    data.owner_name = owner_name;
-    data.world_name = world_name;
-    data.multiplayer = multiplayer;
-    data.day = clock.get_day();
+    const auto& stacks = storage.get_stacks();
 
-    for (const auto& [player_name, player] : players) {
-        PlayerSaveData player_data;
-        player_data.name = player_name;
-        player_data.appearance = player.appearance;
-        player_data.x = player.x;
-        player_data.y = player.y;
-        player_data.health = player.health;
-        player_data.energy = player.energy;
-        player_data.coins = player.coins;
-        player_data.zone = player.zone;
-        player_data.bed_index = 0;
-        player_data.selected_slot = player.selected_slot;
-
-        const auto& stacks = player.inventory.get_stacks();
-
-        for (size_t i = 0; i < stacks.size(); i++) {
-            if (!stacks[i]) {
-                continue;
-            }
-
-            const Stack& stack = *stacks[i];
-
-            ItemSaveData item_data;
-            item_data.type = stack.get_item().get_type();
-            item_data.quality = stack.get_item().get_quality();
-            item_data.quantity = stack.get_quantity();
-            item_data.index = static_cast<int>(i);
-
-            player_data.inventory.push_back(item_data);
+    for (size_t i = 0; i < stacks.size(); ++i) {
+        if (!stacks[i]) {
+            continue;
         }
 
-        data.players.push_back(player_data);
+        const Stack& stack = *stacks[i];
+
+        items.push_back({
+            stack.get_item().get_type(),
+            stack.get_item().get_quality(),
+            stack.get_quantity(),
+            static_cast<int>(i)
+        });
     }
 
-    for (const auto& [pos, plot] : farm_plots) {
-        FarmPlotSaveData plot_data{};
+    return items;
+}
 
-        plot_data.x = pos.x;
-        plot_data.y = pos.y;
+void Game::restore_inventory(Storage& storage,
+                       const std::vector<ItemSaveData>& items,
+                       const char* error_message) {
+
+    for (const auto& saved : items) {
+        Item item(saved.type, saved.quality);
+
+        if (!storage.place_item(
+                saved.index, item, saved.quantity)) {
+            throw std::runtime_error(error_message);
+        }
+    }
+}
+
+void Game::save_players(GameSaveData& data) const {
+    for (const auto& [player_name, player] : players) {
+        PlayerSaveData saved;
+
+        saved.name = player_name;
+        saved.appearance = player.appearance;
+        saved.x = player.x;
+        saved.y = player.y;
+        saved.health = player.health;
+        saved.energy = player.energy;
+        saved.coins = player.coins;
+        saved.zone = player.zone;
+        saved.bed_index = 0;
+        saved.selected_slot = player.selected_slot;
+
+        saved.inventory = save_inventory(player.inventory);
+
+        data.players.push_back(std::move(saved));
+    }
+}
+
+void Game::save_farm_plots(GameSaveData& data) const {
+    for (const auto& [pos, plot] : farm_plots) {
+        FarmPlotSaveData saved{};
+
+        saved.x = pos.x;
+        saved.y = pos.y;
 
         const Crop* crop = plot.get_crop();
 
         if (crop) {
-            plot_data.has_crop = true;
-            plot_data.crop = crop->get_save_data();
+            saved.has_crop = true;
+            saved.crop = crop->get_save_data();
         }
 
-        data.farm_plots.push_back(plot_data);
+        data.farm_plots.push_back(saved);
     }
+}
 
+void Game::save_decorations(GameSaveData& data) const {
     for (const auto& [pos, type] : decorations) {
         data.decorations.push_back({
             pos.zone,
@@ -996,37 +1029,195 @@ GameSaveData Game::get_save_data(const std::string& game_code, const std::string
             type
         });
     }
+}
 
+void Game::save_chests(GameSaveData& data) const {
     for (const auto& [pos, chest] : chests) {
-        ChestSaveData chest_data{};
+        ChestSaveData saved{};
 
-        chest_data.zone = pos.zone;
-        chest_data.x = pos.x;
-        chest_data.y = pos.y;
+        saved.zone = pos.zone;
+        saved.x = pos.x;
+        saved.y = pos.y;
 
-        const auto& stacks = chest.storage.get_stacks();
+        saved.inventory = save_inventory(chest.storage);
 
-        for (size_t i = 0; i < stacks.size(); ++i) {
-            if (!stacks[i]) {
-                continue;
-            }
+        data.chests.push_back(std::move(saved));
+    }
+}
 
-            const Stack& stack = *stacks[i];
+void Game::save_animals(GameSaveData& data) const {
+    for (const auto& [id, animal] : animals) {
+        AnimalSaveData saved;
 
-            chest_data.inventory.push_back({
-                stack.get_item().get_type(),
-                stack.get_item().get_quality(),
-                stack.get_quantity(),
-                static_cast<int>(i)
-            });
+        CellPos pos = animal->get_position();
+        CellPos spawn = animal->get_spawn_position();
+
+        saved.id = id;
+        saved.type = animal->get_type();
+
+        saved.x = pos.x;
+        saved.y = pos.y;
+
+        saved.spawn_x = spawn.x;
+        saved.spawn_y = spawn.y;
+
+        saved.days_without_production =
+            animal->get_days_without_production();
+
+        saved.pending_products =
+            animal->get_pending_products();
+
+        data.animals.push_back(saved);
+    }
+}
+
+void Game::restore_players(const GameSaveData& data) {
+    for (const auto& saved : data.players) {
+        float x = saved.x;
+        float y = saved.y;
+        ZoneId zone = saved.zone;
+
+        if (!world->is_walkable(zone, x, y)) {
+            x = shared_bed_position.first;
+            y = shared_bed_position.second;
+            zone = ZoneId::HOUSE_ZONE;
         }
 
-        data.chests.push_back(std::move(chest_data));
-    }
+        Player player(
+            x,
+            y,
+            saved.health,
+            saved.energy,
+            saved.coins,
+            zone,
+            saved.appearance
+        );
 
-        return data;
-    }
+        player.selected_slot = saved.selected_slot;
 
+        restore_inventory(
+            player.inventory,
+            saved.inventory,
+            "Inventario guardado invalido"
+        );
+
+        players.emplace(saved.name, std::move(player));
+    }
+}
+
+void Game::restore_farm_plots(const GameSaveData& data) {
+    for (const auto& saved : data.farm_plots) {
+        FarmPlot plot;
+
+        if (saved.has_crop) {
+            plot.restore_crop(saved.crop);
+        }
+
+        farm_plots.emplace(
+            CellPos{saved.x, saved.y}, plot
+        );
+    }
+}
+
+void Game::restore_decorations(const GameSaveData& data) {
+    for (const auto& saved : data.decorations) {
+        const ObjectPos pos{
+            saved.zone,
+            saved.x,
+            saved.y
+        };
+
+        if (!is_decoration(saved.type) ||
+            !can_place_object_unlocked(pos)) {
+
+            throw std::runtime_error(
+                "Decoracion guardada invalida");
+        }
+
+        decorations.emplace(pos, saved.type);
+    }
+}
+
+void Game::restore_chests(const GameSaveData& data) {
+    for (const auto& saved : data.chests) {
+        const ObjectPos pos{
+            saved.zone,
+            saved.x,
+            saved.y
+        };
+
+        if (!can_place_object_unlocked(pos)) {
+            throw std::runtime_error(
+                "Posicion de cofre invalida");
+        }
+
+        Chest chest;
+
+        restore_inventory(
+            chest.storage,
+            saved.inventory,
+            "Inventario de cofre invalido"
+        );
+
+        chests.emplace(pos, std::move(chest));
+    }
+}
+
+void Game::restore_animals(const GameSaveData& data) {
+    for (const auto& saved : data.animals) {
+        CellPos spawn{saved.spawn_x, saved.spawn_y};
+
+        std::unique_ptr<Animal> animal;
+
+        if (saved.type == AnimalType::COW) {
+            animal = std::make_unique<Cow>(spawn, config.cow_production_days);
+
+        } else if (saved.type == AnimalType::CHICKEN) {
+            animal = std::make_unique<Chicken>(spawn, config.chicken_production_days);
+
+        } else {
+            throw std::runtime_error("Tipo de animal invalido");
+        }
+
+        animal->restore_state(
+            {saved.x, saved.y},
+            saved.days_without_production,
+            saved.pending_products
+        );
+
+        animals.emplace(saved.id, std::move(animal));
+
+        if (saved.id >= next_animal_id) {
+            next_animal_id = saved.id + 1;
+        }
+    }
+}
+
+GameSaveData Game::get_save_data(const std::string& game_code,
+                                const std::string& game_name,
+                                const std::string& owner_name,
+                                const std::string& world_name,
+                                bool multiplayer) const {
+
+    std::lock_guard<std::mutex> lock(mtx);
+
+    GameSaveData data;
+
+    data.game_code = game_code;
+    data.game_name = game_name;
+    data.owner_name = owner_name;
+    data.world_name = world_name;
+    data.multiplayer = multiplayer;
+    data.day = clock.get_day();
+
+    save_players(data);
+    save_farm_plots(data);
+    save_decorations(data);
+    save_chests(data);
+    save_animals(data);
+
+    return data;
+}
 
 void Game::restore_save_data(const GameSaveData& data) {
     std::lock_guard<std::mutex> lock(mtx);
@@ -1037,88 +1228,21 @@ void Game::restore_save_data(const GameSaveData& data) {
     farm_plots.clear();
     decorations.clear();
     chests.clear();
+    animals.clear();
+
+    next_animal_id = 0;
 
     clock = GameClock(data.day, config.day_duration_seconds);
+
     update_robin_catalog_unlocked();
+
     multiplayer_enabled = data.multiplayer;
 
-    for (const PlayerSaveData& saved_player : data.players) {
-        float x = saved_player.x;
-        float y = saved_player.y;
-        ZoneId zone = saved_player.zone;
-        if (!world->is_walkable(zone, x, y)) {
-            x = shared_bed_position.first;
-            y = shared_bed_position.second;
-            zone = ZoneId::HOUSE_ZONE;
-        }
-        Player player(
-            x,
-            y,
-            saved_player.health,
-            saved_player.energy,
-            saved_player.coins,
-            zone,
-            saved_player.appearance
-        );
-        // se hacen aparte porque no son parte del constructor de player
-        player.selected_slot = saved_player.selected_slot;
-
-        for (const ItemSaveData& saved_item : saved_player.inventory) {
-            Item item(saved_item.type, saved_item.quality);
-
-            if (!player.inventory.place_item(
-                    saved_item.index, item, saved_item.quantity)) {
-                throw std::runtime_error("Inventario guardado invalido");
-            }
-        }
-
-        players.emplace(saved_player.name, std::move(player));
-    }
-
-    for (const FarmPlotSaveData& saved_plot : data.farm_plots) {
-        FarmPlot plot;
-
-        if (saved_plot.has_crop) {
-            plot.restore_crop(saved_plot.crop);
-        }
-
-        farm_plots.emplace(CellPos{saved_plot.x, saved_plot.y}, plot);
-    }
-
-    for (const auto& saved : data.decorations) {
-        const ObjectPos pos{saved.zone, saved.x, saved.y};
-
-        if (!is_decoration(saved.type) ||
-            !can_place_object_unlocked(pos)) {
-            throw std::runtime_error("Decoracion guardada invalida");
-        }
-
-        decorations.emplace(pos, saved.type);
-    }
-
-    for (const auto& saved : data.chests) {
-        const ObjectPos pos{saved.zone, saved.x, saved.y};
-
-        if (!can_place_object_unlocked(pos)) {
-            throw std::runtime_error("Posicion de cofre invalida");
-        }
-
-        Chest chest;
-
-        for (const auto& item_data : saved.inventory) {
-            Item item(item_data.type, item_data.quality);
-
-            if (!chest.storage.place_item(
-                    item_data.index,
-                    item,
-                    item_data.quantity)) {
-                throw std::runtime_error(
-                    "Inventario de cofre invalido");
-            }
-        }
-
-        chests.emplace(pos, std::move(chest));
-    }
+    restore_players(data);
+    restore_farm_plots(data);
+    restore_decorations(data);
+    restore_chests(data);
+    restore_animals(data);
 }
 
 bool Game::select_slot(int client_id, int slot_index) {
@@ -1551,17 +1675,20 @@ bool Game::till_soil(int client_id, int x, int y) {
     }
 
     const size_t index = static_cast<size_t>(y) * farm->width() + x;
-    //verificamos que el terreno sea grass y que no este ni dentro de la cabaña
-    //ni dentro de un portal
-    if (farm->grid()[index] != Tile::GRASS 
-        || farm->cabin().contains_cell(x, y) 
+    const Tile tile = farm->grid()[index];
+
+    // Verificamos que el terreno sea apto para cultivar
+    // y que no este dentro de la cabaña ni de un portal.
+    if ((tile != Tile::GRASS && tile != Tile::FLOOR)
+        || farm->cabin().contains_cell(x, y)
         || farm->portal_at(x + 0.5f, y + 0.5f).has_value()) {
         return false;
     }
 
     CellPos pos{x, y};
 
-    if (has_placed_object_unlocked({ZoneId::FARM_ZONE, x, y})) {
+    if (has_animal_at_unlocked(pos) ||
+        has_placed_object_unlocked({ZoneId::FARM_ZONE, x, y})) {
         return false;
     }
 
@@ -1952,7 +2079,8 @@ bool Game::can_place_object_unlocked(const ObjectPos& pos) const {
 
     // Validaciones exclusivas de la granja
     if (zone == ZoneId::FARM_ZONE) {
-        if (farm_plots.find(CellPos{x, y}) != farm_plots.end() ||
+        if (has_animal_at_unlocked({x, y}) ||
+            farm_plots.find(CellPos{x, y}) != farm_plots.end() ||
             farm->cabin().contains_cell(x, y)) {
             return false;
         }
@@ -2036,6 +2164,16 @@ bool Game::place_object(int client_id, int x, int y) {
     }
 
     const ItemType type = slots[slot]->get_item().get_type();
+
+    if (type == ItemType::COW_SPAWN_EGG) {
+        return place_animal_unlocked(
+            player, slot, {x, y}, AnimalType::COW);
+    }
+
+    if (type == ItemType::CHICKEN_SPAWN_EGG) {
+        return place_animal_unlocked(
+            player, slot, {x, y}, AnimalType::CHICKEN);
+    }
 
     if (type == ItemType::CHEST) {
         chests.try_emplace(pos);
@@ -2285,4 +2423,178 @@ std::optional<ChestState> Game::chest_state(int client_id, const Player& player)
     }
 
     return std::nullopt;
+}
+
+bool Game::has_animal_at_unlocked(CellPos pos) const {
+    for (const auto& [id, animal] : animals) {
+        const CellPos current = animal->get_position();
+
+        if (current.x == pos.x && current.y == pos.y) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+int Game::count_animals_unlocked(AnimalType type) const {
+    int count = 0;
+
+    for (const auto& [id, animal] : animals) {
+        if (animal->get_type() == type) {
+            ++count;
+        }
+    }
+
+    return count;
+}
+
+bool Game::place_animal_unlocked(Player& player, int slot,
+                                 CellPos pos, AnimalType type) {
+
+    // Los animales solo pueden colocarse en la granja
+    if (player.zone != ZoneId::FARM_ZONE) {
+        return false;
+    }
+
+    int limit;
+
+    if (type == AnimalType::COW) {
+        limit = config.max_cows;
+    } else {
+        limit = config.max_chickens;
+    }
+
+    // Verifico que no se haya alcanzado el limite de animales
+    if (count_animals_unlocked(type) >= limit) {
+        return false;
+    }
+
+    // Creo el animal correspondiente
+    std::unique_ptr<Animal> animal;
+
+    if (type == AnimalType::COW) {
+        animal = std::make_unique<Cow>(pos, config.cow_production_days);
+    } else {
+        animal = std::make_unique<Chicken>(pos, config.chicken_production_days);
+    }
+
+    // Agrego el animal a la granja
+    bool inserted = animals.emplace(next_animal_id, std::move(animal)).second;
+
+    if (!inserted) {
+        return false;
+    }
+
+    // Retiro el huevo generador del inventario
+    if (!player.inventory.remove_item(slot, RemoveMode::ONE)) {
+        animals.erase(next_animal_id);
+        return false;
+    }
+
+    next_animal_id++;
+
+    return true;
+}
+
+Animal* Game::get_near_animal_unlocked(const Player& player,
+                                      int animal_id) {
+
+    if (player.zone != ZoneId::FARM_ZONE ||
+        player.unconscious || clock.is_finished()) {
+        return nullptr;
+    }
+
+    auto animal_it = animals.find(animal_id);
+
+    if (animal_it == animals.end()) {
+        return nullptr;
+    }
+
+    CellPos pos = animal_it->second->get_position();
+
+    int player_x = static_cast<int>(player.x);
+    int player_y = static_cast<int>(player.y);
+
+    if (std::abs(player_x - pos.x) > 1 ||
+        std::abs(player_y - pos.y) > 1) {
+        return nullptr;
+    }
+
+    return animal_it->second.get();
+}
+
+bool Game::collect_animal_product(int client_id, int animal_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto client_it = connected_clients.find(client_id);
+
+    if (client_it == connected_clients.end()) {
+        return false;
+    }
+
+    Player& player = players.at(client_it->second);
+
+    Animal* animal = get_near_animal_unlocked(player, animal_id);
+
+    if (!animal || !animal->has_product()) {
+        return false;
+    }
+
+    // Obtengo el costo de energia segun el animal
+    int energy_cost;
+
+    if (animal->get_type() == AnimalType::COW) {
+        energy_cost = config.milk_energy_cost;
+    } else {
+        energy_cost = config.collect_egg_energy_cost;
+    }
+
+    if (player.energy < energy_cost) {
+        return false;
+    }
+
+    Item product(animal->get_product(), Quality::BASE);
+
+    // Verifico que haya lugar en el inventario
+    if (!player.inventory.can_add_item(product, 1)) {
+        return false;
+    }
+
+    if (!animal->collect()) {
+        return false;
+    }
+
+    if (player.inventory.add_item(product, 1) != 0) {
+        throw std::logic_error("No se pudo guardar el producto animal");
+    }
+
+    player.energy -= energy_cost;
+
+    if (player.energy == 0) {
+        player.unconscious = true;
+        check_day_end_unlocked();
+    }
+
+    return true;
+}
+
+std::vector<AnimalState> Game::animal_snapshot() const {
+    std::vector<AnimalState> states;
+
+    for (const auto& [id, animal] : animals) {
+        CellPos pos = animal->get_position();
+
+        AnimalState state;
+
+        state.id = id;
+        state.type = animal->get_type();
+        state.cell_x = static_cast<uint16_t>(pos.x);
+        state.cell_y = static_cast<uint16_t>(pos.y);
+        state.has_product = animal->has_product();
+
+        states.push_back(state);
+    }
+
+    return states;
 }

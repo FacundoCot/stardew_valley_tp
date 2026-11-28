@@ -25,6 +25,8 @@ cuadro_2 = 30
 pozo = 60
 estatua = 80
 viga = 20
+vacas = 80
+gallinas = 20
 
 [precios_venta]
 frutilla = 25
@@ -37,6 +39,8 @@ plata = 50
 oro = 80
 leche = 30
 huevo = 3
+vacas = 80
+gallinas = 20
 
 [cultivos.frutilla]
 riegos_por_dia = 2
@@ -67,6 +71,8 @@ preparar_tierra = 2
 plantar = 1
 regar = 1
 cosechar = 1
+ordenar_vaca = 1
+recoger_huevo = 1
 
 [calidad_cultivos]
 minutos_riego_por_punto = 60
@@ -89,3 +95,10 @@ flame_period = 6
 flame_active_time = 2
 flame_damage = 20
 flame_max_length = 6
+[animales.vaca]
+dias_produccion = 2
+max_por_granja = 5
+
+[animales.gallina]
+dias_produccion = 1
+max_por_granja = 10

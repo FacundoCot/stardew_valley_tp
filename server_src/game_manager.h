@@ -80,6 +80,8 @@ public:
     void deposit_item(int client_id, int slot_index, RemoveMode mode) override;
 
     void withdraw_item(int client_id, int slot_index, RemoveMode mode) override;
+
+    void collect_animal_product(int client_id, int animal_id) override;
 };
 
 #endif

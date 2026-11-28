@@ -34,6 +34,7 @@ private:
   void send_placed_objects(const std::vector<PlacedObjectState>& objects);
   std::shared_ptr<ClientAction> recv_chest_transfer(ActionType action);
   void send_chest_state(const std::optional<ChestState>& chest);
+  void send_animals(const std::vector<AnimalState>& animals);
   
 public:
   explicit ServerProtocol(Socket &skt);

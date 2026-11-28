@@ -34,6 +34,8 @@ private:
   void rcv_chat_message(ServerMessage &msg);
   void rcv_placed_objects(ServerMessage &msg);
   void rcv_chest_state(ServerMessage &msg);
+  std::string serialize_collect_animal_product(const ClientMessage& msg_to_server);
+  void rcv_animals(ServerMessage& response);
 
   void recv_or_throw(void *data, unsigned int size);
 
