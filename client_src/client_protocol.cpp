@@ -125,6 +125,44 @@ std::string ClientProtocol::serialize_username(const ClientMessage &msg_to_serve
   return buffer;
 }
 
+std::string ClientProtocol::serialize_cell_action(const ClientMessage &msg_to_server) {
+
+  size_t len_msg = sizeof(uint8_t) + 2 * sizeof(uint16_t);
+  std::string buffer;
+  buffer.reserve(len_msg);
+
+  buffer += static_cast<uint8_t>(msg_to_server.type);
+  append_u16_t(buffer, msg_to_server.target_cell_x);
+  append_u16_t(buffer, msg_to_server.target_cell_y);
+
+  return buffer;
+}
+
+std::string ClientProtocol::serialize_chest_transfer(const ClientMessage &msg_to_server) {
+
+  size_t len_msg = sizeof(uint8_t) * 3;
+  std::string buffer;
+  buffer.reserve(len_msg);
+
+  buffer += static_cast<uint8_t>(msg_to_server.type);
+  buffer += msg_to_server.slot_index;
+  buffer += static_cast<uint8_t>(msg_to_server.remove_mode);
+
+  return buffer;
+}
+
+std::string ClientProtocol::serialize_interact_merchant(const ClientMessage &msg_to_server) {
+
+  size_t len_msg = sizeof(uint8_t) * 2;
+  std::string buffer;
+  buffer.reserve(len_msg);
+
+  buffer += static_cast<uint8_t>(msg_to_server.type);
+  buffer += static_cast<uint8_t>(msg_to_server.merchant);
+
+  return buffer;
+}
+
 std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   switch (msg_to_server.type) {
   case ActionType::CREATE_GAME:
@@ -156,6 +194,25 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
 
   case ActionType::ENABLE_MULTIPLAYER:
     return std::string(1, static_cast<char>(ActionType::ENABLE_MULTIPLAYER));
+
+  case ActionType::TILL_SOIL:
+  case ActionType::PLANT_SEED:
+  case ActionType::WATER_CROP:
+  case ActionType::HARVEST_CROP:
+  case ActionType::PLACE_OBJECT:
+  case ActionType::OPEN_CHEST:
+    return serialize_cell_action(msg_to_server);
+
+  case ActionType::DEPOSIT_ITEM:
+  case ActionType::WITHDRAW_ITEM:
+    return serialize_chest_transfer(msg_to_server);
+
+  case ActionType::INTERACT_MERCHANT:
+    return serialize_interact_merchant(msg_to_server);
+
+  case ActionType::CLOSE_CHEST:
+  case ActionType::ATTACK:
+    return std::string(1, static_cast<char>(msg_to_server.type));
   
   default:
     throw std::runtime_error("Error at: client_protocol: action not exists!");
@@ -271,6 +328,8 @@ ServerMessage ClientProtocol::rcv_from_server() {
     rcv_inventory(response);
     rcv_time_state(response);
     rcv_plot(response);
+    rcv_placed_objects(response);
+    rcv_chest_state(response);
 
     uint8_t multiplayer_enabled;
     recv_or_throw(&multiplayer_enabled, sizeof(uint8_t));
@@ -399,7 +458,9 @@ void ClientProtocol::rcv_time_state(ServerMessage &response) {
 
   recv_or_throw(&response.time.hour, sizeof(uint8_t));
   recv_or_throw(&response.time.minute, sizeof(uint8_t));
-  recv_or_throw(&response.time.finished, sizeof(uint8_t));
+  uint8_t finished;
+  recv_or_throw(&finished, sizeof(uint8_t));
+  response.time.finished = finished != 0;
 }
 
 void ClientProtocol::rcv_world_info(ServerMessage &response) {
@@ -439,8 +500,8 @@ PlayerState ClientProtocol::rcv_player_state() {
     recv_or_throw(&energy, sizeof(uint16_t));
     recv_or_throw(&max_energy, sizeof(uint16_t));
 
-    player.energy = htons(energy);
-    player.max_energy = htons(max_energy);
+    player.energy = ntohs(energy);
+    player.max_energy = ntohs(max_energy);
 
     uint8_t unconscious;
     recv_or_throw(&unconscious, sizeof(uint8_t));
@@ -474,10 +535,10 @@ void ClientProtocol::rcv_projectiles(ServerMessage &response) {
       uint32_t coordinate;
 
       recv_or_throw(&coordinate, sizeof(uint32_t));
-      projectil.x = ntohl(coordinate);
+      projectil.x = static_cast<int32_t>(ntohl(coordinate)) / 100.0f;
 
       recv_or_throw(&coordinate, sizeof(uint32_t));
-      projectil.y = coordinate;
+      projectil.y = static_cast<int32_t>(ntohl(coordinate)) / 100.0f;
 
       response.projectiles.push_back(projectil);
 
@@ -491,7 +552,7 @@ void ClientProtocol::rcv_plot(ServerMessage& response) {
   recv_or_throw(&plot_count_net, sizeof(uint16_t));
 
   uint16_t plot_count = ntohs(plot_count_net);
-  
+
   response.farm_plots.reserve(plot_count);
 
   for (uint16_t i = 0; i < plot_count; i++) {
@@ -502,20 +563,22 @@ void ClientProtocol::rcv_plot(ServerMessage& response) {
 
     recv_or_throw(&x, sizeof(uint16_t));
     recv_or_throw(&y, sizeof(uint16_t));
-    recv_or_throw(&grown, sizeof(uint16_t));
-    recv_or_throw(&required, sizeof(uint16_t));
 
     recv_or_throw(&has_crop, sizeof(uint8_t));
     recv_or_throw(&crop_type, sizeof(uint8_t));
+
+    recv_or_throw(&grown, sizeof(uint16_t));
+    recv_or_throw(&required, sizeof(uint16_t));
+
     recv_or_throw(&needs_water, sizeof(uint8_t));
     recv_or_throw(&ready, sizeof(uint8_t));
 
     plot.cell_x = ntohs(x);
     plot.cell_y = ntohs(y);
-    plot.days_grown = htons(grown);
-    plot.growth_days = htons(required);
+    plot.days_grown = ntohs(grown);
+    plot.growth_days = ntohs(required);
 
-    plot.has_crop = has_crop;
+    plot.has_crop = has_crop != 0;
     plot.crop_type = static_cast<ItemType>(crop_type);
     plot.needs_water = needs_water != 0;
     plot.ready_to_harvest = ready != 0;
@@ -531,4 +594,79 @@ void ClientProtocol::rcv_chat_message(ServerMessage &response) {
   response.chat.kind = static_cast<ChatKind>(kind);
   response.chat.sender = rcv_string();
   response.chat.text = rcv_string();
+}
+
+void ClientProtocol::rcv_placed_objects(ServerMessage &response) {
+  uint16_t count;
+  recv_or_throw(&count, sizeof(uint16_t));
+  count = ntohs(count);
+
+  response.placed_objects.reserve(count);
+
+  for (uint16_t i = 0; i < count; i++) {
+    PlacedObjectState object;
+
+    uint16_t x, y;
+    uint8_t type;
+
+    recv_or_throw(&x, sizeof(uint16_t));
+    recv_or_throw(&y, sizeof(uint16_t));
+    recv_or_throw(&type, sizeof(uint8_t));
+
+    object.cell_x = ntohs(x);
+    object.cell_y = ntohs(y);
+    object.type = static_cast<ItemType>(type);
+
+    response.placed_objects.push_back(object);
+  }
+}
+
+void ClientProtocol::rcv_chest_state(ServerMessage &response) {
+  uint8_t opened;
+  recv_or_throw(&opened, sizeof(uint8_t));
+
+  if (opened == 0) {
+    response.open_chest.reset();
+    return;
+  }
+
+  if (opened != 1) {
+    throw std::runtime_error("Invalid chest state.");
+  }
+
+  ChestState chest;
+
+  uint16_t x, y;
+  uint8_t count;
+
+  recv_or_throw(&x, sizeof(uint16_t));
+  recv_or_throw(&y, sizeof(uint16_t));
+  recv_or_throw(&count, sizeof(uint8_t));
+
+  if (count > 30) {
+    throw std::runtime_error("Invalid chest size.");
+  }
+
+  chest.cell_x = ntohs(x);
+  chest.cell_y = ntohs(y);
+
+  chest.slot_vector.reserve(count);
+
+  for (uint8_t i = 0; i < count; i++) {
+    InventorySlotState slot;
+
+    uint8_t type_raw, quality_raw;
+
+    recv_or_throw(&slot.index, sizeof(uint8_t));
+    recv_or_throw(&type_raw, sizeof(uint8_t));
+    recv_or_throw(&quality_raw, sizeof(uint8_t));
+    recv_or_throw(&slot.quantity, sizeof(uint8_t));
+
+    slot.type = static_cast<ItemType>(type_raw);
+    slot.quality = static_cast<Quality>(quality_raw);
+
+    chest.slot_vector.push_back(slot);
+  }
+
+  response.open_chest = std::move(chest);
 }

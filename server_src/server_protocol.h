@@ -31,6 +31,10 @@ private:
   void send_zone_id(ZoneId zone);
   void send_player_state(const PlayerState& player);
   void send_farm_plots(const std::vector<FarmPlotState>& plots);
+  void send_placed_objects(const std::vector<PlacedObjectState>& objects);
+  std::shared_ptr<ClientAction> recv_chest_transfer(ActionType action);
+  void send_chest_state(const std::optional<ChestState>& chest);
+  
 public:
   explicit ServerProtocol(Socket &skt);
 

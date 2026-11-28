@@ -19,6 +19,9 @@ private:
   std::string serialize_select_slot(const ClientMessage &msg_to_server);
   std::string serialize_username(const ClientMessage &msg_to_server);
   std::string serialize_chat(const ClientMessage &msg_to_server);
+  std::string serialize_cell_action(const ClientMessage &msg_to_server);
+  std::string serialize_chest_transfer(const ClientMessage &msg_to_server);
+  std::string serialize_interact_merchant(const ClientMessage &msg_to_server);
 
   void append_u16_t(std::string& buffer, uint16_t appearance_item);
   void serialize_appearance(const ClientMessage& msg_to_server, std::string& buffer);
@@ -29,6 +32,8 @@ private:
   void rcv_projectiles(ServerMessage &msg);
   void rcv_plot(ServerMessage &msg);
   void rcv_chat_message(ServerMessage &msg);
+  void rcv_placed_objects(ServerMessage &msg);
+  void rcv_chest_state(ServerMessage &msg);
 
   void recv_or_throw(void *data, unsigned int size);
 

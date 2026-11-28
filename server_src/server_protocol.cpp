@@ -125,7 +125,9 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
         case ActionType::TILL_SOIL:
         case ActionType::PLANT_SEED:
         case ActionType::WATER_CROP:
-        case ActionType::HARVEST_CROP: {
+        case ActionType::HARVEST_CROP:
+        case ActionType::PLACE_OBJECT:
+        case ActionType::OPEN_CHEST: {
             uint16_t network_x;
             uint16_t network_y;
 
@@ -147,11 +149,24 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
 
                 case ActionType::HARVEST_CROP:
                     return std::make_shared<HarvestCropAction>(x, y);
+                
+                case ActionType::PLACE_OBJECT:
+                    return std::make_shared<PlaceObjectAction>(x, y);
+
+                case ActionType::OPEN_CHEST:
+                    return std::make_shared<OpenChestAction>(x, y);
 
                 default:
                     throw std::runtime_error("invalid crop operation");
             }
         }
+  
+        case ActionType::CLOSE_CHEST:
+            return std::make_shared<CloseChestAction>();
+        
+        case ActionType::DEPOSIT_ITEM:
+        case ActionType::WITHDRAW_ITEM:
+            return recv_chest_transfer(static_cast<ActionType>(op));
           
         default:
             throw std::runtime_error("invalid game operation");
@@ -454,6 +469,8 @@ void ServerProtocol::send_message(const ServerMessage& message) {
           send_inventory_state(message.inventory);
           send_time_state(message.time);
           send_farm_plots(message.farm_plots);
+          send_placed_objects(message.placed_objects);
+          send_chest_state(message.open_chest);
 
           const uint8_t multiplayer_enabled = message.multiplayer_enabled ? 1 : 0;
           send_or_throw(&multiplayer_enabled, sizeof(multiplayer_enabled));
@@ -585,5 +602,93 @@ void ServerProtocol::send_farm_plots(const std::vector<FarmPlotState>& plots) {
         send_or_throw(&required, sizeof(required));
         send_or_throw(&needs_water, sizeof(needs_water));
         send_or_throw(&ready, sizeof(ready));
+    }
+}
+
+void ServerProtocol::send_placed_objects(
+        const std::vector<PlacedObjectState>& objects) {
+
+    if (objects.size() > std::numeric_limits<uint16_t>::max()) {
+        throw std::runtime_error("too many placed objects");
+    }
+
+    const uint16_t count =
+        htons(static_cast<uint16_t>(objects.size()));
+
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& object : objects) {
+        const uint16_t x = htons(object.cell_x);
+        const uint16_t y = htons(object.cell_y);
+        const uint8_t type = static_cast<uint8_t>(object.type);
+
+        send_or_throw(&x, sizeof(x));
+        send_or_throw(&y, sizeof(y));
+        send_or_throw(&type, sizeof(type));
+    }
+}
+
+// recibir accion de del cliente de deposit o de withdraw de un cofre
+std::shared_ptr<ClientAction> ServerProtocol::recv_chest_transfer(
+        ActionType action) {
+
+    uint8_t slot_index;
+    uint8_t mode;
+
+    recv_or_throw(&slot_index, sizeof(slot_index));
+    recv_or_throw(&mode, sizeof(mode));
+
+    const bool deposit = action == ActionType::DEPOSIT_ITEM;
+
+    const int max_slots = deposit ? 9 : 30;
+
+    if (slot_index >= max_slots ||
+        mode > static_cast<uint8_t>(RemoveMode::ALL)) {
+        throw std::runtime_error("invalid chest transfer");
+    }
+
+    const auto remove_mode = static_cast<RemoveMode>(mode);
+
+    if (deposit) {
+        return std::make_shared<DepositItemAction>(
+            slot_index, remove_mode);
+    }
+
+    return std::make_shared<WithdrawItemAction>(
+        slot_index, remove_mode);
+}
+
+void ServerProtocol::send_chest_state(const std::optional<ChestState>& chest) {
+
+    const uint8_t opened = chest ? 1 : 0;
+
+    send_or_throw(&opened, sizeof(opened));
+
+    if (!chest) {
+        return;
+    }
+
+    if (chest->slot_vector.size() > 30) {
+        throw std::runtime_error("invalid chest size");
+    }
+
+    const uint16_t x = htons(chest->cell_x);
+    const uint16_t y = htons(chest->cell_y);
+
+    const uint8_t count = static_cast<uint8_t>(chest->slot_vector.size());
+
+    send_or_throw(&x, sizeof(x));
+    send_or_throw(&y, sizeof(y));
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& slot : chest->slot_vector) {
+        const uint8_t type = static_cast<uint8_t>(slot.type);
+
+        const uint8_t quality = static_cast<uint8_t>(slot.quality);
+
+        send_or_throw(&slot.index, sizeof(slot.index));
+        send_or_throw(&type, sizeof(type));
+        send_or_throw(&quality, sizeof(quality));
+        send_or_throw(&slot.quantity, sizeof(slot.quantity));
     }
 }
