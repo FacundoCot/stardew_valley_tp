@@ -52,6 +52,8 @@ class GameActionHandler {
 
         virtual void withdraw_item(int client_id, int slot_index, RemoveMode mode) = 0;
 
+        virtual void collect_animal_product(int client_id, int animal_id) = 0;
+
         // Destructor virtual: asegura que al destruir un objeto mediante un puntero
         // a la clase padre, se ejecuten también los destructores de las clases hijas
         virtual ~GameActionHandler() = default;

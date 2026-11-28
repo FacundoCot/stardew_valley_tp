@@ -26,6 +26,20 @@ static int read_positive_int(const toml::table& data,
     return *value;
 }
 
+static int read_animal_int(const toml::table& data,
+                           const std::string& animal,
+                           const std::string& key) {
+
+    auto value = data["animales"][animal][key].value<int>();
+
+    if (!value || *value <= 0) {
+        throw std::runtime_error(
+            "Valor invalido: animales." + animal + "." + key);
+    }
+
+    return *value;
+}
+
 static std::map<std::string, int> read_price_table(
     const toml::table& data,
     const std::string& section) {
@@ -147,6 +161,18 @@ GameConfig GameConfig::load(const std::string& path) {
                        "riegos_omitidos_permitidos", true)}
     };
 
+    config.cow_production_days =
+        read_animal_int(data, "vaca", "dias_produccion");
+
+    config.chicken_production_days =
+        read_animal_int(data, "gallina", "dias_produccion");
+
+    config.max_cows =
+        read_animal_int(data, "vaca", "max_por_granja");
+
+    config.max_chickens =
+        read_animal_int(data, "gallina", "max_por_granja");
+
     config.till_energy_cost =
         read_positive_int(data, "energia_acciones", "preparar_tierra");
 
@@ -158,6 +184,12 @@ GameConfig GameConfig::load(const std::string& path) {
 
     config.harvest_energy_cost =
         read_positive_int(data, "energia_acciones", "cosechar");
+    
+    config.milk_energy_cost =
+        read_positive_int(data, "energia_acciones", "ordenar_vaca");
+
+    config.collect_egg_energy_cost =
+        read_positive_int(data, "energia_acciones", "recoger_huevo");
 
     config.quality_watering_minutes_per_point =
         read_positive_int(data, "calidad_cultivos", "minutos_riego_por_punto");

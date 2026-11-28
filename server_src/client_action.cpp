@@ -119,3 +119,13 @@ WithdrawItemAction::WithdrawItemAction(int slot_index, RemoveMode mode):
 void WithdrawItemAction::execute(GameActionHandler& handler) const {
     handler.withdraw_item(get_client_id(), slot_index, mode);
 }
+
+CollectAnimalProductAction::CollectAnimalProductAction(
+        int animal_id):
+        animal_id(animal_id) {}
+
+void CollectAnimalProductAction::execute(
+        GameActionHandler& handler) const {
+
+    handler.collect_animal_product(get_client_id(), animal_id);
+}

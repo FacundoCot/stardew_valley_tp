@@ -383,3 +383,12 @@ void GameManager::withdraw_item(
         send_system_message(client_id, "Cannot withdraw item");
     }
 }
+
+void GameManager::collect_animal_product(int client_id, int animal_id) {
+
+    if (game->collect_animal_product(client_id, animal_id)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot collect animal product");
+    }
+}

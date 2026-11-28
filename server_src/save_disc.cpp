@@ -31,8 +31,10 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(FarmPlotSaveData, x, y, has_crop, crop)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(DecorationSaveData, zone, x, y, type)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ChestSaveData, zone, x, y, inventory)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(AnimalSaveData, id, type, x, y, spawn_x, spawn_y, 
+                                   days_without_production, pending_products)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(GameSaveData, game_code, game_name, owner_name, world_name, multiplayer,
-                                   day, players, farm_plots, decorations, chests)
+                                   day, players, farm_plots, decorations, chests, animals)
 
 
 SaveDisc::SaveDisc(const std::filesystem::path& saves_directory):

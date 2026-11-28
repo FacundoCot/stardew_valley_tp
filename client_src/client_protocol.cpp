@@ -163,6 +163,20 @@ std::string ClientProtocol::serialize_interact_merchant(const ClientMessage &msg
   return buffer;
 }
 
+std::string ClientProtocol::serialize_collect_animal_product(
+        const ClientMessage& msg_to_server) {
+
+    std::string buffer;
+
+    buffer += static_cast<char>(msg_to_server.type);
+
+    int id = htonl(msg_to_server.animal_id);
+
+    buffer.append(reinterpret_cast<const char*>(&id), sizeof(id));
+
+    return buffer;
+}
+
 std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   switch (msg_to_server.type) {
   case ActionType::CREATE_GAME:
@@ -213,6 +227,9 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   case ActionType::CLOSE_CHEST:
   case ActionType::ATTACK:
     return std::string(1, static_cast<char>(msg_to_server.type));
+  
+  case ActionType::COLLECT_ANIMAL_PRODUCT:
+    return serialize_collect_animal_product(msg_to_server);
   
   default:
     throw std::runtime_error("Error at: client_protocol: action not exists!");
@@ -330,6 +347,7 @@ ServerMessage ClientProtocol::rcv_from_server() {
     rcv_plot(response);
     rcv_placed_objects(response);
     rcv_chest_state(response);
+    rcv_animals(response);
 
     uint8_t multiplayer_enabled;
     recv_or_throw(&multiplayer_enabled, sizeof(uint8_t));
@@ -669,4 +687,41 @@ void ClientProtocol::rcv_chest_state(ServerMessage &response) {
   }
 
   response.open_chest = std::move(chest);
+}
+
+void ClientProtocol::rcv_animals(ServerMessage& response) {
+    uint16_t count;
+
+    recv_or_throw(&count, sizeof(count));
+    count = ntohs(count);
+
+    for (int i = 0; i < count; i++) {
+        AnimalState animal;
+
+        int id;
+        uint8_t type;
+        uint16_t x, y;
+        uint8_t has_product;
+
+        recv_or_throw(&id, sizeof(id));
+        recv_or_throw(&type, sizeof(type));
+        recv_or_throw(&x, sizeof(x));
+        recv_or_throw(&y, sizeof(y));
+        recv_or_throw(&has_product, sizeof(has_product));
+
+        animal.id = ntohl(id);
+
+        if (animal.id < 0 ||
+            type > static_cast<uint8_t>(AnimalType::CHICKEN) ||
+            has_product > 1) {
+            throw std::runtime_error("Invalid animal state");
+        }
+
+        animal.type = static_cast<AnimalType>(type);
+        animal.cell_x = ntohs(x);
+        animal.cell_y = ntohs(y);
+        animal.has_product = has_product != 0;
+
+        response.animals.push_back(animal);
+    }
 }

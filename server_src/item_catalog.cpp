@@ -85,6 +85,10 @@ ItemCatalog::ItemCatalog(const GameConfig& config) {
     add_entry(ItemType::SILVER, "plata", config);
     add_entry(ItemType::GOLD, "oro", config);
 
+    // Generadores de animales
+    add_entry(ItemType::COW_SPAWN_EGG, "vacas", config);
+    add_entry(ItemType::CHICKEN_SPAWN_EGG, "gallinas", config);
+
     // Productos animales
     add_entry(ItemType::MILK, "leche", config);
     add_entry(ItemType::EGG, "huevo", config);

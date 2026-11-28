@@ -34,6 +34,7 @@
 #include "enemy_spawner.h"
 #include "projectile.h"
 #include "chest.h"
+#include "animal.h"
 
 //const int MAX_HEALTH = 100; //elim
 const int WEAKENED_HEALTH_PERCENT = 20;
@@ -123,6 +124,9 @@ private:
     std::map<CellPos, FarmPlot> farm_plots;
     std::map<ObjectPos, ItemType> decorations;
     std::map<ObjectPos, Chest> chests;
+    //animales
+    std::map<int, std::unique_ptr<Animal>> animals;
+    int next_animal_id = 0;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -169,6 +173,35 @@ private:
     void close_unavailable_chests_unlocked();
     Chest* get_open_chest_unlocked(int client_id, const Player& player);
     std::optional<ChestState> chest_state(int client_id, const Player& player) const;
+
+    //animales
+    bool has_animal_at_unlocked(CellPos pos) const;
+    int count_animals_unlocked(AnimalType type) const;
+    bool place_animal_unlocked(Player& player, int slot,
+                            CellPos pos, AnimalType type);
+    Animal* get_near_animal_unlocked(const Player& player,
+                                int animal_id);
+    std::vector<AnimalState> animal_snapshot() const;
+
+    // Persistencia
+    std::vector<ItemSaveData> save_inventory(const Storage& storage) const;
+    void restore_inventory(Storage& storage,
+                       const std::vector<ItemSaveData>& items,
+                       const char* error_message);
+
+    void save_players(GameSaveData& data) const;
+    void save_farm_plots(GameSaveData& data) const;
+    void save_decorations(GameSaveData& data) const;
+    void save_chests(GameSaveData& data) const;
+    void save_animals(GameSaveData& data) const;
+
+    void restore_players(const GameSaveData& data);
+    void restore_farm_plots(const GameSaveData& data);
+    void restore_decorations(const GameSaveData& data);
+    void restore_chests(const GameSaveData& data);
+    void restore_animals(const GameSaveData& data);
+
+
 
 public:
     explicit Game(std::shared_ptr<const World> world, const GameConfig& config,
@@ -230,6 +263,8 @@ public:
     bool close_chest(int client_id);
     bool deposit_item(int client_id, int slot_index, RemoveMode mode);
     bool withdraw_item(int client_id, int slot_index, RemoveMode mode);
+
+    bool collect_animal_product(int client_id, int animal_id);
     
 };
 
