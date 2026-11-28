@@ -6,7 +6,6 @@
 #include "../common_src/messages.h"
 #include "../common_src/socket.h"
 #include "client_protocol.h"
-#include "merchant_pos.h"
 #include <netinet/in.h>
 
 #include <iostream>
@@ -459,7 +458,9 @@ void ClientProtocol::rcv_time_state(ServerMessage &response) {
 
   recv_or_throw(&response.time.hour, sizeof(uint8_t));
   recv_or_throw(&response.time.minute, sizeof(uint8_t));
-  recv_or_throw(&response.time.finished, sizeof(uint8_t));
+  uint8_t finished;
+  recv_or_throw(&finished, sizeof(uint8_t));
+  response.time.finished = finished != 0;
 }
 
 void ClientProtocol::rcv_world_info(ServerMessage &response) {
@@ -499,8 +500,8 @@ PlayerState ClientProtocol::rcv_player_state() {
     recv_or_throw(&energy, sizeof(uint16_t));
     recv_or_throw(&max_energy, sizeof(uint16_t));
 
-    player.energy = htons(energy);
-    player.max_energy = htons(max_energy);
+    player.energy = ntohs(energy);
+    player.max_energy = ntohs(max_energy);
 
     uint8_t unconscious;
     recv_or_throw(&unconscious, sizeof(uint8_t));
@@ -534,10 +535,10 @@ void ClientProtocol::rcv_projectiles(ServerMessage &response) {
       uint32_t coordinate;
 
       recv_or_throw(&coordinate, sizeof(uint32_t));
-      projectil.x = ntohl(coordinate);
+      projectil.x = static_cast<int32_t>(ntohl(coordinate)) / 100.0f;
 
       recv_or_throw(&coordinate, sizeof(uint32_t));
-      projectil.y = coordinate;
+      projectil.y = static_cast<int32_t>(ntohl(coordinate)) / 100.0f;
 
       response.projectiles.push_back(projectil);
 
