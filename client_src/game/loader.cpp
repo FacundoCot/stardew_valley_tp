@@ -59,3 +59,15 @@ void Loader::load_everything() {
     load_texture("empty", "client_src/data/menu/empty_button.jpg");
     load_texture("btn_chat", "client_src/data/assets/Misc/expression_chat.png");
 }
+
+void Loader::load_map_textures(SerializedWorld& world) {
+    for (const SerializedZone& z: world.zones) {
+        for (const  SerializedVisualTile& v_tile : z.visual_tiles) {
+            const std::string& path = v_tile.sheet;
+            if(assets.count(path) == 0 ){
+                std::string relative_path = "client_src/data/assets/";
+                load_texture(path, relative_path + path);
+            }
+        }
+    }
+}

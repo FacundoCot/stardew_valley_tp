@@ -58,9 +58,10 @@ void Client::run() {
       int width = zone.width*TILE_SIZE;
       int height = zone.height*TILE_SIZE;
       camera.set_dimensions_map(width, height );
-    }
+    } 
   }
 
+  loader.load_map_textures(world);
   MapVisual map_visual(visual, loader, std::move(world));
   SDL2pp::Texture& btn_confirm_day_t = loader.get_texture("btn_confirm_day");
   int btn_w = static_cast<int>(btn_confirm_day_t.GetWidth()*0.1f);
@@ -69,6 +70,8 @@ void Client::run() {
   int btn_y = (visual.get_window().GetHeight() - btn_h) / 2;
   Button btn_confirm_day(btn_confirm_day_t, btn_x, btn_y, btn_w, btn_h);
   audio.load_music("farm", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+  audio.load_music("house", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+  audio.load_music("village", "client_src/data/audio/22. Fall (Raven's Descent).mp3");
   audio.set_volume_music(volume_music);
 
   int it = 1;
@@ -139,6 +142,9 @@ void Client::render(Button& btn, int& it, MapVisual& m_visual) {
   visual.get_renderer().SetDrawColor(0, 0, 0, 255);
   visual.clean();
 
+  float z = camera.get_zoom();
+  visual.set_scale(z);
+
   m_visual.draw_map(zone_player, camera);
 
   for (const PlayerState &p : players) {
@@ -146,6 +152,9 @@ void Client::render(Button& btn, int& it, MapVisual& m_visual) {
   }
 
   p_visual.draw(self, camera, it);
+
+  float zoom_back = 1.0f;
+  visual.set_scale(zoom_back);
 
   clock.draw(visual);
   inventory.draw_inventory(visual, loader);

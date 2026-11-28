@@ -7,9 +7,9 @@
 using SDL2pp::Renderer;
 using SDL2pp::Window;
 
-Visual::Visual(const std::string &tittle, const int &width, const int &height)
+Visual::Visual(const std::string &title, const int &width, const int &height)
     : sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO),
-      window(tittle, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width,
+      window(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width,
              height, SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_RESIZABLE),
       renderer(window, -1, SDL_RENDERER_ACCELERATED), ttf(), font("client_src/data/fonts/dayfont.ttf", 18), is_fulscreen(true) {
 
@@ -146,4 +146,8 @@ void Visual::draw_text_cached(const std::string id, const std::string text,
        SDL2pp::Rect dest(x, y, cached.width, cached.height);
 
        renderer.Copy(*cached.texture, SDL2pp::NullOpt, dest);
+}
+
+void Visual::set_scale(float& zoom) {
+       renderer.SetScale(zoom, zoom);
 }

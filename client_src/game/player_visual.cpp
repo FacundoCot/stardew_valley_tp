@@ -68,7 +68,7 @@ void PlayerVisual::draw( const PlayerState &state,
 
   int player_dy =  (is_moving ? PLAYER_DY[pos_animation]*scale : 0);
   
-  SDL2pp::Rect dest(x_screen, y_screen, body.width*2, body.height*2);
+  SDL2pp::Rect dest(x_screen, y_screen, body.width, body.height);
 
   SDL2pp::Rect src = to_SDLRect(body);
   SDL_RendererFlip flip = (state.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;

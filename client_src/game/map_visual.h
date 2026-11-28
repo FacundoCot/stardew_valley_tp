@@ -38,6 +38,9 @@ int H_PATH = 16;
 
 const SerializedZone& get_zone(ZoneId& kind);
 
+//house 
+void draw_house(const SerializedZone &zone, Camera& camera);
+
 //farm
 void draw_farm(const SerializedZone& zone, Camera& camera);
 void draw_cabin(const SerializedZone& zone, Camera& camera);
