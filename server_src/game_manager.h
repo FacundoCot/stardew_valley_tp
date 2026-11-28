@@ -70,6 +70,16 @@ public:
     void water_crop(int client_id, int x, int y) override;
     
     void harvest_crop(int client_id, int x, int y) override;
+
+    void place_object(int client_id, int x, int y) override;
+
+    void open_chest(int client_id, int x, int y) override;
+
+    void close_chest(int client_id) override;
+
+    void deposit_item(int client_id, int slot_index, RemoveMode mode) override;
+
+    void withdraw_item(int client_id, int slot_index, RemoveMode mode) override;
 };
 
 #endif

@@ -7,9 +7,11 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <optional>
 #include "character_appearance.h"
 #include "item_types.h"
 #include "zone.h"
+#include "merchant_pos.h"
 
 enum class DayFinished : uint8_t {
     NOT_FINISHED = 0,
@@ -33,7 +35,12 @@ enum class ActionType : uint8_t {
   TILL_SOIL = 13,
   PLANT_SEED = 14,
   WATER_CROP = 15,
-  HARVEST_CROP = 16
+  HARVEST_CROP = 16,
+  PLACE_OBJECT = 17,
+  OPEN_CHEST = 18,
+  CLOSE_CHEST = 19,
+  DEPOSIT_ITEM = 20,
+  WITHDRAW_ITEM = 21
 };
 
 enum class EnemyKind : uint8_t {
@@ -93,6 +100,12 @@ enum class MessageType : uint8_t {
   USERNAME = 9
 };
 
+struct PlacedObjectState {
+    uint16_t cell_x;
+    uint16_t cell_y;
+    ItemType type;
+};
+
 struct MapPlayerState {
     std::string player_name;
     float x;
@@ -136,6 +149,12 @@ struct InventorySlotState {
     ItemType type;
     Quality quality;
     uint8_t quantity;
+};
+
+struct ChestState {
+    uint16_t cell_x;
+    uint16_t cell_y;
+    std::vector<InventorySlotState> slot_vector;
 };
 
 struct InventoryState {
@@ -203,6 +222,8 @@ struct ServerMessage {
   std::vector<GameInfoForMenu> games;
   std::vector<uint8_t> world_info;
   std::vector<FarmPlotState> farm_plots;
+  std::vector<PlacedObjectState> placed_objects;
+  std::optional<ChestState> open_chest;
   bool multiplayer_enabled = false;
 };
 
@@ -228,6 +249,8 @@ struct ClientMessage {
   uint8_t slot_index = 0;
   uint16_t target_cell_x = 0; //posiciones en las que el jugador
   uint16_t target_cell_y = 0; //quiere realizar la accion
+  RemoveMode remove_mode = RemoveMode::ONE;
+  MerchantType merchant = MerchantType::PIERRE;
 };
 
 #endif

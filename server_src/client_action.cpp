@@ -87,3 +87,35 @@ HarvestCropAction::HarvestCropAction(int x, int y): x(x), y(y) {}
 void HarvestCropAction::execute(GameActionHandler& handler) const {
     handler.harvest_crop(get_client_id(), x, y);
 }
+
+PlaceObjectAction::PlaceObjectAction(int x, int y):
+    x(x), y(y) {}
+
+void PlaceObjectAction::execute(GameActionHandler& handler) const {
+    handler.place_object(get_client_id(), x, y);
+}
+
+OpenChestAction::OpenChestAction(int x, int y):
+    x(x), y(y) {}
+
+void OpenChestAction::execute(GameActionHandler& handler) const {
+    handler.open_chest(get_client_id(), x, y);
+}
+
+void CloseChestAction::execute(GameActionHandler& handler) const {
+    handler.close_chest(get_client_id());
+}
+
+DepositItemAction::DepositItemAction(int slot_index, RemoveMode mode):
+    slot_index(slot_index), mode(mode) {}
+
+void DepositItemAction::execute(GameActionHandler& handler) const {
+    handler.deposit_item(get_client_id(), slot_index, mode);
+}
+
+WithdrawItemAction::WithdrawItemAction(int slot_index, RemoveMode mode):
+    slot_index(slot_index), mode(mode) {}
+
+void WithdrawItemAction::execute(GameActionHandler& handler) const {
+    handler.withdraw_item(get_client_id(), slot_index, mode);
+}
