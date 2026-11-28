@@ -37,6 +37,14 @@ struct GameConfig {
     int quality_incredible_threshold;
     int quality_perfect_threshold;
 
+    int spike_period;
+    int spike_active_time;
+    int spike_damage;
+    int flame_period;
+    int flame_active_time;
+    int flame_damage;
+    int flame_max_length;
+
     static GameConfig load(const std::string& path);
 };
 

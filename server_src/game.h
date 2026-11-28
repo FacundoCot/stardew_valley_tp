@@ -34,6 +34,7 @@
 #include "enemy_spawner.h"
 #include "projectile.h"
 #include "chest.h"
+#include "trap.h"
 
 //const int MAX_HEALTH = 100; //elim
 const int WEAKENED_HEALTH_PERCENT = 20;
@@ -123,6 +124,7 @@ private:
     std::map<CellPos, FarmPlot> farm_plots;
     std::map<ObjectPos, ItemType> decorations;
     std::map<ObjectPos, Chest> chests;
+    std::vector<Trap> traps;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -152,6 +154,11 @@ private:
 
     void check_day_end_unlocked();
 
+    // cave traps
+    void create_traps();
+    void apply_trap_damage_unlocked();
+
+    
     //interacciones con npcs
     bool is_at_shared_bed_unlocked(const Player& player) const;
 
