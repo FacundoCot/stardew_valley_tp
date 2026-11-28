@@ -7,9 +7,7 @@
 #include "../../common_src/messages.h"
 #include <QCloseEvent>
 #include "characterpreview.h"
-#include <QMediaPlayer>
-#include <QAudioOutput>
-#include <QSoundEffect>
+#include "audiomaster.h"
 
 enum Pages {
     MAIN,
@@ -36,9 +34,7 @@ class MainWindow : public QMainWindow {
         Queue<ClientMessage>& commands;
         Ui::MainWindow* ui;
         QTimer* timer;
-        QMediaPlayer* music_player;
-        QAudioOutput* output;
-        QSoundEffect* sounds_player;
+        AudioMaster audio_master;
         bool exited = false;
         bool game_started = false;
         MenuStyle style = MenuStyle::CREATE;
@@ -51,6 +47,9 @@ class MainWindow : public QMainWindow {
         void set_character_connections();
         void continue_game(const std::string& code, const CharacterAppearance& appearance);
         void list_games(const ServerMessage& res);
+
+        void left_arrow_sound();
+        void right_arrow_sound();
     private slots:
         void on_submitUsernameButton_clicked();
         void on_createButton_clicked();
