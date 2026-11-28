@@ -12,6 +12,7 @@
 #include "item_types.h"
 #include "zone.h"
 #include "merchant_pos.h"
+#include "animal_types.h"
 
 enum class DayFinished : uint8_t {
     NOT_FINISHED = 0,
@@ -40,7 +41,8 @@ enum class ActionType : uint8_t {
   OPEN_CHEST = 18,
   CLOSE_CHEST = 19,
   DEPOSIT_ITEM = 20,
-  WITHDRAW_ITEM = 21
+  WITHDRAW_ITEM = 21,
+  COLLECT_ANIMAL_PRODUCT = 22
 };
 
 enum class EnemyKind : uint8_t {
@@ -56,6 +58,14 @@ enum class EnemyVariant : uint8_t {
   MALE_VAMPIRE,
   BLUE_FLAME,
   GREEN_FLAME
+};
+
+struct AnimalState {
+    int id;
+    AnimalType type;
+    uint16_t cell_x;
+    uint16_t cell_y;
+    bool has_product;
 };
 
 enum class ClientState : uint8_t {
@@ -223,6 +233,7 @@ struct ServerMessage {
   std::vector<uint8_t> world_info;
   std::vector<FarmPlotState> farm_plots;
   std::vector<PlacedObjectState> placed_objects;
+  std::vector<AnimalState> animals;
   std::optional<ChestState> open_chest;
   bool multiplayer_enabled = false;
 };
@@ -251,6 +262,7 @@ struct ClientMessage {
   uint16_t target_cell_y = 0; //quiere realizar la accion
   RemoveMode remove_mode = RemoveMode::ONE;
   MerchantType merchant = MerchantType::PIERRE;
+  int animal_id = 0;
 };
 
 #endif
