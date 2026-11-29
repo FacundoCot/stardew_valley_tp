@@ -68,6 +68,7 @@ void Loader::load_everything() {
   load_texture("marnie", "client_src/data/assets/Market/NPCs/NPC_Marnie.png");
   load_texture("pierre", "client_src/data/assets/Market/NPCs/NPC_Pierre.png");
   load_texture("robin", "client_src/data/assets/Market/NPCs/NPC_Robin.png");
+  load_texture("crops", "client_src/data/assets/Farm/Crops/Spring Crops.png");
 }
 
 void Loader::load_map_textures(SerializedWorld &world) {

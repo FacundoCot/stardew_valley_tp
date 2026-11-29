@@ -71,7 +71,24 @@ void MapVisual::draw_house(const SerializedZone &zone, Camera &camera) {
     SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
                      TILE_SIZE);
     SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
+    
+    std::cout << "beds size : " + std::to_string(zone.beds.size()) << "\n";
+    for(const auto& b: zone.beds) {
+        SDL2pp::Texture& bed_tex = loader.get_texture("bed");
+        int x = b.first;
+        int y = b.second;
 
+        int dest_w = bed_tex.GetWidth();
+        int dest_h = bed_tex.GetHeight();
+
+        int dest_x = static_cast<int>(x)*TILE_SIZE - camera.get_rect().x - dest_w;
+        int dest_y = static_cast<int>(y)*TILE_SIZE - camera.get_rect().y - dest_h;
+
+        SDL2pp::Rect dest_bed(dest_x, dest_y, dest_w, dest_h);
+        SDL2pp::Rect src_bed(0,0, 64, 128);
+        visual.get_renderer().Copy(bed_tex, src_bed, src_bed);
+        
+    }
     visual.get_renderer().Copy(txt, src, dest);
   }
 }
