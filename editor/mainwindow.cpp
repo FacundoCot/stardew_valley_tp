@@ -78,10 +78,10 @@ MainWindow::MainWindow(QWidget* parent):
 
 void MainWindow::fill_sheet_list() {
     std::vector<std::string> folders;
-    folders.push_back("Farm");
-    folders.push_back("Market");
-    folders.push_back("Caverns");
-    folders.push_back("Misc");
+    folders.push_back("Farm/Environment");
+    folders.push_back("Market/World");
+    folders.push_back("Market/Community Center");
+    folders.push_back("Caverns/Environment");
 
     for (const std::string& folder : folders) {
         const std::string folder_path = ASSETS_PATH + "/" + folder;
@@ -96,6 +96,17 @@ void MainWindow::fill_sheet_list() {
             }
         }
     }
+
+    const std::string tileset_outdoors = "Misc/tilesets_outdoors.png";
+    const std::string ore = "Caverns/Mining/ore.png";
+    if(std::filesystem::is_regular_file(ASSETS_PATH + "/" + tileset_outdoors)){
+        sheet_names.push_back("Misc/tilesets_outdoors.png");
+    }
+    if(std::filesystem::is_regular_file(ASSETS_PATH + "/" + ore)){
+        sheet_names.push_back(ore);
+    }
+
+    sheet_names.push_back("Caverns/Mining/ore.png");
     std::sort(sheet_names.begin(), sheet_names.end());
 
     if (sheet_names.empty()) {

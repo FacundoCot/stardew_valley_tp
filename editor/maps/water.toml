@@ -42882,38 +42882,6 @@ row = 2
 layer = "objects"
 
 [[zone.tile]]
-x = 128
-y = 72
-sheet = "Misc/tree1/tree2.png"
-col = 0
-row = 0
-layer = "objects"
-
-[[zone.tile]]
-x = 129
-y = 72
-sheet = "Misc/tree1/tree2.png"
-col = 1
-row = 0
-layer = "objects"
-
-[[zone.tile]]
-x = 128
-y = 73
-sheet = "Misc/tree1/tree2.png"
-col = 0
-row = 1
-layer = "objects"
-
-[[zone.tile]]
-x = 129
-y = 73
-sheet = "Misc/tree1/tree2.png"
-col = 1
-row = 1
-layer = "objects"
-
-[[zone.tile]]
 x = 127
 y = 75
 sheet = "Misc/tilesets_outdoors.png"
@@ -43015,38 +42983,6 @@ y = 77
 sheet = "Misc/tilesets_outdoors.png"
 col = 14
 row = 4
-layer = "objects"
-
-[[zone.tile]]
-x = 134
-y = 78
-sheet = "Misc/tree1/tree3.png"
-col = 0
-row = 0
-layer = "objects"
-
-[[zone.tile]]
-x = 135
-y = 78
-sheet = "Misc/tree1/tree3.png"
-col = 1
-row = 0
-layer = "objects"
-
-[[zone.tile]]
-x = 134
-y = 79
-sheet = "Misc/tree1/tree3.png"
-col = 0
-row = 1
-layer = "objects"
-
-[[zone.tile]]
-x = 135
-y = 79
-sheet = "Misc/tree1/tree3.png"
-col = 1
-row = 1
 layer = "objects"
 
 [[zone.tile]]
@@ -149373,16 +149309,6 @@ tile_h = 16
 
 [[sheet]]
 path = "Misc/tilesets_outdoors.png"
-tile_w = 16
-tile_h = 16
-
-[[sheet]]
-path = "Misc/tree1/tree2.png"
-tile_w = 16
-tile_h = 16
-
-[[sheet]]
-path = "Misc/tree1/tree3.png"
 tile_w = 16
 tile_h = 16
 

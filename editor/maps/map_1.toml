@@ -146005,7 +146005,7 @@ x = 15
 y = 21
 sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
 col = 24
-row = 41
+row = 40
 layer = "ground"
 
 [[zone.tile]]
@@ -153003,9 +153003,9 @@ layer = "objects"
 [[zone.tile]]
 x = 14
 y = 20
-sheet = "Caverns/items and trap_animation/coin/coin_1.png"
-col = 0
-row = 0
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+col = 6
+row = 8
 layer = "objects"
 
 [[zone.tile]]
@@ -153043,17 +153043,9 @@ layer = "objects"
 [[zone.tile]]
 x = 14
 y = 21
-sheet = "Caverns/items and trap_animation/chest/chest_2.png"
-col = 0
-row = 0
-layer = "objects"
-
-[[zone.tile]]
-x = 15
-y = 21
-sheet = "Caverns/items and trap_animation/coin/coin_1.png"
-col = 0
-row = 0
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+col = 4
+row = 8
 layer = "objects"
 
 [[zone.tile]]
@@ -153581,16 +153573,6 @@ tile_h = 16
 
 [[sheet]]
 path = "Caverns/Mining/ore.png"
-tile_w = 16
-tile_h = 16
-
-[[sheet]]
-path = "Caverns/items and trap_animation/chest/chest_2.png"
-tile_w = 16
-tile_h = 16
-
-[[sheet]]
-path = "Caverns/items and trap_animation/coin/coin_1.png"
 tile_w = 16
 tile_h = 16
 
