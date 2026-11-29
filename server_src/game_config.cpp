@@ -218,5 +218,26 @@ GameConfig GameConfig::load(const std::string& path) {
     config.quality_perfect_threshold =
         read_positive_int(data, "calidad_cultivos", "umbral_perfecta");
 
+    config.spike_period =
+        read_positive_int(data, "traps", "spike_period");
+    config.spike_active_time =
+        read_positive_int(data, "traps", "spike_active_time");
+    config.spike_damage =
+        read_positive_int(data, "traps", "spike_damage");
+    config.flame_period =
+        read_positive_int(data, "traps", "flame_period");
+    config.flame_active_time =
+        read_positive_int(data, "traps", "flame_active_time");
+    config.flame_damage =
+        read_positive_int(data, "traps", "flame_damage");
+    config.flame_max_length =
+        read_positive_int(data, "traps", "flame_max_length");
+
+    if (config.spike_active_time >= config.spike_period ||
+        config.flame_active_time >= config.flame_period) {
+        throw std::runtime_error(
+            "traps: active_time must be smaller than period");
+    }
+
     return config;
 }

@@ -87,6 +87,14 @@ umbral_excelente = 65
 umbral_increible = 80
 umbral_perfecta = 95
 
+[traps]
+spike_period = 4
+spike_active_time = 2
+spike_damage = 15
+flame_period = 6
+flame_active_time = 2
+flame_damage = 20
+flame_max_length = 6
 [animales.vaca]
 dias_produccion = 2
 max_por_granja = 5
