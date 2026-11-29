@@ -1,59 +1,50 @@
 #ifndef MAP_VISUAL_H
 #define MAP_VISUAL_H
 
-#include <SDL2pp/SDL2pp.hh>
+#include "../../common_src/world_serialization.h"
+#include "../../common_src/zone.h"
+#include "button.h"
+#include "camera.h"
 #include "loader.h"
 #include "visual.h"
-#include "camera.h"
-#include "../../common_src/zone.h"
-#include "../../common_src/world_serialization.h"
+#include <SDL2pp/SDL2pp.hh>
 
 class MapVisual {
 private:
-//SDL2pp::Rect rect;
-Visual& visual;
-Loader& loader;
-SerializedWorld world;
-const int TILE_SIZE = 16;
+  // SDL2pp::Rect rect;
+  Visual &visual;
+  Loader &loader;
+  SerializedWorld world;
+  Camera &camera;
 
-const int GRASS_OFFSET[6][2] {
-    {0,0},
-    {-4, -6},
-    {5, 3},
-    {-2, 4},
-    {6, 6},
-    {2,-4}
-};
+  Button btn_clint;
+  Button btn_marnie;
+  Button btn_pierre;
+  Button btn_robin;
 
-int X_CABIN = 307;
-int Y_CABIN = 266;
-int W_CABIN = 157;
-int H_CABIN = 146;
+  const int TILE_SIZE = 16;
 
-int W_TREE = 28;
-int H_TREE = 43;
+  static constexpr int NPC_X = 0;
+  static constexpr int NPC_Y = 0;
+  static constexpr int NPC_W = 16;
+  static constexpr int NPC_H = 32;
 
-int W_PATH = 16;
-int H_PATH = 16;
+  const SerializedZone &get_zone(ZoneId &kind);
 
-const SerializedZone& get_zone(ZoneId& kind);
+  // house
+  void draw_house(const SerializedZone &zone, Camera &camera);
 
-//farm
-void draw_farm(const SerializedZone& zone, Camera& camera);
-void draw_cabin(const SerializedZone& zone, Camera& camera);
-void draw_tree(const SerializedZone& zone, Camera& camera);
-void draw_path(const SerializedZone& zone, Camera& camera);
-void draw_grass(const SerializedZone& zone, Camera& camera);
-void draw_walls(const SerializedZone& zone, Camera& camera);
-void draw_portals(const SerializedZone& zone, Camera& camera);
+  // farm
+  void draw_zone(const SerializedZone &zone, Camera &camera);
 
-//village
-void draw_village(const SerializedZone& zone, Camera& camera);
+  // village
+  void draw_village(const SerializedZone &zone, Camera &camera);
 
 public:
-explicit MapVisual(Visual& visual, Loader& loader, SerializedWorld&& world);
-void draw_map(ZoneId& zone, Camera& camera);
-
+  explicit MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
+                     Camera &camera);
+  void draw_map(ZoneId &zone, Camera &camera);
+  MerchantType get_mouse_event(const SDL_Event &e);
 };
 
 #endif

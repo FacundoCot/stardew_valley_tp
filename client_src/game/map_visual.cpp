@@ -1,245 +1,166 @@
 #include "map_visual.h"
-#include "visual.h"
-#include "../../common_src/world_serialization.h"
-#include "loader.h"
-#include "camera.h"
-#include "../../common_src/zone.h"
 #include "../../common_src/define.h"
+#include "../../common_src/world_serialization.h"
+#include "../../common_src/zone.h"
+#include "camera.h"
+#include "loader.h"
+#include "visual.h"
 
 #include <SDL2pp/SDL2pp.hh>
 
-MapVisual::MapVisual(Visual& visual, Loader& loader, SerializedWorld&& world) : visual(visual), 
-                    loader(loader), world(std::move(world)) {}
+MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
+                     Camera &camera)
+    : visual(visual), loader(loader), world(std::move(world)), camera(camera),
+      btn_clint(loader.get_texture("clint"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
+                SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
+      btn_marnie(loader.get_texture("marnie"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
+                 SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
+      btn_pierre(loader.get_texture("pierre"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
+                 SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
+      btn_robin(loader.get_texture("robin"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
+                SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)) {}
 
+void MapVisual::draw_map(ZoneId &zone, Camera &camera) {
+  const SerializedZone &zone_ser = get_zone(zone);
+  switch (zone.kind) {
+  case ZoneId::Kind::FARM:
+  case ZoneId::Kind::CAVE_LEVEL:
+  case ZoneId::Kind::COMMUNITY_CENTER:
+    draw_zone(zone_ser, camera);
+    break;
+  case ZoneId::Kind::HOUSE:
+    draw_house(zone_ser, camera);
+    break;
+  case ZoneId::Kind::VILLAGE:
+    draw_village(zone_ser, camera);
+    break;
+  }
 
-void MapVisual::draw_map(ZoneId& zone, Camera& camera) {
-    const SerializedZone& zone_ser = get_zone(zone);
-    switch (zone.kind) {
-        case ZoneId::Kind::FARM:
-            draw_farm(zone_ser, camera);
-            break;
-         case ZoneId::Kind::VILLAGE:
-            draw_village(zone_ser, camera);
-            break;
-        case ZoneId::Kind::CAVE_LEVEL:
-            return;
-        case ZoneId::Kind::HOUSE:
-            return;
-        case ZoneId::Kind::COMMUNITY_CENTER:
-            return;
-    }
-    
-    return;
+  return;
 }
 
-void MapVisual::draw_farm(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& ground = loader.get_texture("ground");
+void MapVisual::draw_zone(const SerializedZone &zone, Camera &camera) {
+  for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
 
-    const auto& view = camera.get_rect();
-
-    int start_col = std::max(0, view.x / TILE_SIZE);
-    int start_row = std::max(0, view.y / TILE_SIZE);
-
-    int end_col = std::min(static_cast<int>(zone.width), (view.x + view.w + TILE_SIZE - 1) / TILE_SIZE);
-    int end_row = std::min(static_cast<int>(zone.height), (view.y + view.h + TILE_SIZE - 1) / TILE_SIZE);
-
-
-    for(uint16_t row = start_row; row < end_row ; row ++) {
-        for (uint16_t col = start_col; col < end_col; col++) {
-            Tile tile = zone.tiles[row*zone.width + col];
-
-            int dest_x = col * TILE_SIZE - camera.get_rect().x;
-            int dest_y = row * TILE_SIZE - camera.get_rect().y;
-            int dest_w = TILE_SIZE;
-            int dest_h = TILE_SIZE;
-
-            
-            int src_x, src_y, src_w = 16, src_h = 16;
-            if (tile == Tile::FLOOR || tile == Tile::TREE || tile == Tile::PATH || tile == Tile::GRASS) {
-                src_x = 14;
-                src_y = 62;
-                visual.draw(ground, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_h, dest_w);
-            }  
-        }
-    }
-    draw_cabin(zone, camera);
-    //draw_walls(zone, camera);
-    draw_portals(zone, camera);
-
-}
-
-void MapVisual::draw_tree(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& tree = loader.get_texture("tree1");
-
-    for(uint16_t row = 0; row < zone.height ; row ++) {
-        for (uint16_t col = 0; col < zone.width; col++) {
-            Tile tile = zone.tiles[row*zone.width + col];
-
-            int dest_x = col * TILE_SIZE - camera.get_rect().x;
-            int dest_y = row * TILE_SIZE - camera.get_rect().y;
-            int dest_w = W_TREE*3;
-            int dest_h = H_TREE*3;
-
-            if (tile == Tile::TREE) {
-                int src_x = 0;
-                int src_y = 0;
-                int src_w = W_TREE;
-                int src_h = H_TREE;
-                visual.draw(tree, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_h, dest_w);
-
-            }  
-        }
+    if (dest_x + TILE_SIZE < 0 || dest_x + TILE_SIZE > camera.get_rect().w ||
+        dest_y + TILE_SIZE < 0 || dest_y + TILE_SIZE > camera.get_rect().h) {
+      continue;
     }
 
+    SDL2pp::Texture &txt = loader.get_texture(tile.sheet);
+    SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
+                     TILE_SIZE);
+    SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
+
+    visual.get_renderer().Copy(txt, src, dest);
+  }
 }
 
+void MapVisual::draw_house(const SerializedZone &zone, Camera &camera) {
+  for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
 
-void MapVisual::draw_path(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& path = loader.get_texture("ground");
-
-    for(uint16_t row = 0; row < zone.height ; row ++) {
-        for (uint16_t col = 0; col < zone.width; col++) {
-            Tile tile = zone.tiles[row*zone.width + col];
-
-            int dest_x = col * TILE_SIZE - camera.get_rect().x;
-            int dest_y = row * TILE_SIZE - camera.get_rect().y;
-            int dest_w = TILE_SIZE;
-            int dest_h = TILE_SIZE;
-
-            if (tile == Tile::PATH) {
-                int src_x = 186;
-                int src_y = 97;
-                int src_w = W_PATH;
-                int src_h = H_PATH;
-                visual.draw(path, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_h, dest_w);
-
-            }  
-        }
-    } 
-}
-
-void MapVisual::draw_cabin(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& cabin = loader.get_texture("cabin");
-
-    int dest_x = zone.cabin.x*TILE_SIZE - camera.get_rect().x;
-    int dest_y = zone.cabin.y*TILE_SIZE - camera.get_rect().y;
-
-    int dest_w = zone.cabin.width*TILE_SIZE;
-    int dest_h = zone.cabin.height*TILE_SIZE;
-
-    visual.draw(cabin, X_CABIN, Y_CABIN, H_CABIN, W_CABIN, dest_x, dest_y, dest_w, dest_h);
-
-}
-
-void MapVisual::draw_grass(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& grass = loader.get_texture("grass");
-
-    int src_x = 31;
-    int src_y = 2;
-    int src_w = 16;
-    int src_h = 16;
-
-    int dest_w = TILE_SIZE;
-    int dest_h = TILE_SIZE;
-
-    for(uint16_t row = 0; row < zone.height ; row ++) {
-        for (uint16_t col = 0; col < zone.width; col++) {
-            Tile tile = zone.tiles[row*zone.width + col];
-
-            int dest_x = col * TILE_SIZE - camera.get_rect().x;
-            int dest_y = row * TILE_SIZE - camera.get_rect().y;
-
-
-            if (tile == Tile::GRASS) {
-                for (uint8_t i = 0; i < 6; i++) {
-                    dest_x += GRASS_OFFSET[i][0];
-                    dest_y += GRASS_OFFSET[i][1];
-                    visual.draw(grass, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_h, dest_w);
-                }
-            }  
-        }
-    }    
-}
-
-void MapVisual::draw_walls(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& wall = loader.get_texture("rock");
-
-    int src_x = 0;
-    int src_y = 0;
-    int src_w = 10;
-    int src_h = 10;
-
-    int dest_w = src_w*2;
-    int dest_h = src_h*2;
-
-    for(uint16_t row = 0; row < zone.height ; row ++) {
-        for (uint16_t col = 0; col < zone.width; col++) {
-            Tile tile = zone.tiles[row*zone.width + col];
-
-            int dest_x = col * TILE_SIZE - camera.get_rect().x;
-            int dest_y = row * TILE_SIZE - camera.get_rect().y;
-
-            if (tile == Tile::WALL) {
-                visual.draw(wall, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_h, dest_w);
-            }
-            
-        }
-    }  
-}
-
-
-void MapVisual::draw_village(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& ground = loader.get_texture("ground");
-
-    for(uint16_t row = 0; row < zone.height ; row ++) {
-        for (uint16_t col = 0; col < zone.width; col++) {
-            Tile tile = zone.tiles[row*zone.width + col];
-
-            int dest_x = col * TILE_SIZE - camera.get_rect().x;
-            int dest_y = row * TILE_SIZE - camera.get_rect().y;
-            int dest_w = TILE_SIZE;
-            int dest_h = TILE_SIZE;
-
-            
-            int src_x, src_y, src_w = 16, src_h = 16;
-            if (tile == Tile::FLOOR || tile == Tile::TREE || tile == Tile::PATH || tile == Tile::GRASS) {
-                src_x = 14;
-                src_y = 62;
-                visual.draw(ground, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_h, dest_w);
-            }  
-        }
+    if (dest_x + TILE_SIZE < 0 || dest_x + TILE_SIZE > camera.get_rect().w ||
+        dest_y + TILE_SIZE < 0 || dest_y + TILE_SIZE > camera.get_rect().h) {
+      continue;
     }
-    draw_grass(zone, camera);
-    draw_tree(zone, camera);
-    draw_path(zone, camera);
+    SDL2pp::Texture &txt = loader.get_texture(tile.sheet);
+    SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
+                     TILE_SIZE);
+    SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
+
+    visual.get_renderer().Copy(txt, src, dest);
+  }
 }
 
-const SerializedZone& MapVisual::get_zone(ZoneId& kind) {
-    for (const auto& z : world.zones) {
-        if (z.id.kind == kind.kind) {
-            return z;
-        }
-    }
-    throw std::runtime_error("Error at MapVisual. There is no coincidence with id received");
+void MapVisual::draw_village(const SerializedZone &zone, Camera &camera) {
+  for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
 
+    if (dest_x + TILE_SIZE < 0 || dest_x + TILE_SIZE > camera.get_rect().w ||
+        dest_y + TILE_SIZE < 0 || dest_y + TILE_SIZE > camera.get_rect().h) {
+      continue;
+    }
+    SDL2pp::Texture &txt = loader.get_texture(tile.sheet);
+    SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
+                     TILE_SIZE);
+    SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
+
+    visual.get_renderer().Copy(txt, src, dest);
+  }
+
+  for (const MerchantPosition &npc_pos : zone.merchants) {
+    int dest_x = static_cast<int>(npc_pos.x) * TILE_SIZE - camera.get_rect().x;
+    int dest_y = static_cast<int>(npc_pos.y) * TILE_SIZE - camera.get_rect().y -
+                 NPC_H / 2;
+
+    switch (npc_pos.type) {
+    case MerchantType::CLINT:
+      btn_clint.set_rect(dest_x, dest_y, NPC_W, NPC_H);
+      break;
+    case MerchantType::MARNIE:
+      btn_marnie.set_rect(dest_x, dest_y, NPC_W, NPC_H);
+      break;
+    case MerchantType::PIERRE:
+      btn_pierre.set_rect(dest_x, dest_y, NPC_W, NPC_H);
+      break;
+    case MerchantType::ROBIN:
+      btn_robin.set_rect(dest_x, dest_y, NPC_W, NPC_H);
+      break;
+    default:
+      break;
+    }
+  }
+
+  btn_clint.draw(visual);
+  btn_marnie.draw(visual);
+  btn_pierre.draw(visual);
+  btn_robin.draw(visual);
 }
 
-void MapVisual::draw_portals(const SerializedZone& zone, Camera& camera) {
-    SDL2pp::Texture& portal = loader.get_texture("portal");
-    int src_x = 0, src_y = 638, src_w = 47, src_h = 50;
-
-     int dest_w = src_w *2;
-     int dest_h = src_h*2;
-
-    for (const SerializedPortal& p : zone.portals) {
-        auto dest = p.cell;
-        int cell_x = dest.first*TILE_SIZE - camera.get_rect().x;
-        int cell_y = dest.second*TILE_SIZE - camera.get_rect().y;
-
-        int dest_x = cell_x - (dest_w - TILE_SIZE) / 2;
-        int dest_y = cell_y - (dest_h - TILE_SIZE);
-
-        visual.draw(portal, src_x, src_y, src_h, src_w, dest_x, dest_y, dest_w, dest_h);
+const SerializedZone &MapVisual::get_zone(ZoneId &kind) {
+  for (const auto &z : world.zones) {
+    if (z.id.kind == kind.kind) {
+      return z;
     }
+  }
+  throw std::runtime_error(
+      "Error at MapVisual. There is no coincidence with id received");
+}
 
+MerchantType MapVisual::get_mouse_event(const SDL_Event &e) {
+  float z = camera.get_zoom();
+
+  if (e.type == SDL_MOUSEMOTION) {
+    int mx = static_cast<int>(e.motion.x / z);
+    int my = static_cast<int>(e.motion.y / z);
+
+    btn_clint.update_is_hovered(mx, my);
+    btn_marnie.update_is_hovered(mx, my);
+    btn_pierre.update_is_hovered(mx, my);
+    btn_robin.update_is_hovered(mx, my);
+
+  } else if (e.type == SDL_MOUSEBUTTONDOWN &&
+             e.button.button == SDL_BUTTON_LEFT) {
+    int mx = static_cast<int>(e.button.x / z);
+    int my = static_cast<int>(e.button.y / z);
+
+    if (btn_clint.is_clicked(mx, my)) {
+      return MerchantType::CLINT;
+    }
+    if (btn_marnie.is_clicked(mx, my)) {
+      return MerchantType::MARNIE;
+    }
+    if (btn_pierre.is_clicked(mx, my)) {
+      return MerchantType::PIERRE;
+    }
+    if (btn_robin.is_clicked(mx, my)) {
+      return MerchantType::ROBIN;
+    }
+  }
+  return MerchantType::NONE;
 }

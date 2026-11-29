@@ -140,17 +140,21 @@ bool Game::enable_multiplayer() {
     return true;
 }
 
-Game::MovementResult Game::move_player_unlocked(
-        const std::string& name, Player& player, float new_x, float new_y) {
+Game::MovementResult Game::move_player_unlocked(const std::string& name, Player& player, float new_x, float new_y) {
     const float dx = new_x - player.x;
     const float dy = new_y - player.y;
     const float distance = std::max(std::fabs(dx), std::fabs(dy));
     const int steps = std::max(1, static_cast<int>(std::ceil(distance / 0.25f)));
+    bool moved_any = false;
+    // starting point of this call: every sub-step is measured from here,
+    // not from the position updated by the previous sub-step
+    const float start_x = player.x;
+    const float start_y = player.y;
 
     for (int i = 1; i <= steps; ++i) {
         const float t = static_cast<float>(i) / static_cast<float>(steps);
-        const float step_x = player.x + dx * t;
-        const float step_y = player.y + dy * t;
+        const float step_x = start_x + dx * t;
+        const float step_y = start_y + dy * t;
 
         const auto portal = world->portal_at(player.zone, step_x, step_y);
         if (portal.has_value()) {
@@ -203,7 +207,7 @@ Game::MovementResult Game::move_player_unlocked(
         }
 
         if (!world->is_walkable(player.zone, step_x, step_y)) {
-            return MovementResult::BLOCKED;
+            return moved_any ? MovementResult::MOVED : MovementResult::BLOCKED;
         }
 
         const ObjectPos pos{
@@ -213,9 +217,13 @@ Game::MovementResult Game::move_player_unlocked(
         };
 
         if (has_placed_object_unlocked(pos)) {
-            return MovementResult::BLOCKED;
+            return moved_any ? MovementResult::MOVED : MovementResult::BLOCKED;
         }
 
+        // apply this sub-step; if a later one hits a wall, we stay here
+        player.x = step_x;
+        player.y = step_y;
+        moved_any = true;
     }
     player.x = new_x;
     player.y = new_y;

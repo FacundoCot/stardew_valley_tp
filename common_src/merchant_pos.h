@@ -4,16 +4,17 @@
 #include <cstdint>
 
 enum class MerchantType : uint8_t {
-    PIERRE = 0,
-    ROBIN = 1,
-    MARNIE = 2,
-    CLINT = 3
+  PIERRE = 0,
+  ROBIN = 1,
+  MARNIE = 2,
+  CLINT = 3,
+  NONE = 4
 };
 
 struct MerchantPosition {
-    MerchantType type;
-    float x;
-    float y;
+  MerchantType type;
+  float x;
+  float y;
 };
 
 #endif

@@ -19,6 +19,8 @@ std::string current_music;
 
 std::unordered_map<ZoneId::Kind, std::string> audio_zone = {
     {ZoneId::Kind::FARM, "farm"},
+    {ZoneId::Kind::HOUSE, "house"},
+    {ZoneId::Kind::COMMUNITY_CENTER, "community_center"},
     {ZoneId::Kind::VILLAGE, "village"},
     {ZoneId::Kind::CAVE_LEVEL, "cave_level"}
 };

@@ -6,6 +6,7 @@
 #include "../../common_src/character_appearance.h"
 #include <QRect>
 #include "../appearance_translator.h"
+#include "audiomaster.h"
 
 const int SHIRT_DX = 4;
 const int SHIRT_DY = 13;
@@ -27,6 +28,7 @@ class CharacterPreview : public QWidget {
         explicit CharacterPreview(QWidget* parent = nullptr);
 
         CharacterAppearance get_appearance() const;
+        void set_appearance(const CharacterAppearance& new_appearance);
 
     public slots:
         void prev_body();    

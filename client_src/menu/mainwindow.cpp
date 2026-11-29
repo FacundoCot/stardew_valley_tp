@@ -4,14 +4,15 @@
 #include <iostream>
 
 MainWindow::MainWindow(Queue<ServerMessage>& resp, Queue<ClientMessage>& comm, QWidget* parent) : QMainWindow(parent), responses(resp),
- commands(comm), ui(new Ui::MainWindow), timer(new QTimer(this)), music_player(new QMediaPlayer(this)), output(new QAudioOutput(this)),
- sounds_player(new QSoundEffect(this)) {
+ commands(comm), ui(new Ui::MainWindow), timer(new QTimer(this))
+{
     ui->setupUi(this);
     
     ui->stackedWidget->setCurrentIndex(NAME);
     ui->titleLabel->setPixmap(QPixmap("client_src/data/menu/upscaledMainTitle.png"));
     set_mainwindow_connections();
     set_character_connections();
+    audio_master.play_music();
 }
 
 void MainWindow::set_mainwindow_connections() {
@@ -30,24 +31,46 @@ void MainWindow::set_mainwindow_connections() {
 
 void MainWindow::set_character_connections(){
     connect(ui->bodyLeft, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_body);
+    connect(ui->bodyLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->bodyRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_body);
+    connect(ui->bodyRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
+
     connect(ui->hairLeft,  &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_hair);
+    connect(ui->hairLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->hairRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_hair);
+    connect(ui->hairRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
+
     connect(ui->shirtLeft,  &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_shirt);
+    connect(ui->shirtLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->shirtRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_shirt);
+    connect(ui->shirtRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
+
     connect(ui->pantsLeft,  &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_pants);
+    connect(ui->pantsLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->pantsRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_pants);
+    connect(ui->pantsRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
+
     connect(ui->hatLeft,  &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_hat);
+    connect(ui->hatLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->hatRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_hat);
+    connect(ui->hatRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
+
     connect(ui->hairColorLeft,  &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_haircolor);
+    connect(ui->hairColorLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->hairColorRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_haircolor);
+    connect(ui->hairColorRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
+
     connect(ui->pantsColorLeft,  &QPushButton::clicked, ui->characterPreview, &CharacterPreview::prev_pantscolor);
+    connect(ui->pantsColorLeft, &QPushButton::clicked, this, &MainWindow::left_arrow_sound);
     connect(ui->pantsColorRight, &QPushButton::clicked, ui->characterPreview, &CharacterPreview::next_pantscolor);
+    connect(ui->pantsColorRight, &QPushButton::clicked, this, &MainWindow::right_arrow_sound);
 }
 
 bool MainWindow::has_exited() { return exited; }
 
 void MainWindow::closeEvent(QCloseEvent* event){
+    audio_master.play_effect(SOUND_CLICKED);
+    
     if(!game_started) {
         exited = true;
     }
@@ -55,6 +78,8 @@ void MainWindow::closeEvent(QCloseEvent* event){
 }
 
 void MainWindow::on_submitUsernameButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
+
     username = ui->usernameBox->text().toStdString();
     if(username.empty()) {
         QMessageBox::warning(this, "Error", "Inserte un nombre válido.");
@@ -72,24 +97,36 @@ void MainWindow::on_submitUsernameButton_clicked(){
 }
 
 void MainWindow::on_createButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
     customization_menu(MenuStyle::CREATE);
 }
 
 void MainWindow::on_continueButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
+
+    ClientMessage msg;
+    msg.type = ActionType::LIST_GAMES;
+
+    commands.push(msg);
+    
+    timer->start(20);
     ui->stackedWidget->setCurrentIndex(CONTINUE);
-    // consultar a servidor por partidas relacionadas a este cliente
 }
 
 void MainWindow::on_joinButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
     ui->stackedWidget->setCurrentIndex(JOIN);
 }
 
 void MainWindow::on_exitButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
+
     exited = true;
     this->close();
 }
 
 void MainWindow::on_submitCodeButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
     std::string code = ui->codeBox->text().toStdString();
     /*
     if (code.length() != 4){
@@ -109,6 +146,7 @@ void MainWindow::on_submitCodeButton_clicked(){
 }
 
 void MainWindow::on_startCreateButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
     ClientMessage msg;
     
     msg.player_name = username;
@@ -139,6 +177,7 @@ void MainWindow::on_startCreateButton_clicked(){
 }
 
 void MainWindow::backButton_clicked(){
+    audio_master.play_effect(SOUND_CLICKED);
     ui->stackedWidget->setCurrentIndex(MAIN);
 }
 
@@ -160,11 +199,23 @@ void MainWindow::timer_create_response() {
             QMessageBox::warning(this, "Error", "No se pudo procesar el pedido.");
         }
 
+        audio_master.play_effect(SOUND_ERROR);
         ui->startCreateButton->setEnabled(true);
+
     } else if (res.type == MessageType::USERNAME) {    
         ui->usernameLabel->setText(QString::fromStdString(username));
         ui->stackedWidget->setCurrentIndex(MAIN);
+
+    } else if (res.type == MessageType::GAMES_LIST) {
+        if(res.games.empty()){
+            audio_master.play_effect(SOUND_INFO);
+            QMessageBox::information(this, "Aviso", "No hay partidas ya jugadas.");
+        } else {
+            list_games(res);
+        }
+
     } else {
+        audio_master.play_effect(SOUND_INTO_GAME);
         std::cout << res.game_code << std::endl;
         game_started = true;
         this->close();
@@ -178,6 +229,57 @@ void MainWindow::customization_menu(MenuStyle new_style) {
     ui->farmNameEdit->setVisible(if_create);
     ui->farmNameLabel->setVisible(if_create);
     ui->stackedWidget->setCurrentIndex(CUSTOM_CREATE);
+}
+
+void MainWindow::list_games(const ServerMessage& res) {
+    for(const GameInfoForMenu& game : res.games) {
+        QWidget* gameWidget = new QWidget(ui->scrollAreaWidgetContents);
+        QHBoxLayout* gameBox = new QHBoxLayout(gameWidget);
+        
+        CharacterPreview* appearance = new CharacterPreview(gameWidget);
+        appearance->set_appearance(game.appearance);
+
+        QLabel* game_name = new QLabel(QString::fromStdString(game.game_name), gameWidget);
+        QLabel* owner_name = new QLabel(QString::fromStdString(game.owner_name), gameWidget);
+        // QLabel* player_name = new QLabel(QString::fromStdString(game.player_name), gameWidget);
+        
+        QString multiplayer = (game.multiplayer ? "Multiplayer" : "Singleplayer");
+        QLabel* multiplayer_info = new QLabel(multiplayer, gameWidget);
+
+        QPushButton* joinGameButton = new QPushButton("Ingresar", gameWidget);
+
+        gameBox->addWidget(appearance);
+        gameBox->addWidget(game_name);
+        gameBox->addWidget(owner_name);
+        gameBox->addWidget(multiplayer_info);
+        gameBox->addWidget(joinGameButton);
+        
+        std::string code = game.game_code;
+        CharacterAppearance player_appearance = game.appearance;
+        connect(joinGameButton, &QPushButton::clicked, this, 
+            [code, player_appearance, this](){ continue_game(code, player_appearance); });
+    }   
+}
+
+void MainWindow::continue_game(const std::string& code, const CharacterAppearance& appearance){
+    ClientMessage msg{};
+
+    msg.type = ActionType::JOIN_GAME;
+    msg.game_code = code;
+    msg.player_name = username;
+    msg.player_name_len = username.size();
+    msg.appearance = appearance;
+
+    commands.push(msg);
+    timer->start(20);
+}
+
+void MainWindow::left_arrow_sound(){
+    audio_master.play_effect(SOUND_ARROW_BACK);
+}
+
+void MainWindow::right_arrow_sound(){
+    audio_master.play_effect(SOUND_ARROW_FRONT);
 }
 
 MainWindow::~MainWindow() { delete ui; }

@@ -5,17 +5,16 @@
 #include "../../common_src/messages.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_serialization.h"
+#include "appearance_translator.h"
 #include "camera.h"
+#include "clock.h"
 #include "eventhandler.h"
+#include "health_energy.h"
+#include "inventory.h"
 #include "loader.h"
 #include "map_visual.h"
 #include "player_visual.h"
-#include "inventory.h"
 #include "visual.h"
-#include "clock.h"
-#include "health_energy.h"
-#include "appearance_translator.h"
-
 
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
@@ -24,11 +23,13 @@
 using SDL2pp::Renderer;
 using SDL2pp::Window;
 
-Client::Client(Queue<ServerMessage>& responses,ClientProtocol &protocol_rcv)
-    : responses(responses), protocol(protocol_rcv),
-      sender(commands, protocol), camera(), visual("Stardew Valley", SCREEN_WIDTH, SCREEN_HEIGHT),
-      loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader), h_and_e(loader), clock(loader),
-      inventory(loader), menu_game(visual, loader), chat(visual, loader) ,e_handler(menu_game, chat), audio()  {}
+Client::Client(Queue<ServerMessage> &responses, ClientProtocol &protocol_rcv)
+    : responses(responses), protocol(protocol_rcv), sender(commands, protocol),
+      camera(), visual("Stardew Valley", SCREEN_WIDTH, SCREEN_HEIGHT),
+      loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader),
+      h_and_e(loader), clock(loader), inventory(loader),
+      menu_game(visual, loader), chat(visual, loader),
+      e_handler(menu_game, chat), audio() {}
 
 void Client::run() {
   sender.start();
@@ -38,42 +39,52 @@ void Client::run() {
   SerializedWorld world;
   ServerMessage first_msg;
 
-  while(!world_loaded) {
+  while (!world_loaded) {
     first_msg = responses.pop();
     if (first_msg.type == MessageType::WORLD_INFO) {
       world = decode_world(first_msg.world_info);
       world_loaded = true;
-    } 
-    
+    }
   }
 
   if (!world_loaded) {
     throw std::runtime_error("Error at running Client: cannot load world!");
   }
 
-  camera.set_dimensions(visual.get_renderer().GetOutputWidth(), visual.get_renderer().GetOutputHeight());
+  camera.set_dimensions(visual.get_renderer().GetOutputWidth(),
+                        visual.get_renderer().GetOutputHeight());
 
-  for (const auto& zone : world.zones) {
-    if(zone.id.kind == ZoneId::Kind::FARM) {
-      int width = zone.width*TILE_SIZE;
-      int height = zone.height*TILE_SIZE;
-      camera.set_dimensions_map(width, height );
+  for (const auto &zone : world.zones) {
+    if (zone.id.kind == ZoneId::Kind::FARM) {
+      int width = zone.width * TILE_SIZE;
+      int height = zone.height * TILE_SIZE;
+      camera.set_dimensions_map(width, height);
     }
   }
 
-  MapVisual map_visual(visual, loader, std::move(world));
-  SDL2pp::Texture& btn_confirm_day_t = loader.get_texture("btn_confirm_day");
-  int btn_w = static_cast<int>(btn_confirm_day_t.GetWidth()*0.1f);
-  int btn_h = static_cast<int>(btn_confirm_day_t.GetHeight()*0.1f);
-  int btn_x =( visual.get_window().GetWidth() - btn_w) / 2 ;
+  loader.load_map_textures(world);
+  MapVisual map_visual(visual, loader, std::move(world), camera);
+  SDL2pp::Texture &btn_confirm_day_t = loader.get_texture("btn_confirm_day");
+  int btn_w = static_cast<int>(btn_confirm_day_t.GetWidth() * 0.1f);
+  int btn_h = static_cast<int>(btn_confirm_day_t.GetHeight() * 0.1f);
+  int btn_x = (visual.get_window().GetWidth() - btn_w) / 2;
   int btn_y = (visual.get_window().GetHeight() - btn_h) / 2;
   Button btn_confirm_day(btn_confirm_day_t, btn_x, btn_y, btn_w, btn_h);
-  audio.load_music("farm", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+  audio.load_music(
+      "farm", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+  audio.load_music(
+      "house", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+  audio.load_music("village",
+                   "client_src/data/audio/22. Fall (Raven's Descent).mp3");
+  audio.load_music("community_center",
+                   "client_src/data/audio/31. A Golden Star Is Born.mp3");
+  audio.load_music("cave_level",
+                   "client_src/data/audio/65. Mines (Danger!).mp3");
   audio.set_volume_music(volume_music);
 
   int it = 1;
   Chronometer chrono;
-  
+
   try {
     while (running) {
       // lógica de chronometer para calcular frames
@@ -92,12 +103,13 @@ void Client::run() {
   }
 }
 
-void Client::simulate_it(Button& btn, int& it, MapVisual& m_visual) {
+void Client::simulate_it(Button &btn, int &it, MapVisual &m_visual) {
 
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
 
-    ClientMessage msg = e_handler.get_next_event(event, visual, camera, current_state, btn);
+    ClientMessage msg = e_handler.get_next_event(
+        event, visual, camera, current_state, btn, m_visual, zone_player);
 
     if (e_handler.is_disconnect(event) || msg.type == ActionType::DISCONNECT) {
       was_intentional = true;
@@ -105,7 +117,7 @@ void Client::simulate_it(Button& btn, int& it, MapVisual& m_visual) {
     }
 
     if (msg.type != ActionType::NULL_ACTION) {
-        commands.push(msg);
+      commands.push(msg);
     }
   }
 
@@ -113,17 +125,17 @@ void Client::simulate_it(Button& btn, int& it, MapVisual& m_visual) {
   ServerMessage response;
   while (responses.try_pop(response)) {
 
-      if (response.type == MessageType::GAME_STATE) {
-          update(response);
-      }
+    if (response.type == MessageType::GAME_STATE) {
+      update(response);
+    }
 
-      if (response.type == MessageType::MULTIPLAYER_ENABLED) {
-        menu_game.update(response.game_code);
-      }
+    if (response.type == MessageType::MULTIPLAYER_ENABLED) {
+      menu_game.update(response.game_code);
+    }
 
-      if (response.type == MessageType::CHAT_MESSAGE) {
-        chat.add_message(response.chat.sender, response.chat.text);
-      }
+    if (response.type == MessageType::CHAT_MESSAGE) {
+      chat.add_message(response.chat.sender, response.chat.text);
+    }
   }
 
   render(btn, it, m_visual);
@@ -134,10 +146,13 @@ void Client::stop() {
   sender.stop();
 }
 
-void Client::render(Button& btn, int& it, MapVisual& m_visual) {
+void Client::render(Button &btn, int &it, MapVisual &m_visual) {
 
   visual.get_renderer().SetDrawColor(0, 0, 0, 255);
   visual.clean();
+
+  float z = camera.get_zoom();
+  visual.set_scale(z);
 
   m_visual.draw_map(zone_player, camera);
 
@@ -147,6 +162,9 @@ void Client::render(Button& btn, int& it, MapVisual& m_visual) {
 
   p_visual.draw(self, camera, it);
 
+  float zoom_back = 1.0f;
+  visual.set_scale(zoom_back);
+
   clock.draw(visual);
   inventory.draw_inventory(visual, loader);
   h_and_e.draw(visual);
@@ -154,24 +172,23 @@ void Client::render(Button& btn, int& it, MapVisual& m_visual) {
   if (current_state == ClientState::DAY_ENDED) {
     visual.draw_black_overlay();
     btn.draw(visual);
-  }
-  else if (current_state == ClientState::WAITING_OTHER_PLAYERS) {
+  } else if (current_state == ClientState::WAITING_OTHER_PLAYERS) {
     visual.draw_black_overlay();
     visual.draw_text_centered("Esperando a los demas jugadores...", r, g, b);
   }
-  
+
   menu_game.display_menu();
   chat.draw_button();
   chat.display_chat();
   visual.present();
 }
 
-void Client::update(ServerMessage& response) {
+void Client::update(ServerMessage &response) {
 
   players = std::move(response.players);
-  
+
   self = response.self_player;
-  camera.update_pos(self, BODY_WIDTH*2, BODY_HEIGHT*2);
+  camera.update_pos(self, BODY_WIDTH * 2, BODY_HEIGHT * 2);
   zone_player = response.zone;
   audio.play_music(zone_player.kind);
 
@@ -180,17 +197,15 @@ void Client::update(ServerMessage& response) {
   h_and_e.update(response);
 
   if (current_state == ClientState::PLAYING) {
-    if(clock.is_finished(response.time)) {
+    if (clock.is_finished(response.time)) {
       current_state = ClientState::DAY_ENDED;
     }
-  }
-  else if (current_state == ClientState::WAITING_OTHER_PLAYERS){
-      if(!clock.is_finished(response.time)) {
-        current_state = ClientState::PLAYING;
-      }
+  } else if (current_state == ClientState::WAITING_OTHER_PLAYERS) {
+    if (!clock.is_finished(response.time)) {
+      current_state = ClientState::PLAYING;
+    }
   }
 }
-
 
 Client::~Client() {
   stop();

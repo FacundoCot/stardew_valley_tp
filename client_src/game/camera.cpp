@@ -3,7 +3,7 @@
 #include "visual.h"
 
 Camera::Camera()
-    : view(0, 0, 1920, 1080)  {}
+    : view(0, 0, 800, 600)  {}
 
 void Camera::update_pos(PlayerState& player, int player_w,
                         int player_h) {
@@ -36,8 +36,20 @@ void Camera::update_pos(PlayerState& player, int player_w,
 }
 
 void Camera::set_dimensions(int width, int height) {
-  view.w = width;
-  view.h = height;
+  screen_w= width;
+  screen_h = height;
+  view.w = static_cast<int>(screen_w/zoom);
+  view.h = static_cast<int>(screen_h/zoom);
+}
+
+void Camera::set_zoom(float new_zoom) {
+  zoom = new_zoom;
+  view.w = static_cast<int>(screen_w/zoom);
+  view.h = static_cast<int>(screen_h/zoom);
+}
+
+float Camera::get_zoom() const {
+  return zoom;
 }
 
 SDL2pp::Rect &Camera::get_rect() { return view; }

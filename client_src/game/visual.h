@@ -35,7 +35,7 @@ private:
   std::unordered_map<std::string, CachedText> text_cache;
 
 public:
-  Visual(const std::string &tittle, const int &ancho, const int &alto);
+  Visual(const std::string &title, const int &width, const int &height);
   SDL2pp::Renderer &get_renderer();
   SDL2pp::Window &get_window();
   void draw(SDL2pp::Texture &texture, int& src_x, 
@@ -68,6 +68,7 @@ public:
   void set_is_fulscreen();
   void clean();
   void present();
+  void set_scale(float& zoom);
   
 };
 

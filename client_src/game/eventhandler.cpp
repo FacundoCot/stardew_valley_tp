@@ -1,19 +1,21 @@
 #include "eventhandler.h"
 #include "../../common_src/messages.h"
-#include "camera.h"
-#include "visual.h"
 #include "button.h"
+#include "camera.h"
 #include "menu_in_game.h"
+#include "visual.h"
 
 #include <SDL2/SDL.h>
 #include <stdexcept>
 
-EventHandler::EventHandler(MenuInGame& menu, ChatView& chat) : menu(menu), chat(chat) {}
+EventHandler::EventHandler(MenuInGame &menu, ChatView &chat)
+    : menu(menu), chat(chat) {}
 
 ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
                                                   ClientMessage &msg) {
-  if (is_select_slot(e)) {return select_slot(e, msg);}
-  
+  if (is_select_slot(e)) {
+    return select_slot(e, msg);
+  }
 
   switch (e.key.keysym.sym) {
   case (SDLK_w):
@@ -35,7 +37,7 @@ ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
     msg.type = ActionType::MOVE;
     msg.direction = Direction::RIGHT;
     return msg;
-  
+
   default:
     msg.type = ActionType::NULL_ACTION;
     return msg;
@@ -43,79 +45,134 @@ ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
 }
 
 ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
-                                           Camera &camera, ClientState& state, Button& btn) {
+                                           Camera &camera, ClientState &state,
+                                           Button &btn, MapVisual &m_visual,
+                                           ZoneId &zone_p) {
   ClientMessage msg;
   if (e.type == SDL_QUIT) {
     msg.type = ActionType::DISCONNECT;
     return msg;
   }
   switch (state) {
-    case (ClientState::DAY_ENDED):
-      return get_mouse_event(e, btn, state);
+  case (ClientState::DAY_ENDED):
+    return get_mouse_event(e, btn, state);
 
-    case (ClientState::WAITING_OTHER_PLAYERS):
-      msg.type = ActionType::NULL_ACTION;
-      return msg;
+  case (ClientState::WAITING_OTHER_PLAYERS):
+    msg.type = ActionType::NULL_ACTION;
+    return msg;
 
-    case (ClientState::PLAYING):
-      if (chat.is_chat_open()) {
-        if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
-          chat.toggle();
-          msg.type = ActionType::NULL_ACTION;
-          return msg;
-        }
-        auto text_to_send = chat.handle_text_event(e);
-        if (text_to_send.has_value()) {
-          msg.type = ActionType::CHAT;
-          msg.chat_text = *text_to_send;
-          return msg;
-        }
-
-        msg.type = ActionType::NULL_ACTION;
-        return msg;
-      }
-      if(e.type == SDL_KEYDOWN) {
-        change_window_dimension(e, visual, camera);
-        if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
-          menu.toggle();
-          msg.type = ActionType::NULL_ACTION;
-          return msg;
-        }
-
-        if (!menu.is_menu_open()) {
-          return get_event_to_protocol(e, msg);
-        }  
-      } 
-      else if (menu.is_menu_open()) {
-        MenuAction action = menu.handle_mouse_event(e);
-        if (action == MenuAction::EXIT) {
-          msg.type = ActionType::DISCONNECT;
-          return msg;
-        }
-        if (action == MenuAction::ENABLE_MULTP) {
-          msg.type = ActionType::ENABLE_MULTIPLAYER;
-          return msg;
-        }
-      }
-      else if (chat.handle_click(e) || (e.key.keysym.sym == SDLK_RETURN && e.key.repeat == 0)) {
-        chat.toggle();
-      }
-
-      msg.type = ActionType::NULL_ACTION;
-      return msg;
-
-    default:
-      return {};
-
+  case (ClientState::PLAYING): {
+    if (e.type == SDL_KEYDOWN) {
+      change_window_dimension(e, visual, camera);
+    }
+    if (chat.is_chat_open()) {
+      return send_chat_action(e);
+    }
+    if (menu.is_menu_open()) {
+      return handle_menu_event(e);
+    }
+    return handle_gameplay_event(e, m_visual, zone_p);
   }
- 
+  default:
+    return {};
+  }
 }
 
 bool EventHandler::is_disconnect(const SDL_Event &e) {
   return e.type == SDL_QUIT;
 }
 
-void EventHandler::change_window_dimension(const SDL_Event& e, Visual& visual, Camera& camera) {  
+ClientMessage EventHandler::toggle_menu_or_send_action(const SDL_Event &e,
+                                                       ClientMessage &msg) {
+  if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
+    menu.toggle();
+    msg.type = ActionType::NULL_ACTION;
+    return msg;
+  }
+
+  if (!menu.is_menu_open()) {
+    return get_event_to_protocol(e, msg);
+  }
+  msg.type = ActionType::NULL_ACTION;
+  return msg;
+}
+
+ClientMessage EventHandler::handle_menu_event(const SDL_Event &e) {
+  ClientMessage msg;
+  msg.type = ActionType::NULL_ACTION;
+
+  if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE &&
+      e.key.repeat == 0) {
+    menu.toggle();
+    return msg;
+  }
+
+  MenuAction action = menu.handle_mouse_event(e);
+  if (action == MenuAction::EXIT) {
+    msg.type = ActionType::DISCONNECT;
+
+  } else if (action == MenuAction::ENABLE_MULTP) {
+    msg.type = ActionType::ENABLE_MULTIPLAYER;
+  }
+
+  return msg;
+}
+
+ClientMessage EventHandler::send_chat_action(const SDL_Event &e) {
+  ClientMessage msg;
+  msg.type = ActionType::NULL_ACTION;
+
+  if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE &&
+      e.key.repeat == 0) {
+    chat.toggle();
+    return msg;
+  }
+
+  auto text_to_send = chat.handle_text_event(e);
+
+  if (text_to_send.has_value()) {
+    msg.type = ActionType::CHAT;
+    msg.chat_text = *text_to_send;
+  }
+
+  return msg;
+}
+
+ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
+                                                  MapVisual &m_visual,
+                                                  ZoneId &zone_p) {
+  ClientMessage msg;
+  msg.type = ActionType::NULL_ACTION;
+
+  if (e.type == SDL_KEYDOWN) {
+    if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
+      menu.toggle();
+      return msg;
+    }
+    if (e.key.keysym.sym == SDLK_RETURN && e.key.repeat == 0) {
+      chat.toggle();
+      return msg;
+    }
+    return get_event_to_protocol(e, msg);
+  }
+
+  if (chat.handle_click(e)) {
+    chat.toggle();
+    return msg;
+  }
+
+  if (zone_p.kind == ZoneId::Kind::VILLAGE) {
+    MerchantType merchant = m_visual.get_mouse_event(e);
+    if (merchant != MerchantType::NONE) {
+      msg.type = ActionType::INTERACT_MERCHANT;
+      msg.merchant = merchant;
+    }
+  }
+  return msg;
+}
+
+void EventHandler::change_window_dimension(const SDL_Event &e, Visual &visual,
+                                           Camera &camera) {
   if (e.key.keysym.sym == SDLK_F11) {
     SDL2pp::Window &w = visual.get_window();
     bool fulscreen = visual.get_is_fulscreen();
@@ -132,29 +189,32 @@ void EventHandler::change_window_dimension(const SDL_Event& e, Visual& visual, C
       }
       visual.set_is_fulscreen();
     }
-  } 
+  }
 }
 
-bool EventHandler::is_select_slot(const SDL_Event& e) {
-    return e.key.keysym.sym >= (SDLK_0) &&  e.key.keysym.sym <= (SDLK_8);
+bool EventHandler::is_select_slot(const SDL_Event &e) {
+  return e.key.keysym.sym >= (SDLK_0) && e.key.keysym.sym <= (SDLK_8);
 }
 
-ClientMessage EventHandler::select_slot(const SDL_Event& e, ClientMessage& msg) {
+ClientMessage EventHandler::select_slot(const SDL_Event &e,
+                                        ClientMessage &msg) {
   msg.type = ActionType::SELECT_SLOT;
   msg.slot_index = e.key.keysym.sym - SDLK_0;
   return msg;
 }
 
-ClientMessage EventHandler::get_mouse_event(const SDL_Event &e, Button& btn, ClientState& state) {
+ClientMessage EventHandler::get_mouse_event(const SDL_Event &e, Button &btn,
+                                            ClientState &state) {
   ClientMessage msg;
   if (e.type == SDL_MOUSEMOTION) {
     btn.update_is_hovered(e.motion.x, e.motion.y);
 
-  } else if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {
+  } else if (e.type == SDL_MOUSEBUTTONDOWN &&
+             e.button.button == SDL_BUTTON_LEFT) {
     int mouse_x = static_cast<int>(e.button.x);
     int mouse_y = static_cast<int>(e.button.y);
 
-    if(btn.is_clicked(mouse_x, mouse_y) && state == ClientState::DAY_ENDED) {
+    if (btn.is_clicked(mouse_x, mouse_y) && state == ClientState::DAY_ENDED) {
       msg.type = ActionType::CONFIRM_NEXT_DAY;
       state = ClientState::WAITING_OTHER_PLAYERS;
       return msg;
