@@ -33,6 +33,12 @@ private:
     void send_system_message(int client_id, const std::string& text);
 
     void try_start_next_day();
+    //centro comunitario
+    void notify_completed_bundles();
+
+    std::string bundle_name(BundleType type) const;
+
+    void send_system_message_global(const std::string& text);
 public:
     explicit GameManager(ClientRegistry& registry,
             std::shared_ptr<Game> game,
@@ -82,6 +88,14 @@ public:
     void withdraw_item(int client_id, int slot_index, RemoveMode mode) override;
 
     void collect_animal_product(int client_id, int animal_id) override;
+
+    void open_bundle(int client_id, int x, int y) override;
+
+    void close_bundle(int client_id) override;
+
+    void donate_item(int client_id, int slot_index) override;
+
+    void donate_money(int client_id, int quantity) override;
 };
 
 #endif

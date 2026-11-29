@@ -177,6 +177,22 @@ std::string ClientProtocol::serialize_collect_animal_product(
     return buffer;
 }
 
+std::string ClientProtocol::serialize_donate_money(const ClientMessage& msg_to_server) {
+    std::string buffer;
+    buffer.reserve(sizeof(uint8_t) + sizeof(uint32_t));
+
+    buffer += static_cast<uint8_t>(msg_to_server.type);
+
+    const uint32_t quantity = htonl(msg_to_server.quantity);
+
+    buffer.append(
+        reinterpret_cast<const char*>(&quantity),
+        sizeof(quantity)
+    );
+
+    return buffer;
+}
+
 std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   switch (msg_to_server.type) {
   case ActionType::CREATE_GAME:
@@ -195,6 +211,7 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
     return serialize_confirm_day(msg_to_server);
 
   case ActionType::SELECT_SLOT:
+  case ActionType::DONATE_ITEM:
     return serialize_select_slot(msg_to_server);
 
   case ActionType::CHAT:
@@ -215,6 +232,7 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   case ActionType::HARVEST_CROP:
   case ActionType::PLACE_OBJECT:
   case ActionType::OPEN_CHEST:
+  case ActionType::OPEN_BUNDLE:
     return serialize_cell_action(msg_to_server);
 
   case ActionType::DEPOSIT_ITEM:
@@ -225,11 +243,15 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
     return serialize_interact_merchant(msg_to_server);
 
   case ActionType::CLOSE_CHEST:
+  case ActionType::CLOSE_BUNDLE:
   case ActionType::ATTACK:
     return std::string(1, static_cast<char>(msg_to_server.type));
   
   case ActionType::COLLECT_ANIMAL_PRODUCT:
     return serialize_collect_animal_product(msg_to_server);
+  
+  case ActionType::DONATE_MONEY:
+    return serialize_donate_money(msg_to_server);
   
   default:
     throw std::runtime_error("Error at: client_protocol: action not exists!");
@@ -348,6 +370,11 @@ ServerMessage ClientProtocol::rcv_from_server() {
     rcv_placed_objects(response);
     rcv_chest_state(response);
     rcv_animals(response);
+    rcv_bundle_state(response);
+
+    uint8_t game_completed;
+    recv_or_throw(&game_completed, sizeof(game_completed));
+    response.game_completed = game_completed != 0;
 
     uint8_t multiplayer_enabled;
     recv_or_throw(&multiplayer_enabled, sizeof(uint8_t));
@@ -724,4 +751,111 @@ void ClientProtocol::rcv_animals(ServerMessage& response) {
 
         response.animals.push_back(animal);
     }
+}
+
+void ClientProtocol::rcv_bundle_state(ServerMessage& response) {
+    uint8_t opened;
+
+    recv_or_throw(&opened, sizeof(opened));
+
+    if (opened == 0) {
+        response.open_bundle.reset();
+        return;
+    }
+
+    if (opened != 1) {
+        throw std::runtime_error("Invalid bundle state");
+    }
+
+    BundleState bundle{};
+
+    uint8_t type;
+    uint8_t completed;
+
+    recv_or_throw(&type, sizeof(type));
+    recv_or_throw(&completed, sizeof(completed));
+
+    if (completed > 1) {
+        throw std::runtime_error("Invalid bundle completion state");
+    }
+
+    bundle.type = static_cast<BundleType>(type);
+    bundle.completed = completed != 0;
+
+    switch (bundle.type) {
+        case BundleType::CROPS:
+        case BundleType::METALS:
+        case BundleType::ANIMALS:
+            rcv_bundle_items(bundle);
+            break;
+
+        case BundleType::FIGHT:
+            rcv_fight_bundle(bundle.fight);
+            break;
+
+        case BundleType::MONEY:
+            rcv_money_bundle(bundle);
+            break;
+
+        default:
+            throw std::runtime_error("Invalid bundle type");
+    }
+
+    response.open_bundle = std::move(bundle);
+}
+
+void ClientProtocol::rcv_bundle_items(BundleState& bundle) {
+    uint8_t count;
+
+    recv_or_throw(&count, sizeof(count));
+
+    if (count > 4) {
+        throw std::runtime_error("Invalid bundle size");
+    }
+
+    bundle.items.reserve(count);
+
+    for (uint8_t i = 0; i < count; ++i) {
+        uint8_t type;
+        uint16_t required;
+        uint16_t donated;
+
+        recv_or_throw(&type, sizeof(type));
+        recv_or_throw(&required, sizeof(required));
+        recv_or_throw(&donated, sizeof(donated));
+
+        bundle.items.push_back({
+            static_cast<ItemType>(type),
+            ntohs(required),
+            ntohs(donated)
+        });
+    }
+}
+
+void ClientProtocol::rcv_fight_bundle(FightBundleState& fight) {
+    uint8_t skeletons;
+    uint8_t vampires;
+    uint8_t orcs;
+    uint8_t skull;
+
+    recv_or_throw(&skeletons, sizeof(skeletons));
+    recv_or_throw(&vampires, sizeof(vampires));
+    recv_or_throw(&orcs, sizeof(orcs));
+    recv_or_throw(&skull, sizeof(skull));
+
+    fight.skeletons_done = skeletons != 0;
+    fight.vampires_done = vampires != 0;
+    fight.orcs_done = orcs != 0;
+    fight.skull_done = skull != 0;
+}
+
+void ClientProtocol::rcv_money_bundle(BundleState& bundle) {
+    uint16_t required;
+    uint16_t donated;
+
+    recv_or_throw(&required, sizeof(required));
+    recv_or_throw(&donated, sizeof(donated));
+
+    bundle.required_money = ntohs(required);
+    bundle.donated_money = ntohs(donated);
 }

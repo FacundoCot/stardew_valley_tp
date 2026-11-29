@@ -4,16 +4,29 @@
 
 void FightSetTracker::on_enemy_killed(const Enemy& enemy, int level) {
     if (enemy.kind() == EnemyKind::SKELETON) {
-        skeleton_levels.insert(level);
+        progress.skeleton_levels.insert(level);
     }
+
     if (enemy.kind() == EnemyKind::VAMPIRE) {
         const auto* vampire = dynamic_cast<const Vampire*>(&enemy);
+
         if (vampire != nullptr) {
-            vampire_sexes[enemy.get_group_id()].insert(vampire->is_female());
+            auto& sexes = vampire_sexes[enemy.get_group_id()];
+
+            sexes.insert(vampire->is_female());
+
+            if (sexes.size() == 2) {
+                progress.vampires_done = true;
+            }
         }
     }
+
     if (enemy.kind() == EnemyKind::ORC) {
         ++orc_groups[enemy.get_group_id()];
+
+        if (orc_groups[enemy.get_group_id()] >= 4) {
+            progress.orcs_done = true;
+        }
     }
 }
 
@@ -35,39 +48,42 @@ void FightSetTracker::on_player_left_room(const std::string& player) {
         return;
     }
     if (it->second.has_skull && !it->second.hurt) {
-        clean_skull_rooms.insert(it->second.room);
+        progress.skull_done = true;
     }
     presence.erase(it);
 }
 
 bool FightSetTracker::skeleton_set_done() const {
-    for (int level : skeleton_levels) {
-        if (skeleton_levels.count(level + 1) && skeleton_levels.count(level + 2)) {
+    for (int level : progress.skeleton_levels) {
+        if (progress.skeleton_levels.count(level + 1) &&
+            progress.skeleton_levels.count(level + 2)) {
             return true;
         }
     }
+
     return false;
 }
 
 bool FightSetTracker::vampire_set_done() const {
-    // Se necesitan la vampira y el vampiro de la misma pareja, cada uno vencido una vez.
-    for (const auto& [group, sexes] : vampire_sexes) {
-        if (sexes.size() == 2) {
-            return true;
-        }
-    }
-    return false;
+    return progress.vampires_done;
 }
 
 bool FightSetTracker::orc_set_done() const {
-    for (const auto& [group, count] : orc_groups) {
-        if (count >= 4) {
-            return true;
-        }
-    }
-    return false;
+    return progress.orcs_done;
 }
 
 bool FightSetTracker::skull_set_done() const {
-    return !clean_skull_rooms.empty();
+    return progress.skull_done;
+}
+
+FightSetSaveData FightSetTracker::get_save_data() const {
+    return progress;
+}
+
+void FightSetTracker::restore_save_data(const FightSetSaveData& data) {
+    progress = data;
+
+    presence.clear();
+    vampire_sexes.clear();
+    orc_groups.clear();
 }

@@ -30,7 +30,7 @@
 #include "enemy_config.h"
 #include "random.h"
 #include "drop_table.h"
-#include "fight_set_tracker.h"
+#include "community_center.h"
 #include "enemy_spawner.h"
 #include "projectile.h"
 #include "chest.h"
@@ -113,7 +113,9 @@ private:
     std::vector<std::unique_ptr<Enemy>> enemies;
     Random rng;
     DropTable drop_table;
-    FightSetTracker fight_sets;
+    CommunityCenter community_center;
+    std::vector<BundleType> completed_bundle_events;
+    int market_bonus_day = 0;
     EnemySpawner spawner;
     std::vector<std::unique_ptr<Projectile>> projectiles;
     std::map<std::string, Player> players;          // nombre -> jugador
@@ -125,10 +127,14 @@ private:
     std::map<CellPos, FarmPlot> farm_plots;
     std::map<ObjectPos, ItemType> decorations;
     std::map<ObjectPos, Chest> chests;
+    std::map<int, ObjectPos> open_bundles;
     std::vector<Trap> traps;
     //animales
     std::map<int, std::unique_ptr<Animal>> animals;
     int next_animal_id = 0;
+    //los necesitamos para la recompensa del centro
+    int max_health;
+    int max_energy;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -175,7 +181,7 @@ private:
     bool is_decoration(ItemType type);
     std::vector<PlacedObjectState> placed_objects_state(ZoneId zone) const;
     //cofres
-    bool near_chest_unlocked(const Player& player, const ObjectPos& pos) const;
+    bool near_object_unlocked(const Player& player, const ObjectPos& pos) const;
     bool close_chest_unlocked(int client_id);
     void close_unavailable_chests_unlocked();
     Chest* get_open_chest_unlocked(int client_id, const Player& player);
@@ -189,6 +195,19 @@ private:
     Animal* get_near_animal_unlocked(const Player& player,
                                 int animal_id);
     std::vector<AnimalState> animal_snapshot() const;
+
+    // Centro comunitario
+    std::optional<BundleType> bundle_at_unlocked(int x, int y) const;
+    std::optional<BundleType> get_open_bundle_unlocked(
+        int client_id, const Player& player) const;
+    void close_unavailable_bundles_unlocked();
+    int market_buy_price_unlocked(int price) const;
+    int market_sell_price_unlocked(int price) const;
+
+    void reward_item_bundle_unlocked(BundleType bundle);
+    void reward_animal_unlocked(Player& player, AnimalType type);
+    bool spawn_reward_animal_unlocked(AnimalType type);
+    void reward_fight_unlocked();
 
     // Persistencia
     std::vector<ItemSaveData> save_inventory(const Storage& storage) const;
@@ -272,6 +291,13 @@ public:
     bool withdraw_item(int client_id, int slot_index, RemoveMode mode);
 
     bool collect_animal_product(int client_id, int animal_id);
+
+    // Interacciones con el centro comunitario
+    bool open_bundle(int client_id, int x, int y);
+    bool close_bundle(int client_id);
+    bool donate_item(int client_id, int slot_index);
+    bool donate_money(int client_id, int quantity);
+    std::vector<BundleType> take_completed_bundles();
     
 };
 
