@@ -26,6 +26,20 @@ static int read_positive_int(const toml::table& data,
     return *value;
 }
 
+static int read_animal_int(const toml::table& data,
+                           const std::string& animal,
+                           const std::string& key) {
+
+    auto value = data["animales"][animal][key].value<int>();
+
+    if (!value || *value <= 0) {
+        throw std::runtime_error(
+            "Valor invalido: animales." + animal + "." + key);
+    }
+
+    return *value;
+}
+
 static std::map<std::string, int> read_price_table(
     const toml::table& data,
     const std::string& section) {
@@ -147,6 +161,18 @@ GameConfig GameConfig::load(const std::string& path) {
                        "riegos_omitidos_permitidos", true)}
     };
 
+    config.cow_production_days =
+        read_animal_int(data, "vaca", "dias_produccion");
+
+    config.chicken_production_days =
+        read_animal_int(data, "gallina", "dias_produccion");
+
+    config.max_cows =
+        read_animal_int(data, "vaca", "max_por_granja");
+
+    config.max_chickens =
+        read_animal_int(data, "gallina", "max_por_granja");
+
     config.till_energy_cost =
         read_positive_int(data, "energia_acciones", "preparar_tierra");
 
@@ -158,6 +184,12 @@ GameConfig GameConfig::load(const std::string& path) {
 
     config.harvest_energy_cost =
         read_positive_int(data, "energia_acciones", "cosechar");
+    
+    config.milk_energy_cost =
+        read_positive_int(data, "energia_acciones", "ordenar_vaca");
+
+    config.collect_egg_energy_cost =
+        read_positive_int(data, "energia_acciones", "recoger_huevo");
 
     config.quality_watering_minutes_per_point =
         read_positive_int(data, "calidad_cultivos", "minutos_riego_por_punto");
@@ -185,6 +217,27 @@ GameConfig GameConfig::load(const std::string& path) {
 
     config.quality_perfect_threshold =
         read_positive_int(data, "calidad_cultivos", "umbral_perfecta");
+
+    config.spike_period =
+        read_positive_int(data, "traps", "spike_period");
+    config.spike_active_time =
+        read_positive_int(data, "traps", "spike_active_time");
+    config.spike_damage =
+        read_positive_int(data, "traps", "spike_damage");
+    config.flame_period =
+        read_positive_int(data, "traps", "flame_period");
+    config.flame_active_time =
+        read_positive_int(data, "traps", "flame_active_time");
+    config.flame_damage =
+        read_positive_int(data, "traps", "flame_damage");
+    config.flame_max_length =
+        read_positive_int(data, "traps", "flame_max_length");
+
+    if (config.spike_active_time >= config.spike_period ||
+        config.flame_active_time >= config.flame_period) {
+        throw std::runtime_error(
+            "traps: active_time must be smaller than period");
+    }
 
     return config;
 }

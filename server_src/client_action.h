@@ -218,4 +218,49 @@ public:
     void execute(GameActionHandler& handler) const override;
 };
 
+class CollectAnimalProductAction : public ClientAction {
+private:
+    int animal_id;
+
+public:
+    explicit CollectAnimalProductAction(int animal_id);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class OpenBundleAction : public ClientAction {
+private:
+    int x;
+    int y;
+
+public:
+    OpenBundleAction(int x, int y);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class CloseBundleAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DonateItemAction : public ClientAction {
+private:
+    int slot_index;
+
+public:
+    explicit DonateItemAction(int slot_index);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DonateMoneyAction : public ClientAction {
+private:
+    int quantity;
+
+public:
+    explicit DonateMoneyAction(int quantity);
+
+    void execute(GameActionHandler& handler) const override;
+};
 #endif

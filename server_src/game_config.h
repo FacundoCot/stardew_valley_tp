@@ -20,10 +20,19 @@ struct GameConfig {
     std::map<ItemType, int> crop_regrowth_days;
     std::map<ItemType, int> crop_missed_water_tolerance;
 
+    // Animales
+    int cow_production_days;
+    int chicken_production_days;
+    int max_cows;
+    int max_chickens;
+    
+    //energy costs
     int till_energy_cost;
     int plant_energy_cost;
     int water_energy_cost;
     int harvest_energy_cost;
+    int milk_energy_cost;
+    int collect_egg_energy_cost;
 
     int quality_watering_minutes_per_point;
     int quality_missed_watering_penalty;
@@ -36,6 +45,14 @@ struct GameConfig {
     int quality_excellent_threshold;
     int quality_incredible_threshold;
     int quality_perfect_threshold;
+
+    int spike_period;
+    int spike_active_time;
+    int spike_damage;
+    int flame_period;
+    int flame_active_time;
+    int flame_damage;
+    int flame_max_length;
 
     static GameConfig load(const std::string& path);
 };
