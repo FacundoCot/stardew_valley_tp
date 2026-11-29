@@ -151,32 +151,6 @@ std::string ClientProtocol::serialize_chest_transfer(const ClientMessage &msg_to
   return buffer;
 }
 
-std::string ClientProtocol::serialize_interact_merchant(const ClientMessage &msg_to_server) {
-
-  size_t len_msg = sizeof(uint8_t) * 2;
-  std::string buffer;
-  buffer.reserve(len_msg);
-
-  buffer += static_cast<uint8_t>(msg_to_server.type);
-  buffer += static_cast<uint8_t>(msg_to_server.merchant);
-
-  return buffer;
-}
-
-std::string ClientProtocol::serialize_collect_animal_product(
-        const ClientMessage& msg_to_server) {
-
-    std::string buffer;
-
-    buffer += static_cast<char>(msg_to_server.type);
-
-    int id = htonl(msg_to_server.animal_id);
-
-    buffer.append(reinterpret_cast<const char*>(&id), sizeof(id));
-
-    return buffer;
-}
-
 std::string ClientProtocol::serialize_donate_money(const ClientMessage& msg_to_server) {
     std::string buffer;
     buffer.reserve(sizeof(uint8_t) + sizeof(uint32_t));
@@ -225,30 +199,17 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
 
   case ActionType::ENABLE_MULTIPLAYER:
     return std::string(1, static_cast<char>(ActionType::ENABLE_MULTIPLAYER));
-
-  case ActionType::TILL_SOIL:
-  case ActionType::PLANT_SEED:
-  case ActionType::WATER_CROP:
-  case ActionType::HARVEST_CROP:
-  case ActionType::PLACE_OBJECT:
-  case ActionType::OPEN_CHEST:
-  case ActionType::OPEN_BUNDLE:
+  
+  case ActionType::INTERACT:
     return serialize_cell_action(msg_to_server);
 
   case ActionType::DEPOSIT_ITEM:
   case ActionType::WITHDRAW_ITEM:
     return serialize_chest_transfer(msg_to_server);
 
-  case ActionType::INTERACT_MERCHANT:
-    return serialize_interact_merchant(msg_to_server);
-
   case ActionType::CLOSE_CHEST:
   case ActionType::CLOSE_BUNDLE:
-  case ActionType::ATTACK:
     return std::string(1, static_cast<char>(msg_to_server.type));
-  
-  case ActionType::COLLECT_ANIMAL_PRODUCT:
-    return serialize_collect_animal_product(msg_to_server);
   
   case ActionType::DONATE_MONEY:
     return serialize_donate_money(msg_to_server);

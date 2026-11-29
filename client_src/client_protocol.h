@@ -21,9 +21,7 @@ private:
   std::string serialize_chat(const ClientMessage &msg_to_server);
   std::string serialize_cell_action(const ClientMessage &msg_to_server);
   std::string serialize_chest_transfer(const ClientMessage &msg_to_server);
-  std::string serialize_interact_merchant(const ClientMessage &msg_to_server);
   std::string serialize_donate_money(const ClientMessage& msg_to_server);
-  std::string serialize_collect_animal_product(const ClientMessage& msg_to_server);
 
   void append_u16_t(std::string& buffer, uint16_t appearance_item);
   void serialize_appearance(const ClientMessage& msg_to_server, std::string& buffer);

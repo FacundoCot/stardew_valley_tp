@@ -2,6 +2,7 @@
 #define GAME_MANAGER_H
 
 #include <string>
+#include <iosfwd>
 
 #include "../common_src/messages.h"
 
@@ -30,6 +31,8 @@ private:
 
     void handle_command(const int client_id, const std::string& text);
 
+    void handle_cheat(int client_id, std::istringstream& stream);
+
     void send_system_message(int client_id, const std::string& text);
 
     void try_start_next_day();
@@ -39,6 +42,8 @@ private:
     std::string bundle_name(BundleType type) const;
 
     void send_system_message_global(const std::string& text);
+
+    void send_merchant_greeting(int client_id, MerchantType merchant);
 public:
     explicit GameManager(ClientRegistry& registry,
             std::shared_ptr<Game> game,
@@ -53,8 +58,6 @@ public:
 
     void join_player(int client_id) override;
 
-    void attack_player(int client_id) override;
-
     void tick(float dt);
 
     void disconnect_client(int client_id) override;
@@ -67,35 +70,19 @@ public:
 
     void enable_multiplayer(int client_id) override;
 
-    void interact_merchant(int client_id, MerchantType merchant) override;
-
-    void till_soil(int client_id, int x, int y) override;
-
-    void plant_seed(int client_id, int x, int y) override;
-
-    void water_crop(int client_id, int x, int y) override;
-    
-    void harvest_crop(int client_id, int x, int y) override;
-
-    void place_object(int client_id, int x, int y) override;
-
-    void open_chest(int client_id, int x, int y) override;
-
     void close_chest(int client_id) override;
 
     void deposit_item(int client_id, int slot_index, RemoveMode mode) override;
 
     void withdraw_item(int client_id, int slot_index, RemoveMode mode) override;
 
-    void collect_animal_product(int client_id, int animal_id) override;
-
-    void open_bundle(int client_id, int x, int y) override;
-
     void close_bundle(int client_id) override;
 
     void donate_item(int client_id, int slot_index) override;
 
     void donate_money(int client_id, int quantity) override;
+
+    void interact(int client_id, int x, int y) override;
 };
 
 #endif

@@ -21,33 +21,24 @@ enum class DayFinished : uint8_t {
 };
 
 enum class ActionType : uint8_t {
-  NULL_ACTION = 0,
-  CREATE_GAME = 1,
-  JOIN_GAME = 2,
-  MOVE = 3,
-  DISCONNECT = 4,
-  ATTACK = 5,
-  CHAT = 6,
-  LIST_GAMES = 7,
-  CONFIRM_NEXT_DAY = 8,
-  SELECT_SLOT = 9,
-  ENABLE_MULTIPLAYER = 10,
-  USERNAME = 11,
-  INTERACT_MERCHANT = 12,
-  TILL_SOIL = 13,
-  PLANT_SEED = 14,
-  WATER_CROP = 15,
-  HARVEST_CROP = 16,
-  PLACE_OBJECT = 17,
-  OPEN_CHEST = 18,
-  CLOSE_CHEST = 19,
-  DEPOSIT_ITEM = 20,
-  WITHDRAW_ITEM = 21,
-  COLLECT_ANIMAL_PRODUCT = 22,
-  OPEN_BUNDLE = 23,
-  CLOSE_BUNDLE = 24,
-  DONATE_ITEM = 25,
-  DONATE_MONEY = 26
+    NULL_ACTION = 0,
+    CREATE_GAME = 1,
+    JOIN_GAME = 2,
+    MOVE = 3,
+    DISCONNECT = 4,
+    CHAT = 6,
+    LIST_GAMES = 7,
+    CONFIRM_NEXT_DAY = 8,
+    SELECT_SLOT = 9,
+    ENABLE_MULTIPLAYER = 10,
+    USERNAME = 11,
+    CLOSE_CHEST = 19,
+    DEPOSIT_ITEM = 20,
+    WITHDRAW_ITEM = 21,
+    CLOSE_BUNDLE = 24,
+    DONATE_ITEM = 25,
+    DONATE_MONEY = 26,
+    INTERACT = 27
 };
 
 enum class EnemyKind : uint8_t {
@@ -293,8 +284,6 @@ struct ClientMessage {
   uint16_t target_cell_x = 0; //posiciones en las que el jugador
   uint16_t target_cell_y = 0; //quiere realizar la accion
   RemoveMode remove_mode = RemoveMode::ONE;
-  MerchantType merchant = MerchantType::PIERRE;
-  int animal_id = 0;
   uint32_t quantity = 0;
 };
 
