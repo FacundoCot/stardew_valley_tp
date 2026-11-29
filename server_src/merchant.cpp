@@ -92,7 +92,12 @@ Robin::Robin(const ItemCatalog& catalog, int day) :
 }
 
 // Marnie
-Marnie::Marnie(const ItemCatalog& catalog) : Merchant(catalog) {
-    // La compra y venta de animales se implementara
-    // cuando tengamos las estructuras correspondientes.
+Marnie::Marnie(const ItemCatalog& catalog):
+        Merchant(catalog) {
+
+    add_item_for_sale(ItemType::COW_SPAWN_EGG);
+    add_item_for_sale(ItemType::CHICKEN_SPAWN_EGG);
+
+    add_item_to_buy(ItemType::COW_SPAWN_EGG);
+    add_item_to_buy(ItemType::CHICKEN_SPAWN_EGG);
 }

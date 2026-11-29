@@ -3,11 +3,13 @@
 
 #include <string>
 #include <vector>
-#include <optional>
+#include <set>
 
 #include "../common_src/item_types.h"
 #include "../common_src/zone.h"
 #include "../common_src/character_appearance.h"
+#include "../common_src/animal_types.h"
+#include "../common_src/bundle_types.h"
 
 struct ItemSaveData {
     ItemType type;
@@ -69,6 +71,40 @@ struct FarmPlotSaveData {
     CropSaveData crop{};
 };
 
+struct AnimalSaveData {
+    int id;
+    AnimalType type;
+
+    int x;
+    int y;
+
+    int spawn_x;
+    int spawn_y;
+
+    int days_without_production;
+    int pending_products;
+};
+
+struct FightSetSaveData {
+    std::set<int> skeleton_levels;
+    bool vampires_done = false;
+    bool orcs_done = false;
+    bool skull_done = false;
+};
+
+struct BundleDonationSaveData {
+    BundleType bundle;
+    ItemType item;
+    int quantity;
+};
+
+struct CommunityCenterSaveData {
+    std::vector<BundleDonationSaveData> donations;
+    int donated_money = 0;
+    FightSetSaveData fight;
+    bool fight_reward_given = false;
+};
+
 struct GameSaveData {
     std::string game_code;
     std::string game_name;
@@ -80,6 +116,9 @@ struct GameSaveData {
     std::vector<FarmPlotSaveData> farm_plots;
     std::vector<DecorationSaveData> decorations;
     std::vector<ChestSaveData> chests;
+    std::vector<AnimalSaveData> animals;
+    CommunityCenterSaveData community_center;
+    int market_bonus_day = 0;
 };
 
 #endif

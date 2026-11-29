@@ -57,7 +57,11 @@ enum class ItemType : uint8_t {
     PICTURE_2,
     WELL,
     STATUE,
-    BEAM
+    BEAM,
+
+    // Generadores de animales
+    COW_SPAWN_EGG,
+    CHICKEN_SPAWN_EGG
 };
 
 enum class RemoveMode : uint8_t {

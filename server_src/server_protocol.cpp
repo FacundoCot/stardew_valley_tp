@@ -122,12 +122,27 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
           return std::make_shared<InteractMerchantAction>(static_cast<MerchantType>(merchant_type));
         }
 
+        case ActionType::COLLECT_ANIMAL_PRODUCT: {
+            int animal_id;
+
+            recv_or_throw(&animal_id, sizeof(animal_id));
+
+            animal_id = ntohl(animal_id);
+
+            if (animal_id < 0) {
+                throw std::runtime_error("Invalid animal id");
+            }
+
+            return std::make_shared<CollectAnimalProductAction>(animal_id);
+        }
+
         case ActionType::TILL_SOIL:
         case ActionType::PLANT_SEED:
         case ActionType::WATER_CROP:
         case ActionType::HARVEST_CROP:
         case ActionType::PLACE_OBJECT:
-        case ActionType::OPEN_CHEST: {
+        case ActionType::OPEN_CHEST:
+        case ActionType::OPEN_BUNDLE: {
             uint16_t network_x;
             uint16_t network_y;
 
@@ -156,6 +171,9 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
                 case ActionType::OPEN_CHEST:
                     return std::make_shared<OpenChestAction>(x, y);
 
+                case ActionType::OPEN_BUNDLE:
+                    return std::make_shared<OpenBundleAction>(x, y);
+
                 default:
                     throw std::runtime_error("invalid crop operation");
             }
@@ -163,6 +181,15 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
   
         case ActionType::CLOSE_CHEST:
             return std::make_shared<CloseChestAction>();
+        
+        case ActionType::CLOSE_BUNDLE:
+            return std::make_shared<CloseBundleAction>();
+        
+        case ActionType::DONATE_ITEM:
+            return recv_donate_item();
+
+        case ActionType::DONATE_MONEY:
+            return recv_donate_money();
         
         case ActionType::DEPOSIT_ITEM:
         case ActionType::WITHDRAW_ITEM:
@@ -386,10 +413,6 @@ void ServerProtocol::send_message(const ServerMessage& message) {
             send_player_state(message.self_player);
 
             // Otros jugadores visibles
-            if (message.players.size() >
-                std::numeric_limits<uint16_t>::max()) {
-                throw std::runtime_error("too many players in zone");
-            }
             const uint16_t count = htons(static_cast<uint16_t>(message.players.size()));
 
             send_or_throw(&count, sizeof(count));
@@ -399,10 +422,6 @@ void ServerProtocol::send_message(const ServerMessage& message) {
             }
 
             // Jugadores para el mapa general
-            if (message.map_players.size() >
-                std::numeric_limits<uint16_t>::max()) {
-                throw std::runtime_error("too many players in map");
-            }
             const uint16_t map_count = htons(static_cast<uint16_t>(message.map_players.size()));
 
             send_or_throw(&map_count, sizeof(map_count));
@@ -471,6 +490,11 @@ void ServerProtocol::send_message(const ServerMessage& message) {
           send_farm_plots(message.farm_plots);
           send_placed_objects(message.placed_objects);
           send_chest_state(message.open_chest);
+          send_animals(message.animals);
+          send_bundle_state(message.open_bundle);
+
+          const uint8_t game_completed = message.game_completed ? 1 : 0;
+          send_or_throw(&game_completed, sizeof(game_completed));
 
           const uint8_t multiplayer_enabled = message.multiplayer_enabled ? 1 : 0;
           send_or_throw(&multiplayer_enabled, sizeof(multiplayer_enabled));
@@ -608,10 +632,6 @@ void ServerProtocol::send_farm_plots(const std::vector<FarmPlotState>& plots) {
 void ServerProtocol::send_placed_objects(
         const std::vector<PlacedObjectState>& objects) {
 
-    if (objects.size() > std::numeric_limits<uint16_t>::max()) {
-        throw std::runtime_error("too many placed objects");
-    }
-
     const uint16_t count =
         htons(static_cast<uint16_t>(objects.size()));
 
@@ -691,4 +711,130 @@ void ServerProtocol::send_chest_state(const std::optional<ChestState>& chest) {
         send_or_throw(&quality, sizeof(quality));
         send_or_throw(&slot.quantity, sizeof(slot.quantity));
     }
+}
+
+void ServerProtocol::send_animals(
+        const std::vector<AnimalState>& animals) {
+
+    uint16_t count = htons(static_cast<uint16_t>(animals.size()));
+
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& animal : animals) {
+        int id = htonl(animal.id);
+
+        uint8_t type = static_cast<uint8_t>(animal.type);
+
+        uint16_t x = htons(animal.cell_x);
+        uint16_t y = htons(animal.cell_y);
+
+        uint8_t has_product = animal.has_product ? 1 : 0;
+
+        send_or_throw(&id, sizeof(id));
+        send_or_throw(&type, sizeof(type));
+        send_or_throw(&x, sizeof(x));
+        send_or_throw(&y, sizeof(y));
+        send_or_throw(&has_product, sizeof(has_product));
+    }
+}
+
+std::shared_ptr<ClientAction> ServerProtocol::recv_donate_item() {
+    uint8_t slot_index;
+
+    recv_or_throw(&slot_index, sizeof(slot_index));
+
+    if (slot_index >= 9) {
+        throw std::runtime_error("invalid slot index");
+    }
+
+    return std::make_shared<DonateItemAction>(slot_index);
+}
+
+std::shared_ptr<ClientAction> ServerProtocol::recv_donate_money() {
+    uint32_t quantity;
+
+    recv_or_throw(&quantity, sizeof(quantity));
+
+    quantity = ntohl(quantity);
+
+    return std::make_shared<DonateMoneyAction>(
+        static_cast<int>(quantity)
+    );
+}
+
+void ServerProtocol::send_bundle_state(const std::optional<BundleState>& bundle) {
+
+    const uint8_t opened = bundle ? 1 : 0;
+
+    send_or_throw(&opened, sizeof(opened));
+
+    if (!bundle) {
+        return;
+    }
+
+    const uint8_t type = static_cast<uint8_t>(bundle->type);
+    const uint8_t completed = bundle->completed ? 1 : 0;
+
+    send_or_throw(&type, sizeof(type));
+    send_or_throw(&completed, sizeof(completed));
+
+    switch (bundle->type) {
+        case BundleType::CROPS:
+        case BundleType::METALS:
+        case BundleType::ANIMALS:
+            send_bundle_items(bundle->items);
+            break;
+
+        case BundleType::FIGHT:
+            send_fight_bundle(bundle->fight);
+            break;
+
+        case BundleType::MONEY:
+            send_money_bundle(
+                bundle->required_money,
+                bundle->donated_money
+            );
+            break;
+
+        default:
+            throw std::runtime_error("invalid bundle type");
+    }
+}
+
+void ServerProtocol::send_bundle_items(const std::vector<BundleItemState>& items) {
+
+    const uint8_t count = static_cast<uint8_t>(items.size());
+
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& item : items) {
+        const uint8_t type = static_cast<uint8_t>(item.type);
+        const uint16_t required = htons(item.required);
+        const uint16_t donated = htons(item.donated);
+
+        send_or_throw(&type, sizeof(type));
+        send_or_throw(&required, sizeof(required));
+        send_or_throw(&donated, sizeof(donated));
+    }
+}
+
+void ServerProtocol::send_fight_bundle(const FightBundleState& fight) {
+
+    const uint8_t skeletons = fight.skeletons_done ? 1 : 0;
+    const uint8_t vampires = fight.vampires_done ? 1 : 0;
+    const uint8_t orcs = fight.orcs_done ? 1 : 0;
+    const uint8_t skull = fight.skull_done ? 1 : 0;
+
+    send_or_throw(&skeletons, sizeof(skeletons));
+    send_or_throw(&vampires, sizeof(vampires));
+    send_or_throw(&orcs, sizeof(orcs));
+    send_or_throw(&skull, sizeof(skull));
+}
+
+void ServerProtocol::send_money_bundle(int required, int donated) {
+    const uint16_t network_required = htons(required);
+    const uint16_t network_donated = htons(donated);
+
+    send_or_throw(&network_required, sizeof(network_required));
+    send_or_throw(&network_donated, sizeof(network_donated));
 }
