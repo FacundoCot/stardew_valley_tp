@@ -25,6 +25,7 @@ void GameManager::send_state() {
         ServerMessage state = game->game_state(id);
         registry.send(id, state);
     }
+    notify_completed_bundles();
 }
 
 void GameManager::attack_player(int client_id) {
@@ -390,5 +391,76 @@ void GameManager::collect_animal_product(int client_id, int animal_id) {
         send_state();
     } else {
         send_system_message(client_id, "Cannot collect animal product");
+    }
+}
+
+void GameManager::open_bundle(int client_id, int x, int y) {
+    if (game->open_bundle(client_id, x, y)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot open this bundle");
+    }
+}
+
+void GameManager::close_bundle(int client_id) {
+    if (game->close_bundle(client_id)) {
+        send_state();
+    }
+}
+
+void GameManager::donate_item(int client_id, int slot_index) {
+    if (game->donate_item(client_id, slot_index)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot donate this item");
+    }
+}
+
+void GameManager::donate_money(int client_id, int quantity) {
+    if (game->donate_money(client_id, quantity)) {
+        send_state();
+    } else {
+        send_system_message(client_id, "Cannot donate money");
+    }
+}
+
+std::string GameManager::bundle_name(BundleType type) const {
+    switch (type) {
+        case BundleType::CROPS:
+            return "Crops";
+
+        case BundleType::METALS:
+            return "Metals";
+
+        case BundleType::ANIMALS:
+            return "Animals";
+
+        case BundleType::FIGHT:
+            return "Fight";
+
+        case BundleType::MONEY:
+            return "Money";
+
+        default:
+            return "Unknown";
+    }
+}
+
+void GameManager::send_system_message_global(const std::string& text) {
+
+    for (int id : game->player_ids()) {
+        send_system_message(id, text);
+    }
+}
+
+void GameManager::notify_completed_bundles() {
+    const auto bundles = game->take_completed_bundles();
+
+    for (BundleType type : bundles) {
+        send_system_message_global(
+            "Congratulations! " +
+            bundle_name(type) +
+            " bundle completed!"
+        );
     }
 }

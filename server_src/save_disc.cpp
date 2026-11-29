@@ -33,8 +33,14 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(DecorationSaveData, zone, x, y, type)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ChestSaveData, zone, x, y, inventory)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(AnimalSaveData, id, type, x, y, spawn_x, spawn_y, 
                                    days_without_production, pending_products)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(FightSetSaveData, skeleton_levels, vampires_done,
+                                   orcs_done, skull_done)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(BundleDonationSaveData, bundle, item, quantity)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(CommunityCenterSaveData, donations, donated_money, fight,
+                                   fight_reward_given)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(GameSaveData, game_code, game_name, owner_name, world_name, multiplayer,
-                                   day, players, farm_plots, decorations, chests, animals)
+                                   day, players, farm_plots, decorations, chests, animals, community_center,
+                                   market_bonus_day)
 
 
 SaveDisc::SaveDisc(const std::filesystem::path& saves_directory):

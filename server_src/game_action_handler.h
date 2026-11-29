@@ -54,6 +54,14 @@ class GameActionHandler {
 
         virtual void collect_animal_product(int client_id, int animal_id) = 0;
 
+        virtual void open_bundle(int client_id, int x, int y) = 0;
+
+        virtual void close_bundle(int client_id) = 0;
+
+        virtual void donate_item(int client_id, int slot_index) = 0;
+
+        virtual void donate_money(int client_id, int quantity) = 0;
+
         // Destructor virtual: asegura que al destruir un objeto mediante un puntero
         // a la clase padre, se ejecuten también los destructores de las clases hijas
         virtual ~GameActionHandler() = default;

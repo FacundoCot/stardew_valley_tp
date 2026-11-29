@@ -13,6 +13,7 @@
 #include "zone.h"
 #include "merchant_pos.h"
 #include "animal_types.h"
+#include "bundle_types.h"
 
 enum class DayFinished : uint8_t {
     NOT_FINISHED = 0,
@@ -42,7 +43,11 @@ enum class ActionType : uint8_t {
   CLOSE_CHEST = 19,
   DEPOSIT_ITEM = 20,
   WITHDRAW_ITEM = 21,
-  COLLECT_ANIMAL_PRODUCT = 22
+  COLLECT_ANIMAL_PRODUCT = 22,
+  OPEN_BUNDLE = 23,
+  CLOSE_BUNDLE = 24,
+  DONATE_ITEM = 25,
+  DONATE_MONEY = 26
 };
 
 enum class EnemyKind : uint8_t {
@@ -167,6 +172,31 @@ struct ChestState {
     std::vector<InventorySlotState> slot_vector;
 };
 
+struct BundleItemState {
+    ItemType type;
+    int required;
+    int donated;
+};
+
+struct FightBundleState {
+    bool skeletons_done = false;
+    bool vampires_done = false;
+    bool orcs_done = false;
+    bool skull_done = false;
+};
+
+struct BundleState {
+    BundleType type;
+    bool completed = false;
+
+    std::vector<BundleItemState> items;
+
+    FightBundleState fight;
+
+    int required_money = 0;
+    int donated_money = 0;
+};
+
 struct InventoryState {
     uint32_t coins = 0;
     uint8_t selected_slot = 0;
@@ -235,6 +265,8 @@ struct ServerMessage {
   std::vector<PlacedObjectState> placed_objects;
   std::vector<AnimalState> animals;
   std::optional<ChestState> open_chest;
+  std::optional<BundleState> open_bundle;
+  bool game_completed = false;
   bool multiplayer_enabled = false;
 };
 
@@ -263,6 +295,7 @@ struct ClientMessage {
   RemoveMode remove_mode = RemoveMode::ONE;
   MerchantType merchant = MerchantType::PIERRE;
   int animal_id = 0;
+  uint32_t quantity = 0;
 };
 
 #endif

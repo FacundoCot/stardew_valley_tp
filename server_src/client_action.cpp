@@ -129,3 +129,28 @@ void CollectAnimalProductAction::execute(
 
     handler.collect_animal_product(get_client_id(), animal_id);
 }
+
+OpenBundleAction::OpenBundleAction(int x, int y):
+    x(x), y(y) {}
+
+void OpenBundleAction::execute(GameActionHandler& handler) const {
+    handler.open_bundle(get_client_id(), x, y);
+}
+
+void CloseBundleAction::execute(GameActionHandler& handler) const {
+    handler.close_bundle(get_client_id());
+}
+
+DonateItemAction::DonateItemAction(int slot_index):
+    slot_index(slot_index) {}
+
+void DonateItemAction::execute(GameActionHandler& handler) const {
+    handler.donate_item(get_client_id(), slot_index);
+}
+
+DonateMoneyAction::DonateMoneyAction(int quantity):
+    quantity(quantity) {}
+
+void DonateMoneyAction::execute(GameActionHandler& handler) const {
+    handler.donate_money(get_client_id(), quantity);
+}
