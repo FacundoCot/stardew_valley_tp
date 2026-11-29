@@ -62,6 +62,8 @@ Game::Game(std::shared_ptr<const World> world_param,
     if (farm == nullptr) {
         throw std::invalid_argument("el mundo tiene que tener granja");
     }
+
+    create_traps();
     house = std::dynamic_pointer_cast<const InteriorZone>(
         world->zone(ZoneId::HOUSE_ZONE));
     if (house == nullptr) {
@@ -469,6 +471,13 @@ bool Game::update(float dt) {
         entry.second.attack_cooldown_left =
             std::max(0.0f, entry.second.attack_cooldown_left - dt);
     }
+
+    for (auto& trap : traps) {
+        trap.update(dt);
+    }
+    apply_trap_damage_unlocked();
+
+    
     bool changed = false;
     for (auto& enemy : enemies) {
         EnemyView view(*this);
@@ -512,6 +521,94 @@ bool Game::update(float dt) {
         changed = true;
     }
     return changed;
+}
+
+void Game::create_traps() {
+    const TrapTimings spikes{
+        static_cast<float>(config.spike_period),
+        static_cast<float>(config.spike_active_time),
+        config.spike_damage, 0};
+    const TrapTimings flame{
+        static_cast<float>(config.flame_period),
+        static_cast<float>(config.flame_active_time),
+        config.flame_damage, config.flame_max_length};
+
+    for (const auto& [id, zone] : world->zones_data()) {
+        if (id.kind != ZoneId::Kind::CAVE_LEVEL || zone == nullptr) {
+            continue;
+        }
+        for (const StaticElement& element : zone->get_static_elements()) {
+            const int x = element.cell.first;
+            const int y = element.cell.second;
+            TrapKind kind;
+            FlameDirection direction = FlameDirection::UP;
+            const TrapTimings* timings = nullptr;
+
+            switch (element.type) {
+                case StaticElementType::TRAP_SPIKES:
+                    kind = TrapKind::SPIKES;
+                    timings = &spikes;
+                    break;
+                case StaticElementType::TRAP_FLAME_UP:
+                    kind = TrapKind::FLAME;
+                    direction = FlameDirection::UP;
+                    timings = &flame;
+                    break;
+                case StaticElementType::TRAP_FLAME_DOWN:
+                    kind = TrapKind::FLAME;
+                    direction = FlameDirection::DOWN;
+                    timings = &flame;
+                    break;
+                case StaticElementType::TRAP_FLAME_LEFT:
+                    kind = TrapKind::FLAME;
+                    direction = FlameDirection::LEFT;
+                    timings = &flame;
+                    break;
+                case StaticElementType::TRAP_FLAME_RIGHT:
+                    kind = TrapKind::FLAME;
+                    direction = FlameDirection::RIGHT;
+                    timings = &flame;
+                    break;
+                default:
+                    continue;
+            }
+
+            // random phase so the traps do not all activate at the same time
+            const float phase = rng.next01() * timings->period;
+            traps.emplace_back(id, kind, x, y, direction, *timings, phase, *world);
+        }
+    }
+}
+
+void Game::apply_trap_damage_unlocked() {
+    bool any_damage = false;
+    for (auto& trap : traps) {
+        if (!trap.is_active()) {
+            continue;
+        }
+        for (auto& [name, player] : players) {
+            if (player.zone != trap.get_zone() || player.unconscious) {
+                continue;
+            }
+            const int cell_x = static_cast<int>(std::floor(player.x));
+            const int cell_y = static_cast<int>(std::floor(player.y));
+            if (!trap.covers(cell_x, cell_y)) {
+                continue;
+            }
+            if (!trap.register_hit(name)) {
+                continue;
+            }
+            // we do not use damage_player_unlocked: it counts the damage as
+            // coming from an enemy, which would break the fight set
+            if (apply_health(player, player.health - trap.get_damage(),
+                             config.initial_health)) {
+                any_damage = true;
+            }
+        }
+    }
+    if (any_damage) {
+        check_day_end_unlocked();
+    }
 }
 
 bool Game::attack(int client_id) {
