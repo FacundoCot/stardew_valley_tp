@@ -81,10 +81,7 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
           }
 
           return std::make_shared<MoveAction>(static_cast<Direction>(direction));
-          break;
         }
-        case ActionType::ATTACK:
-          return std::make_shared<AttackAction>();
 
         case ActionType::DISCONNECT:
           return std::make_shared<DisconnectAction>();
@@ -108,41 +105,11 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
 
           return std::make_shared<SelectSlotAction>(slot_index);
         }
+
         case ActionType::ENABLE_MULTIPLAYER:
           return std::make_shared<EnableMultiplayerAction>();
         
-        case ActionType::INTERACT_MERCHANT: {
-          uint8_t merchant_type;
-          recv_or_throw(&merchant_type, sizeof(merchant_type));
-
-          if (merchant_type > static_cast<uint8_t>(MerchantType::CLINT)) {
-            throw std::runtime_error("invalid merchant");
-          }
-
-          return std::make_shared<InteractMerchantAction>(static_cast<MerchantType>(merchant_type));
-        }
-
-        case ActionType::COLLECT_ANIMAL_PRODUCT: {
-            int animal_id;
-
-            recv_or_throw(&animal_id, sizeof(animal_id));
-
-            animal_id = ntohl(animal_id);
-
-            if (animal_id < 0) {
-                throw std::runtime_error("Invalid animal id");
-            }
-
-            return std::make_shared<CollectAnimalProductAction>(animal_id);
-        }
-
-        case ActionType::TILL_SOIL:
-        case ActionType::PLANT_SEED:
-        case ActionType::WATER_CROP:
-        case ActionType::HARVEST_CROP:
-        case ActionType::PLACE_OBJECT:
-        case ActionType::OPEN_CHEST:
-        case ActionType::OPEN_BUNDLE: {
+        case ActionType::INTERACT: {
             uint16_t network_x;
             uint16_t network_y;
 
@@ -152,31 +119,7 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
             const int x = ntohs(network_x);
             const int y = ntohs(network_y);
 
-            switch (static_cast<ActionType>(op)) {
-                case ActionType::TILL_SOIL:
-                    return std::make_shared<TillSoilAction>(x, y);
-
-                case ActionType::PLANT_SEED:
-                    return std::make_shared<PlantSeedAction>(x, y);
-
-                case ActionType::WATER_CROP:
-                    return std::make_shared<WaterCropAction>(x, y);
-
-                case ActionType::HARVEST_CROP:
-                    return std::make_shared<HarvestCropAction>(x, y);
-                
-                case ActionType::PLACE_OBJECT:
-                    return std::make_shared<PlaceObjectAction>(x, y);
-
-                case ActionType::OPEN_CHEST:
-                    return std::make_shared<OpenChestAction>(x, y);
-
-                case ActionType::OPEN_BUNDLE:
-                    return std::make_shared<OpenBundleAction>(x, y);
-
-                default:
-                    throw std::runtime_error("invalid crop operation");
-            }
+            return std::make_shared<InteractAction>(x, y);
         }
   
         case ActionType::CLOSE_CHEST:
