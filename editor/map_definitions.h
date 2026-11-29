@@ -23,7 +23,7 @@ struct ElementType {
     bool unique; // por zona
 };
 
-const int ELEMENT_COUNT = 30;
+const int ELEMENT_COUNT = 31;
 
 const QColor PORTAL_COLOR(70, 130, 255, 190);
 const QColor BED_COLOR(60, 180, 90, 190);
@@ -40,6 +40,8 @@ const QColor FLAMETHROWER_COLOR(220, 70, 150, 190);
 
 const QColor CHEST_COLOR(150, 100, 50, 210);
 const QColor OFFERING_COLOR(40, 170, 170, 200);
+
+const QColor FARMLAND_COLOR(140, 95, 50, 150);
 
 const ElementType ELEMENT_TYPES[ELEMENT_COUNT] = {
     {"road", "Camino (granja <-> pueblo)", PORTAL_COLOR, true},
@@ -72,6 +74,7 @@ const ElementType ELEMENT_TYPES[ELEMENT_COUNT] = {
     {"offering_animals", "Ofrenda: productos animales", OFFERING_COLOR, true},
     {"offering_fight", "Ofrenda: pelea", OFFERING_COLOR, true},
     {"offering_money", "Ofrenda: dinero", OFFERING_COLOR, true},
+    {"farmland", "Zona cultivable", FARMLAND_COLOR, false},
 };
 
 #endif
