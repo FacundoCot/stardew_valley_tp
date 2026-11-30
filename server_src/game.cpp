@@ -873,6 +873,19 @@ ServerMessage Game::game_state(int client_id) const {
     msg.game_completed = community_center.completed();
     msg.multiplayer_enabled = multiplayer_enabled;
 
+    if (me.pending_gift) {
+        const Gift& gift = *me.pending_gift;
+        const Item item = gift.stack.get_item();
+
+        msg.pending_gift = GiftState{
+            gift.id,
+            gift.sender,
+            item.get_type(),
+            item.get_quality(),
+            1
+        };
+    }
+
     return msg;
 }
 
@@ -1339,6 +1352,7 @@ int Game::get_selected_slot(int client_id) const {
 void Game::check_day_end_unlocked() {
     close_unavailable_chests_unlocked();
     close_unavailable_bundles_unlocked();
+    close_unavailable_gifts_unlocked();
     if (clock.is_finished()) {
         request_world_cleanup_unlocked();
         return;
@@ -1358,6 +1372,7 @@ void Game::check_day_end_unlocked() {
     clock.finish_day();
     close_unavailable_chests_unlocked();
     close_unavailable_bundles_unlocked();
+    close_unavailable_gifts_unlocked();
     for (const auto& entry : players) {
         community_center.on_player_left_room(entry.first);
     }
@@ -1606,6 +1621,29 @@ bool Game::interact_with_merchant_unlocked(int client_id, MerchantType merchant)
     player.active_merchant = merchant;
 
     return true;
+}
+
+// Busca si hay otro jugador conectado en la misma zona y en la
+// celda cliqueada. Excluye al jugador que realiza la interaccion.
+// Devuelve el nombre del jugador encontrado o nullopt si no hay ninguno.
+std::optional<std::string> Game::player_interact_unlocked(int client_id, 
+                            const Player& player, int x, int y) const {
+
+    for (const auto& [id, name] : connected_clients) {
+
+        if (id != client_id) {
+            const Player& other = players.at(name);
+
+            if (other.zone == player.zone &&
+                static_cast<int>(other.x) == x &&
+                static_cast<int>(other.y) == y) {
+
+                return name;
+            }
+        }
+    }
+
+    return std::nullopt;
 }
 
 std::optional<MerchantType> Game::get_active_merchant(int client_id) const {
@@ -3268,6 +3306,18 @@ InteractionResult Game::interact(int client_id, int x, int y) {
         return {true};
     }
 
+    // Interaccion con otros jugadores
+    const auto receiver = player_interact_unlocked(client_id, player, x, y);
+
+    if (receiver) {
+        if (!offer_gift_unlocked(client_id, *receiver)) {
+            return {false, std::nullopt,
+                    "Cannot offer gift to this player"};
+        }
+
+        return {true};
+    }
+
     if (player.zone == ZoneId::FARM_ZONE) {
 
         // Interaccion con animales
@@ -3356,4 +3406,181 @@ InteractionResult Game::interact(int client_id, int x, int y) {
     }
 
     return {};
+}
+
+// Determina si un objeto puede ser regalado segun su tipo.
+// Todos los objetos son regalables excepto las herramientas
+// de trabajo y la cama.
+bool Game::is_giftable(ItemType type) const {
+    return type != ItemType::PICKAXE &&
+           type != ItemType::WATERING_CAN &&
+           type != ItemType::SHOVEL &&
+           type != ItemType::SWORD &&
+           type != ItemType::BED;
+}
+
+// Verifica que una oferta de regalo siga siendo valida.
+// Ambos jugadores deben estar conectados, conscientes, cerca
+// entre si y en la misma zona, y el dia no debe haber terminado.
+// Ademas, el stack original del emisor debe conservar el mismo
+// tipo de objeto, calidad y cantidad que al momento de ofrecerlo.
+// Se utiliza al crear, aceptar y cancelar regalos pendientes.
+bool Game::gift_available_unlocked(const Gift& gift,
+        const std::string& receiver_name) const {
+
+    if (clock.is_finished() ||
+        !is_connected_unlocked(gift.sender) ||
+        !is_connected_unlocked(receiver_name)) {
+        return false;
+    }
+
+    const Player& sender = players.at(gift.sender);
+    const Player& receiver = players.at(receiver_name);
+
+    if (sender.unconscious || receiver.unconscious) {
+        return false;
+    }
+
+    const ObjectPos pos{
+        receiver.zone,
+        static_cast<int>(receiver.x),
+        static_cast<int>(receiver.y)
+    };
+
+    if (!near_object_unlocked(sender, pos)) {
+        return false;
+    }
+
+    const auto& slots = sender.inventory.get_stacks();
+    const int index = gift.slot_index;
+
+    if (index < 0 ||
+        static_cast<size_t>(index) >= slots.size() ||
+        !slots[index]) {
+        return false;
+    }
+
+    const Stack& current = *slots[index];
+
+    return current.get_item() == gift.stack.get_item() &&
+           current.get_quantity() == gift.stack.get_quantity();
+}
+
+// Crea una oferta de regalo utilizando el objeto seleccionado en el inventario del emisor.
+// Verifica que el objeto sea regalable, que el receptor no tenga
+// otro regalo pendiente y que disponga de espacio en su inventario.
+// Guarda una copia del stack original y asigna un identificador unico a la oferta.
+// No modifica los inventarios hasta que el receptor acepte.
+// Se llama con el mutex de Game previamente adquirido.
+bool Game::offer_gift_unlocked(int client_id, const std::string& receiver_name) {
+    auto it = connected_clients.find(client_id);
+
+    if (it == connected_clients.end() ||
+        it->second == receiver_name ||
+        !is_connected_unlocked(receiver_name)) {
+        return false;
+    }
+
+    close_unavailable_gifts_unlocked();
+
+    const Player& sender = players.at(it->second);
+    Player& receiver = players.at(receiver_name);
+
+    if (receiver.pending_gift) {
+        return false;
+    }
+
+    const auto& slots = sender.inventory.get_stacks();
+    const int index = sender.selected_slot;
+
+    if (index < 0 ||
+        static_cast<size_t>(index) >= slots.size() ||
+        !slots[index]) {
+        return false;
+    }
+
+    const Stack& stack = *slots[index];
+    const Item item = stack.get_item();
+
+    if (!is_giftable(item.get_type())) {
+        return false;
+    }
+
+    Gift gift{
+        .id = next_gift_id,
+        .sender = it->second,
+        .slot_index = index,
+        .stack = stack
+    };
+
+    if (!gift_available_unlocked(gift, receiver_name) ||
+        !receiver.inventory.can_add_item(item, 1)) {
+        return false;
+    }
+
+    receiver.pending_gift = gift;
+    next_gift_id++;
+
+    return true;
+}
+
+// Procesa la aceptacion o el rechazo de un regalo pendiente.
+// Verifica que el identificador recibido corresponda a la oferta
+// actual del receptor, evitando procesar respuestas antiguas.
+// Una vez identificada la oferta, la elimina del estado pendiente.
+// Si el receptor acepta, vuelve a validar el regalo y transfiere
+// una unidad del inventario del emisor al del receptor.
+// Si lo rechaza, no modifica ninguno de los inventarios.
+bool Game::respond_gift(int client_id, int gift_id, bool accepted) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto it = connected_clients.find(client_id);
+
+    if (it == connected_clients.end()) {
+        return false;
+    }
+
+    Player& receiver = players.at(it->second);
+
+    if (!receiver.pending_gift ||
+        receiver.pending_gift->id != gift_id) {
+        return false;
+    }
+
+    Gift gift = *receiver.pending_gift;
+
+    receiver.pending_gift.reset();
+
+    if (!accepted) {
+        return true;
+    }
+
+    if (!gift_available_unlocked(gift, it->second)) {
+        return false;
+    }
+
+    Player& sender = players.at(gift.sender);
+
+    return sender.inventory.transfer_item(
+        receiver.inventory,
+        gift.slot_index,
+        RemoveMode::ONE
+    );
+}
+
+// Recorre los jugadores y elimina las ofertas de regalos que
+// dejaron de ser validas debido a cambios en el estado del juego,
+// la desconexion de un jugador o la modificacion del stack original.
+// No es necesario devolver objetos al emisor, ya que estos
+// permanecen en su inventario hasta que el regalo es aceptado.
+void Game::close_unavailable_gifts_unlocked() {
+    // Cancelo los regalos pendientes invalidos
+    for (auto& [name, player] : players) {
+
+        if (player.pending_gift &&
+            !gift_available_unlocked(*player.pending_gift, name)) {
+
+            player.pending_gift.reset();
+        }
+    }
 }

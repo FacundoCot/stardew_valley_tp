@@ -213,6 +213,9 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   
   case ActionType::DONATE_MONEY:
     return serialize_donate_money(msg_to_server);
+
+  case ActionType::RESPOND_GIFT:
+    return serialize_respond_gift(msg_to_server);
   
   default:
     throw std::runtime_error("Error at: client_protocol: action not exists!");
@@ -332,6 +335,7 @@ ServerMessage ClientProtocol::rcv_from_server() {
     rcv_chest_state(response);
     rcv_animals(response);
     rcv_bundle_state(response);
+    rcv_gift_state(response);
 
     uint8_t game_completed;
     recv_or_throw(&game_completed, sizeof(game_completed));
@@ -819,4 +823,54 @@ void ClientProtocol::rcv_money_bundle(BundleState& bundle) {
 
     bundle.required_money = ntohs(required);
     bundle.donated_money = ntohs(donated);
+}
+
+std::string ClientProtocol::serialize_respond_gift(const ClientMessage& msg) {
+    std::string buffer;
+
+    buffer += static_cast<uint8_t>(msg.type);
+
+    const int id= htonl(msg.gift_id);
+
+    buffer.append(reinterpret_cast<const char*>(&id), sizeof(id));
+
+    buffer += static_cast<uint8_t>(msg.accepted ? 1 : 0);
+
+    return buffer;
+}
+
+void ClientProtocol::rcv_gift_state(ServerMessage& response) {
+    uint8_t exists;
+
+    recv_or_throw(&exists, sizeof(exists));
+
+    if (exists == 0) {
+        response.pending_gift.reset();
+        return;
+    }
+
+    if (exists != 1) {
+        throw std::runtime_error("Invalid gift state");
+    }
+
+    int network_id;
+    uint8_t type;
+    uint8_t quality;
+    uint8_t quantity;
+
+    recv_or_throw(&network_id, sizeof(network_id));
+
+    std::string sender = rcv_string();
+
+    recv_or_throw(&type, sizeof(type));
+    recv_or_throw(&quality, sizeof(quality));
+    recv_or_throw(&quantity, sizeof(quantity));
+
+    response.pending_gift = GiftState{
+        static_cast<int>(ntohl(network_id)),
+        std::move(sender),
+        static_cast<ItemType>(type),
+        static_cast<Quality>(quality),
+        quantity
+    };
 }

@@ -137,6 +137,9 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
         case ActionType::DEPOSIT_ITEM:
         case ActionType::WITHDRAW_ITEM:
             return recv_chest_transfer(static_cast<ActionType>(op));
+
+        case ActionType::RESPOND_GIFT:
+            return recv_respond_gift();
           
         default:
             throw std::runtime_error("invalid game operation");
@@ -435,6 +438,7 @@ void ServerProtocol::send_message(const ServerMessage& message) {
           send_chest_state(message.open_chest);
           send_animals(message.animals);
           send_bundle_state(message.open_bundle);
+          send_gift_state(message.pending_gift);
 
           const uint8_t game_completed = message.game_completed ? 1 : 0;
           send_or_throw(&game_completed, sizeof(game_completed));
@@ -797,4 +801,42 @@ void ServerProtocol::send_maps_list(const std::vector<std::string>& maps) {
     for (const auto& map : maps) {
         send_string(map);
     }
+}
+
+std::shared_ptr<ClientAction> ServerProtocol::recv_respond_gift() {
+    int network_id;
+    uint8_t accepted;
+
+    recv_or_throw(&network_id, sizeof(network_id));
+    recv_or_throw(&accepted, sizeof(accepted));
+
+    if (accepted > 1) {
+        throw std::runtime_error("Invalid gift response");
+    }
+
+    return std::make_shared<RespondGiftAction>(
+        static_cast<int>(ntohl(network_id)),
+        accepted != 0
+    );
+}
+
+void ServerProtocol::send_gift_state(const std::optional<GiftState>& gift) {
+    const uint8_t exists = gift ? 1 : 0;
+    send_or_throw(&exists, sizeof(exists));
+
+    if (!gift) {
+        return;
+    }
+
+    const int id = htonl(gift->id);
+
+    const uint8_t type = static_cast<uint8_t>(gift->type);
+
+    const uint8_t quality = static_cast<uint8_t>(gift->quality);
+
+    send_or_throw(&id, sizeof(id));
+    send_string(gift->sender);
+    send_or_throw(&type, sizeof(type));
+    send_or_throw(&quality, sizeof(quality));
+    send_or_throw(&gift->quantity, sizeof(gift->quantity));
 }

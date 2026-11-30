@@ -22,6 +22,7 @@ private:
   std::string serialize_cell_action(const ClientMessage &msg_to_server);
   std::string serialize_chest_transfer(const ClientMessage &msg_to_server);
   std::string serialize_donate_money(const ClientMessage& msg_to_server);
+  std::string serialize_respond_gift(const ClientMessage& msg);
 
   void append_u16_t(std::string& buffer, uint16_t appearance_item);
   void serialize_appearance(const ClientMessage& msg_to_server, std::string& buffer);
@@ -39,6 +40,7 @@ private:
   void rcv_fight_bundle(FightBundleState& fight);
   void rcv_money_bundle(BundleState& bundle);
   void rcv_animals(ServerMessage& response);
+  void rcv_gift_state(ServerMessage& response);
 
   void recv_or_throw(void *data, unsigned int size);
 
