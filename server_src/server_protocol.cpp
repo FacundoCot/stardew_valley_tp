@@ -458,6 +458,9 @@ void ServerProtocol::send_message(const ServerMessage& message) {
         case MessageType::GAMES_LIST:
           send_games_list(message.games);
           break;
+        case MessageType::MAPS_LIST:
+          send_maps_list(message.maps);
+          break;
         case MessageType::USERNAME:
           break;
         case MessageType::ERROR:
@@ -473,12 +476,14 @@ MenuRequest ServerProtocol::recv_menu_request() {
 
     switch (static_cast<ActionType>(op)) {
         case ActionType::CREATE_GAME: {
-          std::string game_name = recv_string();
-          CharacterAppearance appearance = recv_appearance();
+            std::string game_name = recv_string();
+            std::string world_name = recv_string();
+            CharacterAppearance appearance = recv_appearance();
 
-          return MenuRequest{ActionType::CREATE_GAME, "por_defecto",
-                             std::move(game_name), "", "",
-                             appearance};
+            return MenuRequest{ActionType::CREATE_GAME,
+                              std::move(world_name),
+                              std::move(game_name), "", "",
+                              appearance};
         }
 
         case ActionType::JOIN_GAME: {
@@ -492,6 +497,9 @@ MenuRequest ServerProtocol::recv_menu_request() {
         case ActionType::LIST_GAMES:
           return MenuRequest{ActionType::LIST_GAMES, "por_defecto", "", "",
                              "", {}};
+
+        case ActionType::LIST_MAPS:
+          return MenuRequest{ActionType::LIST_MAPS, "", "", "", "", {}};
         
         case ActionType::USERNAME: {
             std::string name = recv_string();
@@ -780,4 +788,13 @@ void ServerProtocol::send_money_bundle(int required, int donated) {
 
     send_or_throw(&network_required, sizeof(network_required));
     send_or_throw(&network_donated, sizeof(network_donated));
+}
+
+void ServerProtocol::send_maps_list(const std::vector<std::string>& maps) {
+    uint16_t count = htons(static_cast<uint16_t>(maps.size()));
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& map : maps) {
+        send_string(map);
+    }
 }

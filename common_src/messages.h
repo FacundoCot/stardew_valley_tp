@@ -38,7 +38,8 @@ enum class ActionType : uint8_t {
     CLOSE_BUNDLE = 24,
     DONATE_ITEM = 25,
     DONATE_MONEY = 26,
-    INTERACT = 27
+    INTERACT = 27,
+    LIST_MAPS = 28
 };
 
 enum class EnemyKind : uint8_t {
@@ -103,7 +104,8 @@ enum class MessageType : uint8_t {
   GAMES_LIST = 6,
   WORLD_INFO = 7,
   MULTIPLAYER_ENABLED = 8,
-  USERNAME = 9
+  USERNAME = 9,
+  MAPS_LIST = 10
 };
 
 struct PlacedObjectState {
@@ -252,6 +254,7 @@ struct ServerMessage {
   ChatState chat;
   std::vector<GameInfoForMenu> games;
   std::vector<uint8_t> world_info;
+  std::vector<std::string> maps;
   std::vector<FarmPlotState> farm_plots;
   std::vector<PlacedObjectState> placed_objects;
   std::vector<AnimalState> animals;
@@ -276,6 +279,7 @@ struct ClientMessage {
   uint16_t player_name_len = 0;
   std::string player_name;
   Direction direction = Direction::DEFAULT;
+  std::string world_name = "por_defecto";
   std::string game_name;
   CharacterAppearance appearance;
   std::string chat_text;
