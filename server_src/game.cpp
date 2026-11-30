@@ -65,6 +65,7 @@ Game::Game(std::shared_ptr<const World> world_param,
     }
 
     create_traps();
+    create_abandoned_chests();
     house = std::dynamic_pointer_cast<const InteriorZone>(
         world->zone(ZoneId::HOUSE_ZONE));
     if (house == nullptr) {
@@ -956,6 +957,7 @@ bool Game::start_next_day_game() {
 
     clock.start_next_day();
     update_robin_catalog_unlocked();
+    create_abandoned_chests();
     ready_clients.clear();
 
     return true;
@@ -1292,6 +1294,7 @@ void Game::restore_save_data(const GameSaveData& data) {
     clock = GameClock(data.day, config.day_duration_seconds);
 
     update_robin_catalog_unlocked();
+    create_abandoned_chests();
 
     multiplayer_enabled = data.multiplayer;
 
@@ -1794,19 +1797,9 @@ bool Game::till_soil_unlocked(int client_id, int x, int y) {
         return false;
     }
 
-    const size_t index = static_cast<size_t>(y) * farm->width() + x;
-    const Tile tile = farm->grid()[index];
-
-    // Solo se puede arar en las celdas marcadas como zona cultivable en el editor
-    if (!farm->is_farmland(x, y)) {
-        return false;
-    }
-
-    // Verificamos que el terreno sea apto para cultivar
-    // y que no este dentro de la cabaña ni de un portal.
-    if ((tile != Tile::GRASS && tile != Tile::FLOOR)
-        || farm->cabin().contains_cell(x, y)
-        || farm->portal_at(x + 0.5f, y + 0.5f).has_value()) {
+    if (!farm->is_farmland(x, y) ||
+        farm->cabin().contains_cell(x, y) ||
+        farm->portal_at(x + 0.5f, y + 0.5f).has_value()) {
         return false;
     }
 
@@ -3273,6 +3266,11 @@ InteractionResult Game::interact(int client_id, int x, int y) {
         return {true};
     }
 
+    // Interaccion con cofres abandonados
+    if (abandoned_chests.find(pos) != abandoned_chests.end()) {
+        return loot_abandoned_chest_unlocked(player, pos);
+    }
+
     // Interaccion con comerciantes
     if (player.zone == ZoneId::VILLAGE_ZONE) {
         //como zone es un objeto zone lo queremos convertir en villagezone
@@ -3386,11 +3384,10 @@ InteractionResult Game::interact(int client_id, int x, int y) {
     }
 
     // Atacar
-    if (type == ItemType::SWORD &&
-        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+    if (type == ItemType::SWORD && player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
 
-        int target_x = static_cast<int>(std::floor(player.x));
-        int target_y = static_cast<int>(std::floor(player.y));
+        int target_x = static_cast<int>(player.x);
+        int target_y = static_cast<int>(player.y);
 
         switch (player.facing) {
             case Direction::UP:    --target_y; break;
@@ -3583,4 +3580,51 @@ void Game::close_unavailable_gifts_unlocked() {
             player.pending_gift.reset();
         }
     }
+}
+
+void Game::create_abandoned_chests() {
+    abandoned_chests.clear();
+
+    for (const auto& [id, zone] : world->zones_data()) {
+
+        if (id.kind != ZoneId::Kind::CAVE_LEVEL) {
+            continue;
+        }
+
+        for (const auto& element : zone->get_static_elements()) {
+
+            if (element.type == StaticElementType::ABANDONED_CHEST) {
+
+                const ObjectPos pos{
+                    id,
+                    element.cell.first,
+                    element.cell.second
+                };
+
+                abandoned_chests.emplace(pos, rng.range(100, 200));
+            }
+        }
+    }
+}
+
+InteractionResult Game::loot_abandoned_chest_unlocked(Player& player, const ObjectPos& pos) {
+    auto it = abandoned_chests.find(pos);
+
+    if (it == abandoned_chests.end()) {
+        return {};
+    }
+
+    if (!near_object_unlocked(player, pos)) {
+        return {false, std::nullopt, "Chest is too far"};
+    }
+
+    if (it->second == 0) {
+        return {false, std::nullopt, "Chest is empty"};
+    }
+
+    player.coins += it->second;
+
+    it->second = 0;
+
+    return {true};
 }
