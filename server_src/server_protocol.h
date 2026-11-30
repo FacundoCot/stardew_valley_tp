@@ -28,6 +28,7 @@ private:
   void send_time_state(const TimeState& time);
   void send_chat_message(const ChatState& chat);
   void send_games_list(const std::vector<GameInfoForMenu>& games);
+  void send_maps_list(const std::vector<std::string>& maps);
   void send_zone_id(ZoneId zone);
   void send_player_state(const PlayerState& player);
   void send_farm_plots(const std::vector<FarmPlotState>& plots);

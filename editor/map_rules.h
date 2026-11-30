@@ -34,10 +34,6 @@ const std::unordered_map<int, std::unordered_set<std::string>> REQUIRED_ELEMENTS
                              "offering_fight", "offering_money"}},
 };
 
-const std::unordered_set<std::string> ENEMY_SPAWNS = {
-    "spawn_skeleton", "spawn_orc", "spawn_vampire", "spawn_skull",
-};
-
 // repetibles en cavernas
 const std::unordered_set<std::string> CAVE_ONLY_ELEMENTS = {
     "enemy", "ore_coal", "ore_lapis", "ore_silver", "ore_gold", "trap_spikes",
@@ -45,12 +41,16 @@ const std::unordered_set<std::string> CAVE_ONLY_ELEMENTS = {
     "abandoned_chest",
 };
 
+// repetibles en la granja
+const std::unordered_set<std::string> FARM_ONLY_ELEMENTS = {
+    "farmland",
+};
+
 // no pueden estar tapados
 const std::unordered_set<std::string> FLOOR_ELEMENTS = {
     "road", "dungeon_door", "house_door", "center_door", "stair_down", "stair_up", 
     "dungeon_exit", "house_exit", "center_exit", "enemy", "marnie", "clint", "pierre", 
-    "robin", "trap_spikes", "offering_crops", "offering_metals", "offering_animals",
-    "offering_fight", "offering_money"
+    "robin", "trap_spikes", "farmland"
 };
 
 #endif

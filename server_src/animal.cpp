@@ -74,6 +74,13 @@ int Animal::get_days_without_production() const {
     return days_without_production;
 }
 
+void Animal::prepare_product() {
+    if (!has_product()) {
+        pending_products = 1;
+        days_without_production = 0;
+    }
+}
+
 void Animal::restore_state(CellPos pos, int days, int products) {
     position = pos;
     days_without_production = days;

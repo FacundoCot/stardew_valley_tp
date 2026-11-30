@@ -85,10 +85,16 @@ void MapScene::mousePressEvent(QGraphicsSceneMouseEvent* event) {
 }
 
 void MapScene::mouseMoveEvent(QGraphicsSceneMouseEvent* event) {
+    const bool left_click_pressed = event->buttons().testFlag(Qt::LeftButton);
+    
     if (layer == LAYER_ELEMENTS) {
-        return; // los elementos se ponen de a uno
+        if (left_click_pressed && (tool == ERASE || !ELEMENT_TYPES[element_type].unique)) {
+            apply_at(event->scenePos());
+        }
+        return;
     }
-    if (event->buttons().testFlag(Qt::LeftButton)) {
+
+    if (left_click_pressed) {
         const int column = to_cell(event->scenePos().x());
         const int row = to_cell(event->scenePos().y());
         const int y_distance = (row - press_row);

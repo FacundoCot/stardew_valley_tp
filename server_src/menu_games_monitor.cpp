@@ -195,3 +195,11 @@ ServerMessage MenuGamesMonitor::list_games(const std::string& username) {
 
     return msg;
 }
+
+ServerMessage MenuGamesMonitor::list_maps() {
+    ServerMessage msg{};
+    msg.type = MessageType::MAPS_LIST;
+    msg.maps = catalog.list_maps();
+
+    return msg;
+}

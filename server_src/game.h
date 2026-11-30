@@ -67,6 +67,12 @@ struct ObjectPos {
     }
 };
 
+struct InteractionResult {
+    bool success = false;
+    std::optional<MerchantType> merchant = std::nullopt;
+    const char* error = nullptr;
+};
+
 struct Player {
     float x;
     float y;
@@ -214,6 +220,7 @@ private:
     void reward_animal_unlocked(Player& player, AnimalType type);
     bool spawn_reward_animal_unlocked(AnimalType type);
     void reward_fight_unlocked();
+    bool complete_bundle_unlocked(BundleType type);
 
     // Persistencia
     std::vector<ItemSaveData> save_inventory(const Storage& storage) const;
@@ -233,6 +240,24 @@ private:
     void restore_chests(const GameSaveData& data);
     void restore_animals(const GameSaveData& data);
 
+    //cambios para interact
+    bool attack_unlocked(int client_id);
+
+    bool interact_with_merchant_unlocked(int client_id, MerchantType merchant);
+
+    bool till_soil_unlocked(int client_id, int x, int y);
+    bool plant_seed_unlocked(int client_id, int x, int y);
+    bool water_crop_unlocked(int client_id, int x, int y);
+    bool harvest_crop_unlocked(int client_id, int x, int y);
+
+    bool place_object_unlocked(int client_id, int x, int y);
+    bool open_chest_unlocked(int client_id, int x, int y);
+    bool open_bundle_unlocked(int client_id, int x, int y);
+
+    bool collect_animal_product_unlocked(int client_id, int animal_id);
+
+    bool sleep_unlocked(Player& player, const ObjectPos& pos);
+
 
 
 public:
@@ -248,7 +273,6 @@ public:
     std::vector<int> player_ids() const;
 
     bool damage_player(const std::string& player_name, int amount);
-    bool attack(int client_id);
     bool update(float dt);
 
     void add_enemy(std::unique_ptr<Enemy> enemy);
@@ -277,33 +301,34 @@ public:
     bool sell_item(int client_id, MerchantType merchant, const std::string& product, int quantity);
 
     //npcs
-    bool interact_with_merchant(int client_id, MerchantType merchant);
     std::optional<MerchantType> get_active_merchant(int client_id) const;
     std::optional<std::string> get_merchant_catalog(int client_id) const;
     
     //plantaciones
-    bool till_soil(int client_id, int x, int y);
-    bool plant_seed(int client_id, int x, int y);
-    bool water_crop(int client_id, int x, int y);
-    bool harvest_crop(int client_id, int x, int y);
 
     // Colocacion de objetos
-    bool place_object(int client_id, int x, int y);
 
     // Interacciones con cofres
-    bool open_chest(int client_id, int x, int y);
     bool close_chest(int client_id);
     bool deposit_item(int client_id, int slot_index, RemoveMode mode);
     bool withdraw_item(int client_id, int slot_index, RemoveMode mode);
 
-    bool collect_animal_product(int client_id, int animal_id);
-
     // Interacciones con el centro comunitario
-    bool open_bundle(int client_id, int x, int y);
     bool close_bundle(int client_id);
     bool donate_item(int client_id, int slot_index);
     bool donate_money(int client_id, int quantity);
     std::vector<BundleType> take_completed_bundles();
+
+    //cheats
+    bool cheat_health(int client_id, int health);
+    bool cheat_energy(int client_id, int energy);
+    bool cheat_coins(int client_id, int amount);
+    bool cheat_crops(int client_id);
+    bool cheat_animals(int client_id);
+    bool cheat_bundle(int client_id, BundleType type);
+    bool cheat_bundles(int client_id);
+
+    InteractionResult interact(int client_id, int x, int y);
     
 };
 

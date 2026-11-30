@@ -73,14 +73,15 @@ MainWindow::MainWindow(QWidget* parent):
     connect(ui->openAction, &QAction::triggered, this, &MainWindow::open_map);
     connect(ui->saveAction, &QAction::triggered, this, &MainWindow::save_map);
     connect(ui->validateAction, &QAction::triggered, this, &MainWindow::validate_map);
+    connect(ui->newAction, &QAction::triggered, this, &MainWindow::new_map);
 }
 
 void MainWindow::fill_sheet_list() {
     std::vector<std::string> folders;
-    folders.push_back("Farm");
-    folders.push_back("Market");
-    folders.push_back("Caverns");
-    folders.push_back("Misc");
+    folders.push_back("Farm/Environment");
+    folders.push_back("Market/World");
+    folders.push_back("Market/Community Center");
+    folders.push_back("Caverns/Environment");
 
     for (const std::string& folder : folders) {
         const std::string folder_path = ASSETS_PATH + "/" + folder;
@@ -95,6 +96,17 @@ void MainWindow::fill_sheet_list() {
             }
         }
     }
+
+    const std::string tileset_outdoors = "Misc/tilesets_outdoors.png";
+    const std::string ore = "Caverns/Mining/ore.png";
+    if(std::filesystem::is_regular_file(ASSETS_PATH + "/" + tileset_outdoors)){
+        sheet_names.push_back("Misc/tilesets_outdoors.png");
+    }
+    if(std::filesystem::is_regular_file(ASSETS_PATH + "/" + ore)){
+        sheet_names.push_back(ore);
+    }
+
+    sheet_names.push_back("Caverns/Mining/ore.png");
     std::sort(sheet_names.begin(), sheet_names.end());
 
     if (sheet_names.empty()) {
@@ -208,6 +220,21 @@ void MainWindow::save_map() {
     } else {
         ui->statusbar->showMessage(QString::fromStdString("No se pudo guardar " + file_path));
     }
+}
+
+void MainWindow::new_map() {
+    QMessageBox::StandardButton answer = 
+        QMessageBox::question(this, "Nuevo mapa", "Se borra todo lo que hay en el editor. ¿Continuar?",
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+
+    for (MapScene* scene: scenes) {
+        scene->clear_tiles();
+    }
+    ui->statusbar->showMessage("Mapa nuevo.");
 }
 
 void MainWindow::validate_map() {

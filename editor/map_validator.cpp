@@ -5,11 +5,11 @@
 #include <QGraphicsItem>
 
 #include "map_definitions.h"
-#include "map_file.h"
+#include "map_file.h"  // LAYER_SOLID
 #include "map_rules.h"
 
 std::string MapValidator::zone_name(int zone) const {
-    const auto found = ZONE_NAMES.find(zone);
+    const auto found = ZONE_NAMES.find(zone);  // iterador
     if (found != ZONE_NAMES.end()) {
         return found->second;
     }
@@ -88,6 +88,19 @@ void MapValidator::check_cave_elements(int zone, const std::vector<int>& counts,
     }
 }
 
+void MapValidator::check_farm_elements(int zone, const std::vector<int>& counts,
+                                       std::vector<std::string>& problems) const {
+    if (zone == ZONE_FARM) {
+        return;
+    }
+
+    for (int type = 0; type < ELEMENT_COUNT; ++type) {
+        if (FARM_ONLY_ELEMENTS.contains(ELEMENT_TYPES[type].id) && counts[static_cast<size_t>(type)] > 0) {
+            problems.push_back(zone_name(zone) + ": " + ELEMENT_TYPES[type].name + " solo corresponde en la granja");
+        }
+    }
+}
+
 void MapValidator::exactly_one(int zone, const std::vector<int>& counts, const std::string& element_id,
                                std::vector<std::string>& problems) const {
     const int type = type_of(element_id);
@@ -103,19 +116,7 @@ void MapValidator::at_least_one(int zone, const std::vector<int>& counts, const 
                                 std::vector<std::string>& problems) const {
     const int type = type_of(element_id);
     if (counts[static_cast<size_t>(type)] == 0) {
-        problems.push_back(zone_name(zone) + ": falta al menos un " + ELEMENT_TYPES[type].name);
-    }
-}
-
-void MapValidator::at_least_one_of(int zone, const std::vector<int>& counts,
-                                   const std::unordered_set<std::string>& element_ids,
-                                   const std::string& what, std::vector<std::string>& problems) const {
-    int total = 0;
-    for (const std::string& id : element_ids) {
-        total += counts[static_cast<size_t>(type_of(id))];
-    }
-    if (total == 0) {
-        problems.push_back(zone_name(zone) + ": falta al menos un " + what);
+        problems.push_back(zone_name(zone) + ": falta al menos un elemento de tipo " + ELEMENT_TYPES[type].name);
     }
 }
 
@@ -133,7 +134,7 @@ void MapValidator::check_zone(int zone, const MapScene* scene,
 
     for (int type = 0; type < ELEMENT_COUNT; ++type) {
         const std::string& id = ELEMENT_TYPES[type].id;
-        if (CAVE_ONLY_ELEMENTS.contains(id)) {
+        if (CAVE_ONLY_ELEMENTS.contains(id) || FARM_ONLY_ELEMENTS.contains(id)) {
             continue; // reviso aparte al no ser únicos
         }
 
@@ -150,7 +151,13 @@ void MapValidator::check_zone(int zone, const MapScene* scene,
         at_least_one(zone, counts, "enemy", problems);
     }
 
+    // al menos una celda cultivable en la granja
+    if (zone == ZONE_FARM) {
+        at_least_one(zone, counts, "farmland", problems);
+    }
+
     check_cave_elements(zone, counts, problems);
+    check_farm_elements(zone, counts, problems);
     check_solid(zone, scene, problems);
 }
 

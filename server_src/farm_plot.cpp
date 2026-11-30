@@ -31,6 +31,12 @@ bool FarmPlot::water(int elapsed_minutes) {
     return crop && crop->water(elapsed_minutes);
 }
 
+void FarmPlot::water_all() {
+    if (crop) {
+        crop->water_all();
+    }
+}
+
 void FarmPlot::advance_day() {
     if (crop) {
         crop->advance_day();

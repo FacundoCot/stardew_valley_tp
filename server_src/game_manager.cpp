@@ -21,12 +21,6 @@ void GameManager::send_state() {
     notify_completed_bundles();
 }
 
-void GameManager::attack_player(int client_id) {
-  if (game->attack(client_id)) {
-    send_state();
-  }
-}
-
 void GameManager::tick(float dt) {
   game->update(dt);
   send_state();
@@ -142,75 +136,180 @@ void GameManager::send_chat_private(int client_id, const std::string &sender,
 }
 
 void GameManager::handle_command(int client_id, const std::string &text) {
-  std::istringstream stream(text);
+    std::istringstream stream(text);
 
-  std::string command;
-  stream >> command;
+    std::string command;
+    stream >> command;
 
-  if (command == "/consultar_catalogo") {
+    if (command == "/cheat") {
+        handle_cheat(client_id, stream);
+        return;
+    }
+
+    if (command == "/consultar_catalogo") {
+        std::string extra;
+
+        if (stream >> extra) {
+            send_system_message(client_id, "Uso: /consultar_catalogo");
+            return;
+        }
+
+        auto catalog = game->get_merchant_catalog(client_id);
+
+        if (!catalog) {
+            send_system_message(client_id, "No estas interactuando con ningun comerciante");
+            return;
+        }
+
+        send_system_message(client_id, *catalog);
+        return;
+    }
+
+    if (command == "/comprar" || command == "/vender") {
+        std::string product;
+        std::string extra;
+        int quantity = 0;
+
+        if (!(stream >> product >> quantity) || quantity <= 0 ||
+            (stream >> extra)) {
+        send_system_message(
+            client_id,
+            "Use: /comprar producto cantidad o /vender producto cantidad");
+        return;
+        }
+
+        auto merchant = game->get_active_merchant(client_id);
+
+        if (!merchant) {
+            send_system_message(client_id, "You have not selected any merchant");
+            return;
+        }
+
+        bool success;
+
+        if (command == "/comprar") {
+            success = game->buy_item(client_id, *merchant, product, quantity);
+        } else {
+            success = game->sell_item(client_id, *merchant, product, quantity);
+        }
+
+        if (!success) {
+            send_system_message(client_id, "The transaction failed");
+            return;
+        }
+
+        if (command == "/comprar") {
+            send_system_message(client_id, "buy succed");
+        } else {
+            send_system_message(client_id, "sell succed");
+        }
+
+        send_state();
+        return;
+    }
+
+    send_system_message(client_id, "Unknown command");
+}
+
+bool GameManager::handle_bundle_cheat(int client_id, std::istringstream& stream) {
+    std::string name;
     std::string extra;
 
-    if (stream >> extra) {
-      send_system_message(client_id, "Uso: /consultar_catalogo");
-      return;
+    if (!(stream >> name) || (stream >> extra)) {
+        return false;
     }
 
-    auto catalog = game->get_merchant_catalog(client_id);
-
-    if (!catalog) {
-      send_system_message(client_id,
-                          "No estas interactuando con ningun comerciante");
-      return;
+    if (name == "cultivos") {
+        return game->cheat_bundle(client_id, BundleType::CROPS);
     }
 
-    send_system_message(client_id, *catalog);
-    return;
-  }
+    if (name == "metales") {
+        return game->cheat_bundle(client_id, BundleType::METALS);
+    }
 
-  if (command == "/comprar" || command == "/vender") {
-    std::string product;
+    if (name == "animales") {
+        return game->cheat_bundle(client_id, BundleType::ANIMALS);
+    }
+
+    if (name == "pelea") {
+        return game->cheat_bundle(client_id, BundleType::FIGHT);
+    }
+
+    if (name == "dinero") {
+        return game->cheat_bundle(client_id, BundleType::MONEY);
+    }
+
+    return false;
+}
+
+void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
+    std::string cheat;
     std::string extra;
-    int quantity = 0;
 
-    if (!(stream >> product >> quantity) || quantity <= 0 ||
-        (stream >> extra)) {
-      send_system_message(
-          client_id,
-          "Use: /comprar producto cantidad o /vender producto cantidad");
-      return;
+    if (!(stream >> cheat)) {
+        send_system_message(client_id,
+            "Uso: /cheat vida|energia|oro cantidad, "
+            "/cheat cultivos|animales|bundles, /cheat bundle tipo");
+        return;
     }
 
-    auto merchant = game->get_active_merchant(client_id);
+    bool success = false;
 
-    if (!merchant) {
-      send_system_message(client_id, "You have not selected any merchant");
-      return;
-    }
+    if (cheat == "bundle") {
+        success = handle_bundle_cheat(client_id, stream);
 
-    bool success;
+    } else if (cheat == "cultivos" || cheat == "animales" ||
+               cheat == "bundles") {
 
-    if (command == "/comprar") {
-      success = game->buy_item(client_id, *merchant, product, quantity);
+        if (stream >> extra) {
+            send_system_message(client_id,
+                "Este cheat no recibe argumentos");
+            return;
+        }
+
+        if (cheat == "cultivos") {
+            success = game->cheat_crops(client_id);
+        } else if (cheat == "animales") {
+            success = game->cheat_animals(client_id);
+        } else {
+            success = game->cheat_bundles(client_id);
+        }
+
+    } else if (cheat == "vida" ||
+               cheat == "energia" ||
+               cheat == "oro") {
+
+        int value = 0;
+
+        if (!(stream >> value) || (stream >> extra)) {
+            send_system_message(client_id,
+                "Este cheat requiere una cantidad entera");
+            return;
+        }
+
+        if (cheat == "vida") {
+            success = game->cheat_health(client_id, value);
+
+        } else if (cheat == "energia") {
+            success = game->cheat_energy(client_id, value);
+
+        } else {
+            success = game->cheat_coins(client_id, value);
+        }
+
     } else {
-      success = game->sell_item(client_id, *merchant, product, quantity);
+        send_system_message(client_id, "Cheat desconocido");
+        return;
     }
 
     if (!success) {
-      send_system_message(client_id, "The transaction failed");
-      return;
+        send_system_message(client_id, "No se pudo aplicar el cheat");
+        return;
     }
 
-    if (command == "/comprar") {
-      send_system_message(client_id, "buy succed");
-    } else {
-      send_system_message(client_id, "sell succed");
-    }
+    send_system_message(client_id, "Cheat aplicado");
 
     send_state();
-    return;
-  }
-
-  send_system_message(client_id, "Unknown command");
 }
 
 void GameManager::send_chat(int client_id, const std::string &text) {
@@ -283,79 +382,40 @@ void GameManager::enable_multiplayer(int client_id) {
   }
 }
 
-void GameManager::interact_merchant(int client_id, MerchantType merchant) {
-  if (!game->interact_with_merchant(client_id, merchant)) {
-    send_system_message(client_id, "You can't interact with this NPC");
-    return;
-  }
+void GameManager::send_merchant_greeting(int client_id, MerchantType merchant) {
 
-  std::string name;
+    std::string name;
 
-  switch (merchant) {
-  case MerchantType::PIERRE:
-    name = "Pierre";
-    break;
-  case MerchantType::ROBIN:
-    name = "Robin";
-    break;
-  case MerchantType::MARNIE:
-    name = "Marnie";
-    break;
-  case MerchantType::CLINT:
-    name = "Clint";
-    break;
-  default:
-    break;
-  }
+    switch (merchant) {
+        case MerchantType::PIERRE:
+            name = "Pierre";
+            break;
 
-  ServerMessage message{};
-  message.type = MessageType::CHAT_MESSAGE;
-  message.chat.kind = ChatKind::NPC;
-  message.chat.sender = name;
-  message.chat.text = "Hello! Commands: /consultar_catalogo, /comprar producto "
-                      "cantidad, /vender producto cantidad";
+        case MerchantType::ROBIN:
+            name = "Robin";
+            break;
 
-  registry.send(client_id, message);
-}
+        case MerchantType::MARNIE:
+            name = "Marnie";
+            break;
 
-void GameManager::till_soil(int client_id, int x, int y) {
-  if (game->till_soil(client_id, x, y)) {
-    send_state();
-  }
-}
+        case MerchantType::CLINT:
+            name = "Clint";
+            break;
 
-void GameManager::plant_seed(int client_id, int x, int y) {
-  if (game->plant_seed(client_id, x, y)) {
-    send_state();
-  }
-}
+        default:
+            return;
+    }
 
-void GameManager::water_crop(int client_id, int x, int y) {
-  if (game->water_crop(client_id, x, y)) {
-    send_state();
-  }
-}
+    ServerMessage message{};
+    message.type = MessageType::CHAT_MESSAGE;
+    message.chat.kind = ChatKind::NPC;
+    message.chat.sender = name;
+    message.chat.text =
+        "Hello! Commands: /consultar_catalogo, "
+        "/comprar producto cantidad, /vender producto cantidad";
 
-void GameManager::harvest_crop(int client_id, int x, int y) {
-  if (game->harvest_crop(client_id, x, y)) {
-    send_state();
-  }
-}
-
-void GameManager::place_object(int client_id, int x, int y) {
-  if (game->place_object(client_id, x, y)) {
-    send_state();
-  } else {
-    send_system_message(client_id, "You cannot place this object here");
-  }
-}
-
-void GameManager::open_chest(int client_id, int x, int y) {
-  if (game->open_chest(client_id, x, y)) {
-    send_state();
-  } else {
-    send_system_message(client_id, "Cannot open this chest");
-  }
+    registry.send(client_id, message);
 }
 
 void GameManager::close_chest(int client_id) {
@@ -383,23 +443,6 @@ void GameManager::withdraw_item(int client_id, int slot_index,
     }
 }
 
-void GameManager::collect_animal_product(int client_id, int animal_id) {
-
-    if (game->collect_animal_product(client_id, animal_id)) {
-        send_state();
-    } else {
-        send_system_message(client_id, "Cannot collect animal product");
-    }
-}
-
-void GameManager::open_bundle(int client_id, int x, int y) {
-    if (game->open_bundle(client_id, x, y)) {
-        send_state();
-    } else {
-        send_system_message(client_id, "Cannot open this bundle");
-    }
-}
-
 void GameManager::close_bundle(int client_id) {
     if (game->close_bundle(client_id)) {
         send_state();
@@ -420,6 +463,25 @@ void GameManager::donate_money(int client_id, int quantity) {
     } else {
         send_system_message(client_id, "Cannot donate money");
     }
+}
+
+void GameManager::interact(int client_id, int x, int y) {
+    const auto result = game->interact(client_id, x, y);
+
+    if (!result.success) {
+        if (result.error) {
+            send_system_message(client_id, result.error);
+        }
+
+        return;
+    }
+
+    if (result.merchant) {
+        send_merchant_greeting(client_id, *result.merchant);
+        return;
+    }
+
+    send_state();
 }
 
 std::string GameManager::bundle_name(BundleType type) const {

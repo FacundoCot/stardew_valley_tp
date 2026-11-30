@@ -81,10 +81,7 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
           }
 
           return std::make_shared<MoveAction>(static_cast<Direction>(direction));
-          break;
         }
-        case ActionType::ATTACK:
-          return std::make_shared<AttackAction>();
 
         case ActionType::DISCONNECT:
           return std::make_shared<DisconnectAction>();
@@ -108,41 +105,11 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
 
           return std::make_shared<SelectSlotAction>(slot_index);
         }
+
         case ActionType::ENABLE_MULTIPLAYER:
           return std::make_shared<EnableMultiplayerAction>();
         
-        case ActionType::INTERACT_MERCHANT: {
-          uint8_t merchant_type;
-          recv_or_throw(&merchant_type, sizeof(merchant_type));
-
-          if (merchant_type > static_cast<uint8_t>(MerchantType::CLINT)) {
-            throw std::runtime_error("invalid merchant");
-          }
-
-          return std::make_shared<InteractMerchantAction>(static_cast<MerchantType>(merchant_type));
-        }
-
-        case ActionType::COLLECT_ANIMAL_PRODUCT: {
-            int animal_id;
-
-            recv_or_throw(&animal_id, sizeof(animal_id));
-
-            animal_id = ntohl(animal_id);
-
-            if (animal_id < 0) {
-                throw std::runtime_error("Invalid animal id");
-            }
-
-            return std::make_shared<CollectAnimalProductAction>(animal_id);
-        }
-
-        case ActionType::TILL_SOIL:
-        case ActionType::PLANT_SEED:
-        case ActionType::WATER_CROP:
-        case ActionType::HARVEST_CROP:
-        case ActionType::PLACE_OBJECT:
-        case ActionType::OPEN_CHEST:
-        case ActionType::OPEN_BUNDLE: {
+        case ActionType::INTERACT: {
             uint16_t network_x;
             uint16_t network_y;
 
@@ -152,31 +119,7 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
             const int x = ntohs(network_x);
             const int y = ntohs(network_y);
 
-            switch (static_cast<ActionType>(op)) {
-                case ActionType::TILL_SOIL:
-                    return std::make_shared<TillSoilAction>(x, y);
-
-                case ActionType::PLANT_SEED:
-                    return std::make_shared<PlantSeedAction>(x, y);
-
-                case ActionType::WATER_CROP:
-                    return std::make_shared<WaterCropAction>(x, y);
-
-                case ActionType::HARVEST_CROP:
-                    return std::make_shared<HarvestCropAction>(x, y);
-                
-                case ActionType::PLACE_OBJECT:
-                    return std::make_shared<PlaceObjectAction>(x, y);
-
-                case ActionType::OPEN_CHEST:
-                    return std::make_shared<OpenChestAction>(x, y);
-
-                case ActionType::OPEN_BUNDLE:
-                    return std::make_shared<OpenBundleAction>(x, y);
-
-                default:
-                    throw std::runtime_error("invalid crop operation");
-            }
+            return std::make_shared<InteractAction>(x, y);
         }
   
         case ActionType::CLOSE_CHEST:
@@ -515,6 +458,9 @@ void ServerProtocol::send_message(const ServerMessage& message) {
         case MessageType::GAMES_LIST:
           send_games_list(message.games);
           break;
+        case MessageType::MAPS_LIST:
+          send_maps_list(message.maps);
+          break;
         case MessageType::USERNAME:
           break;
         case MessageType::ERROR:
@@ -530,12 +476,14 @@ MenuRequest ServerProtocol::recv_menu_request() {
 
     switch (static_cast<ActionType>(op)) {
         case ActionType::CREATE_GAME: {
-          std::string game_name = recv_string();
-          CharacterAppearance appearance = recv_appearance();
+            std::string game_name = recv_string();
+            std::string world_name = recv_string();
+            CharacterAppearance appearance = recv_appearance();
 
-          return MenuRequest{ActionType::CREATE_GAME, "por_defecto",
-                             std::move(game_name), "", "",
-                             appearance};
+            return MenuRequest{ActionType::CREATE_GAME,
+                              std::move(world_name),
+                              std::move(game_name), "", "",
+                              appearance};
         }
 
         case ActionType::JOIN_GAME: {
@@ -549,6 +497,9 @@ MenuRequest ServerProtocol::recv_menu_request() {
         case ActionType::LIST_GAMES:
           return MenuRequest{ActionType::LIST_GAMES, "por_defecto", "", "",
                              "", {}};
+
+        case ActionType::LIST_MAPS:
+          return MenuRequest{ActionType::LIST_MAPS, "", "", "", "", {}};
         
         case ActionType::USERNAME: {
             std::string name = recv_string();
@@ -837,4 +788,13 @@ void ServerProtocol::send_money_bundle(int required, int donated) {
 
     send_or_throw(&network_required, sizeof(network_required));
     send_or_throw(&network_donated, sizeof(network_donated));
+}
+
+void ServerProtocol::send_maps_list(const std::vector<std::string>& maps) {
+    uint16_t count = htons(static_cast<uint16_t>(maps.size()));
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& map : maps) {
+        send_string(map);
+    }
 }

@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include "world_loader.h"
 
+static const std::filesystem::path MAPS_DIRECTORY = "editor/maps";
+
 WorldCatalog::WorldCatalog():
         builders{} {}
 
@@ -26,25 +28,26 @@ std::shared_ptr<const World> WorldCatalog::get(const std::string& name) {
         return existing->second;
     }
 
-    std::filesystem::path maps_directory;
-    std::filesystem::path current = std::filesystem::current_path();
-    for (std::filesystem::path candidate = current;
-         !candidate.empty(); candidate = candidate.parent_path()) {
-        const auto maps = candidate / "editor" / "maps";
-        if (std::filesystem::is_directory(maps)) {
-            maps_directory = maps;
-            break;
-        }
-        if (candidate == candidate.parent_path()) {
-            break;
-        }
-    }
-    if (maps_directory.empty()) {
-        throw std::runtime_error("No se encontro editor/maps para el mapa '" +
-                                 canonical + "'");
-    }
-
-    auto world = WorldLoader::load(canonical, maps_directory);
+    auto world = WorldLoader::load(canonical, MAPS_DIRECTORY);
     worlds.emplace(canonical, world);
     return world;
+}
+
+/*
+directory_iterator(): recorre los archivos de una carpeta.
+path(): obtiene la ruta del archivo.
+extension(): obtiene su extensión.
+stem(): obtiene su nombre sin la extensión.
+string(): convierte la ruta en un string.
+*/
+std::vector<std::string> WorldCatalog::list_maps() {
+    std::vector<std::string> maps;
+
+    for (const auto& entry : std::filesystem::directory_iterator(MAPS_DIRECTORY)) {
+        if (entry.path().extension() == ".toml") {
+            maps.push_back(entry.path().stem().string());
+        }
+    }
+
+    return maps;
 }

@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <sstream>
 #include <random>
+#include <limits>
 
 #include "common_src/village_zone.h"
 #include "vampire.h"
@@ -639,8 +640,7 @@ void Game::apply_trap_damage_unlocked() {
     }
 }
 
-bool Game::attack(int client_id) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::attack_unlocked(int client_id) {
 
     //si el dia termino no hay que moverse
     if (clock.is_finished()) {
@@ -1579,8 +1579,7 @@ void Game::update_robin_catalog_unlocked() {
         std::make_unique<Robin>(item_catalog, clock.get_day());
 }
 
-bool Game::interact_with_merchant(int client_id, MerchantType merchant) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::interact_with_merchant_unlocked(int client_id, MerchantType merchant) {
 
     if (clock.is_finished() || merchants.find(merchant) == merchants.end()) {
         return false;
@@ -1718,8 +1717,7 @@ std::optional<std::string> Game::get_merchant_catalog(int client_id) const {
 }
 
 
-bool Game::till_soil(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::till_soil_unlocked(int client_id, int x, int y) {
 
     if (clock.is_finished()) {
         return false;
@@ -1834,8 +1832,7 @@ int Game::generate_luck(int minimum, int maximum) {
     return distribution(generator);
 }
 
-bool Game::plant_seed(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::plant_seed_unlocked(int client_id, int x, int y) {
 
     if (clock.is_finished()) {
         return false;
@@ -1910,8 +1907,7 @@ bool Game::plant_seed(int client_id, int x, int y) {
     return true;
 }
 
-bool Game::water_crop(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::water_crop_unlocked(int client_id, int x, int y) {
 
     if (clock.is_finished()) {
         return false;
@@ -1981,9 +1977,7 @@ bool Game::water_crop(int client_id, int x, int y) {
 
 
 
-bool Game::harvest_crop(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
-
+bool Game::harvest_crop_unlocked(int client_id, int x, int y) {
     if (clock.is_finished()) {
         return false;
     }
@@ -2202,8 +2196,7 @@ bool Game::can_place_object_unlocked(const ObjectPos& pos) const {
     return true;
 }
 
-bool Game::place_object(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::place_object_unlocked(int client_id, int x, int y) {
 
     if (clock.is_finished()) {
         return false;
@@ -2345,8 +2338,7 @@ bool Game::close_chest(int client_id) {
     return close_chest_unlocked(client_id);
 }
 
-bool Game::open_chest(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::open_chest_unlocked(int client_id, int x, int y) {
 
     if (clock.is_finished()) {
         return false;
@@ -2608,8 +2600,7 @@ Animal* Game::get_near_animal_unlocked(const Player& player,
     return animal_it->second.get();
 }
 
-bool Game::collect_animal_product(int client_id, int animal_id) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::collect_animal_product_unlocked(int client_id, int animal_id) {
 
     auto client_it = connected_clients.find(client_id);
 
@@ -2773,8 +2764,7 @@ std::optional<BundleType> Game::bundle_at_unlocked(int x, int y) const {
     return std::nullopt;
 }
 
-bool Game::open_bundle(int client_id, int x, int y) {
-    std::lock_guard<std::mutex> lock(mtx);
+bool Game::open_bundle_unlocked(int client_id, int x, int y) {
 
     if (clock.is_finished()) {
         return false;
@@ -3023,4 +3013,342 @@ std::vector<BundleType> Game::take_completed_bundles() {
     events.swap(completed_bundle_events);
 
     return events;
+}
+
+bool Game::cheat_health(int client_id, int health) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto client_it = connected_clients.find(client_id);
+
+    if (client_it == connected_clients.end() ||
+        clock.is_finished() ||
+        health < 0 ||
+        health > max_health) {
+        return false;
+    }
+
+    Player& player = players.at(client_it->second);
+
+    player.health = health;
+
+    player.unconscious = (player.health == 0 ||
+                          player.energy == 0);
+
+    check_day_end_unlocked();
+
+    return true;
+}
+
+bool Game::cheat_energy(int client_id, int energy) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto client_it = connected_clients.find(client_id);
+
+    if (client_it == connected_clients.end() ||
+        clock.is_finished() ||
+        energy < 0 ||
+        energy > max_energy) {
+        return false;
+    }
+
+    Player& player = players.at(client_it->second);
+
+    player.energy = energy;
+
+    player.unconscious = (player.health == 0 ||
+                          player.energy == 0);
+
+    check_day_end_unlocked();
+
+    return true;
+}
+
+bool Game::cheat_crops(int client_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) ==
+            connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    for (auto& [pos, plot] : farm_plots) {
+        plot.water_all();
+    }
+
+    return true;
+}
+
+bool Game::cheat_animals(int client_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) ==
+            connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    for (auto& [id, animal] : animals) {
+        animal->prepare_product();
+    }
+
+    return true;
+}
+
+bool Game::sleep_unlocked(Player& player, const ObjectPos& pos) {
+    if (!near_object_unlocked(player, pos)) {
+        return false;
+    }
+
+    player.x = shared_bed_position.first;
+    player.y = shared_bed_position.second;
+
+    return true;
+}
+
+bool Game::cheat_coins(int client_id, int amount) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto client_it = connected_clients.find(client_id);
+
+    if (client_it == connected_clients.end() || clock.is_finished()) {
+        return false;
+    }
+
+    Player& player = players.at(client_it->second);
+
+    int max_coins = std::numeric_limits<int>::max();
+
+    if (amount > max_coins - player.coins) {
+        player.coins = max_coins;
+    } else {
+        player.coins = std::max(0, player.coins + amount);
+    }
+
+    return true;
+}
+
+bool Game::complete_bundle_unlocked(BundleType type) {
+    if (!community_center.complete_bundle(type)) {
+        return false;
+    }
+
+    if (type == BundleType::FIGHT) {
+        reward_fight_unlocked();
+        return true;
+    }
+
+    if (type == BundleType::MONEY) {
+        market_bonus_day = clock.get_day() + 1;
+    } else {
+        reward_item_bundle_unlocked(type);
+    }
+
+    completed_bundle_events.push_back(type);
+
+    return true;
+}
+
+bool Game::cheat_bundle(int client_id, BundleType type) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) ==
+            connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    return complete_bundle_unlocked(type);
+}
+
+bool Game::cheat_bundles(int client_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) == connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    const BundleType types[] = {
+        BundleType::CROPS,
+        BundleType::METALS,
+        BundleType::ANIMALS,
+        BundleType::FIGHT,
+        BundleType::MONEY
+    };
+
+    bool changed = false;
+
+    for (BundleType type : types) {
+        if (complete_bundle_unlocked(type)) {
+            changed = true;
+        }
+    }
+
+    return changed;
+}
+
+InteractionResult Game::interact(int client_id, int x, int y) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto client_it = connected_clients.find(client_id);
+
+    if (client_it == connected_clients.end() ||
+        clock.is_finished()) {
+        return {};
+    }
+
+    Player& player = players.at(client_it->second);
+
+    if (player.unconscious) {
+        return {};
+    }
+
+    const auto zone = world->zone(player.zone);
+
+    if (!zone || x < 0 || y < 0 ||
+        x >= zone->width() || y >= zone->height()) {
+        return {};
+    }
+
+    const ObjectPos pos{player.zone, x, y};
+
+    // Interaccion con la cama
+    if (player.zone == ZoneId::HOUSE_ZONE &&
+        x == static_cast<int>(shared_bed_position.first) &&
+        y == static_cast<int>(shared_bed_position.second)) {
+
+        return {sleep_unlocked(player, pos)};
+    }
+
+    // Interaccion con cofres
+    if (chests.find(pos) != chests.end()) {
+        if (!open_chest_unlocked(client_id, x, y)) {
+            return {false, std::nullopt, "Cannot open this chest"};
+        }
+
+        return {true};
+    }
+
+    // Interaccion con comerciantes
+    if (player.zone == ZoneId::VILLAGE_ZONE) {
+        //como zone es un objeto zone lo queremos convertir en villagezone
+        // por lo tanto usamos static_pointer_cast, porque sino no podriamos
+        // hacer village->merchants()
+        auto village = std::static_pointer_cast<const VillageZone>(zone);
+
+        for (const auto& merchant : village->merchants()) {
+            if (static_cast<int>(merchant.x) == x &&
+                static_cast<int>(merchant.y) == y) {
+
+                if (!interact_with_merchant_unlocked(
+                        client_id, merchant.type)) {
+                    return {false, std::nullopt,
+                            "You can't interact with this NPC"};
+                }
+
+                return {true, merchant.type};
+            }
+        }
+    }
+
+    // Interaccion con el centro comunitario
+    if (player.zone == ZoneId::COMMUNITY_CENTER_ZONE &&
+        bundle_at_unlocked(x, y)) {
+
+        if (!open_bundle_unlocked(client_id, x, y)) {
+            return {false, std::nullopt, "Cannot open this bundle"};
+        }
+
+        return {true};
+    }
+
+    if (player.zone == ZoneId::FARM_ZONE) {
+
+        // Interaccion con animales
+        for (const auto& [id, animal] : animals) {
+            CellPos cell = animal->get_position();
+
+            if (cell.x == x && cell.y == y) {
+                if (!collect_animal_product_unlocked(client_id, id)) {
+                    return {false, std::nullopt, "Cannot collect animal product"};
+                }
+
+                return {true};
+            }
+        }
+
+        // Cosechar cultivos maduros
+        auto plot_it = farm_plots.find(CellPos{x, y});
+
+        if (plot_it != farm_plots.end()) {
+            const Crop* crop = plot_it->second.get_crop();
+
+            if (crop && crop->is_ready_to_harvest()) {
+                return {harvest_crop_unlocked(client_id, x, y)};
+            }
+        }
+    }
+
+    // Obtengo el objeto seleccionado
+    const auto& slots = player.inventory.get_stacks();
+
+    if (player.selected_slot < 0 ||
+        static_cast<size_t>(player.selected_slot) >= slots.size() ||
+        !slots[player.selected_slot]) {
+        return {};
+    }
+
+    const ItemType type =
+        slots[player.selected_slot]->get_item().get_type();
+
+    // Trabajar la tierra
+    if (type == ItemType::SHOVEL) {
+        return {till_soil_unlocked(client_id, x, y)};
+    }
+
+    // Regar
+    if (type == ItemType::WATERING_CAN) {
+        return {water_crop_unlocked(client_id, x, y)};
+    }
+
+    // Plantar semillas
+    if (crop_type_for_seed(type)) {
+        return {plant_seed_unlocked(client_id, x, y)};
+    }
+
+    // Colocar objetos y animales
+    if (type == ItemType::CHEST ||
+        type == ItemType::COW_SPAWN_EGG ||
+        type == ItemType::CHICKEN_SPAWN_EGG ||
+        is_decoration(type)) {
+
+        if (!place_object_unlocked(client_id, x, y)) {
+            return {false, std::nullopt, "You cannot place this object here"};
+        }
+
+        return {true};
+    }
+
+    // Atacar
+    if (type == ItemType::SWORD &&
+        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+
+        int target_x = static_cast<int>(std::floor(player.x));
+        int target_y = static_cast<int>(std::floor(player.y));
+
+        switch (player.facing) {
+            case Direction::UP:    --target_y; break;
+            case Direction::DOWN:  ++target_y; break;
+            case Direction::LEFT:  --target_x; break;
+            case Direction::RIGHT: ++target_x; break;
+            default: return {};
+        }
+
+        if (target_x == x && target_y == y) {
+            return {attack_unlocked(client_id)};
+        }
+    }
+
+    return {};
 }
