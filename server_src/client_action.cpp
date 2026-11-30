@@ -33,10 +33,6 @@ void DisconnectAction::execute(GameActionHandler& handler) const {
     handler.disconnect_client(get_client_id());
 }
 
-void AttackAction::execute(GameActionHandler& handler) const {
-    handler.attack_player(get_client_id());
-}
-
 ChatAction::ChatAction(std::string text): text(std::move(text)) {}
 
 void ChatAction::execute(GameActionHandler& handler) const {
@@ -57,51 +53,6 @@ void EnableMultiplayerAction::execute(GameActionHandler& handler) const {
     handler.enable_multiplayer(get_client_id());
 }
 
-InteractMerchantAction::InteractMerchantAction(MerchantType merchant):
-        merchant(merchant) {}
-
-void InteractMerchantAction::execute(GameActionHandler& handler) const {
-    handler.interact_merchant(get_client_id(), merchant);
-}
-
-TillSoilAction::TillSoilAction(int x, int y): x(x), y(y) {}
-
-void TillSoilAction::execute(GameActionHandler& handler) const {
-    handler.till_soil(get_client_id(), x, y);
-}
-
-PlantSeedAction::PlantSeedAction(int x, int y): x(x), y(y) {}
-
-void PlantSeedAction::execute(GameActionHandler& handler) const {
-    handler.plant_seed(get_client_id(), x, y);
-}
-
-WaterCropAction::WaterCropAction(int x, int y): x(x), y(y) {}
-
-void WaterCropAction::execute(GameActionHandler& handler) const {
-    handler.water_crop(get_client_id(), x, y);
-}
-
-HarvestCropAction::HarvestCropAction(int x, int y): x(x), y(y) {}
-
-void HarvestCropAction::execute(GameActionHandler& handler) const {
-    handler.harvest_crop(get_client_id(), x, y);
-}
-
-PlaceObjectAction::PlaceObjectAction(int x, int y):
-    x(x), y(y) {}
-
-void PlaceObjectAction::execute(GameActionHandler& handler) const {
-    handler.place_object(get_client_id(), x, y);
-}
-
-OpenChestAction::OpenChestAction(int x, int y):
-    x(x), y(y) {}
-
-void OpenChestAction::execute(GameActionHandler& handler) const {
-    handler.open_chest(get_client_id(), x, y);
-}
-
 void CloseChestAction::execute(GameActionHandler& handler) const {
     handler.close_chest(get_client_id());
 }
@@ -118,4 +69,29 @@ WithdrawItemAction::WithdrawItemAction(int slot_index, RemoveMode mode):
 
 void WithdrawItemAction::execute(GameActionHandler& handler) const {
     handler.withdraw_item(get_client_id(), slot_index, mode);
+}
+
+void CloseBundleAction::execute(GameActionHandler& handler) const {
+    handler.close_bundle(get_client_id());
+}
+
+DonateItemAction::DonateItemAction(int slot_index):
+    slot_index(slot_index) {}
+
+void DonateItemAction::execute(GameActionHandler& handler) const {
+    handler.donate_item(get_client_id(), slot_index);
+}
+
+DonateMoneyAction::DonateMoneyAction(int quantity):
+    quantity(quantity) {}
+
+void DonateMoneyAction::execute(GameActionHandler& handler) const {
+    handler.donate_money(get_client_id(), quantity);
+}
+
+InteractAction::InteractAction(int x, int y):
+    x(x), y(y) {}
+
+void InteractAction::execute(GameActionHandler& handler) const {
+    handler.interact(get_client_id(), x, y);
 }

@@ -78,7 +78,7 @@ Robin::Robin(const ItemCatalog& catalog, int day) :
         add_item_for_sale(ItemType::BARREL_CLOSED);
         add_item_for_sale(ItemType::CRATE_1);
         add_item_for_sale(ItemType::FLOWERS_1);
-        add_item_for_sale(ItemType::PICTURE_1);
+        add_item_for_sale(ItemType::ARMCHAIR);
         add_item_for_sale(ItemType::WELL);
     } else {
         add_item_for_sale(ItemType::STATUE);
@@ -86,13 +86,18 @@ Robin::Robin(const ItemCatalog& catalog, int day) :
         add_item_for_sale(ItemType::BARREL_WATER);
         add_item_for_sale(ItemType::CRATE_2);
         add_item_for_sale(ItemType::FLOWERS_2);
-        add_item_for_sale(ItemType::PICTURE_2);
+        add_item_for_sale(ItemType::POTTED_PLANT);
         add_item_for_sale(ItemType::BEAM);
     }
 }
 
 // Marnie
-Marnie::Marnie(const ItemCatalog& catalog) : Merchant(catalog) {
-    // La compra y venta de animales se implementara
-    // cuando tengamos las estructuras correspondientes.
+Marnie::Marnie(const ItemCatalog& catalog):
+        Merchant(catalog) {
+
+    add_item_for_sale(ItemType::COW_SPAWN_EGG);
+    add_item_for_sale(ItemType::CHICKEN_SPAWN_EGG);
+
+    add_item_to_buy(ItemType::COW_SPAWN_EGG);
+    add_item_to_buy(ItemType::CHICKEN_SPAWN_EGG);
 }

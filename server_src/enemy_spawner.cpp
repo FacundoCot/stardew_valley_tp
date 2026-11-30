@@ -111,7 +111,6 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
     rng.shuffle(point_order.begin(), point_order.end());
 
     std::vector<std::unique_ptr<Enemy>> result;
-    int next_group = 1;
     for (size_t i = 0; i < point_order.size(); ++i) {
         const auto& anchor = points[point_order[i]];
         switch (categories[i]) {
@@ -120,13 +119,13 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
                                             config.orc_group_max);
                 const auto positions = group_positions(
                     level, anchor, points, count, rng);
+                const int group_id = next_group_id++;
                 for (const auto& position : positions) {
                     auto enemy = std::make_unique<Orc>(
                         zone, position.first, position.second, stats(config.orc));
-                    enemy->set_group_id(next_group);
+                    enemy->set_group_id(group_id);
                     result.push_back(std::move(enemy));
                 }
-                ++next_group;
                 break;
             }
             case SpawnCategory::VAMPIRE_PAIR: {
@@ -140,11 +139,11 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
                     stats(config.male_vampire), false);
                 female->set_frenzy_multiplier(config.frenzy_multiplier);
                 male->set_frenzy_multiplier(config.frenzy_multiplier);
-                female->set_group_id(next_group);
-                male->set_group_id(next_group);
+                const int group_id = next_group_id++;
+                female->set_group_id(group_id);
+                male->set_group_id(group_id);
                 result.push_back(std::move(female));
                 result.push_back(std::move(male));
-                ++next_group;
                 break;
             }
             case SpawnCategory::SKELETON:

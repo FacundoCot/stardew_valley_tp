@@ -1,6 +1,6 @@
 [jugador]
-vida_inicial = 100
-energia_inicial = 100
+vida_inicial = 10000000
+energia_inicial = 10000000
 dano_espada = 25
 
 [tiempo]
@@ -20,11 +20,13 @@ caja_1 = 15
 caja_2 = 15
 flores_1 = 10
 flores_2 = 10
-cuadro_1 = 30
-cuadro_2 = 30
+sillon = 30
+maceta = 30
 pozo = 60
 estatua = 80
 viga = 20
+vacas = 80
+gallinas = 20
 
 [precios_venta]
 frutilla = 25
@@ -37,6 +39,8 @@ plata = 50
 oro = 80
 leche = 30
 huevo = 3
+vacas = 80
+gallinas = 20
 
 [cultivos.frutilla]
 riegos_por_dia = 2
@@ -67,6 +71,8 @@ preparar_tierra = 2
 plantar = 1
 regar = 1
 cosechar = 1
+ordenar_vaca = 1
+recoger_huevo = 1
 
 [calidad_cultivos]
 minutos_riego_por_punto = 60
@@ -80,3 +86,19 @@ umbral_bueno = 50
 umbral_excelente = 65
 umbral_increible = 80
 umbral_perfecta = 95
+
+[traps]
+spike_period = 4
+spike_active_time = 2
+spike_damage = 15
+flame_period = 6
+flame_active_time = 2
+flame_damage = 20
+flame_max_length = 6
+[animales.vaca]
+dias_produccion = 2
+max_por_granja = 5
+
+[animales.gallina]
+dias_produccion = 1
+max_por_granja = 10

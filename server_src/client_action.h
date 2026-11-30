@@ -83,11 +83,6 @@ public:
   void execute(GameActionHandler &handler) const override;
 };
 
-class AttackAction : public ClientAction {
-public:
-    void execute(GameActionHandler& handler) const override;
-};
-
 class ChatAction : public ClientAction {
 private:
     std::string text;
@@ -118,79 +113,6 @@ public:
     void execute(GameActionHandler& handler) const override;
 };
 
-class InteractMerchantAction : public ClientAction {
-private:
-    MerchantType merchant;
-
-public:
-    explicit InteractMerchantAction(MerchantType merchant);
-
-    void execute(GameActionHandler& handler) const override;
-};
-
-
-class TillSoilAction : public ClientAction {
-private:
-    int x;
-    int y;
-
-public:
-    TillSoilAction(int x, int y);
-    void execute(GameActionHandler& handler) const override;
-};
-
-class PlantSeedAction : public ClientAction {
-private:
-    int x;
-    int y;
-
-public:
-    PlantSeedAction(int x, int y);
-    void execute(GameActionHandler& handler) const override;
-};
-
-class WaterCropAction : public ClientAction {
-private:
-    int x;
-    int y;
-
-public:
-    WaterCropAction(int x, int y);
-    void execute(GameActionHandler& handler) const override;
-};
-
-class HarvestCropAction : public ClientAction {
-private:
-    int x;
-    int y;
-
-public:
-    HarvestCropAction(int x, int y);
-    void execute(GameActionHandler& handler) const override;
-};
-
-class PlaceObjectAction : public ClientAction {
-private:
-    int x;
-    int y;
-
-public:
-    PlaceObjectAction(int x, int y);
-
-    void execute(GameActionHandler& handler) const override;
-};
-
-class OpenChestAction : public ClientAction {
-private:
-    int x;
-    int y;
-
-public:
-    OpenChestAction(int x, int y);
-
-    void execute(GameActionHandler& handler) const override;
-};
-
 class CloseChestAction : public ClientAction {
 public:
     void execute(GameActionHandler& handler) const override;
@@ -214,6 +136,42 @@ private:
 
 public:
     WithdrawItemAction(int slot_index, RemoveMode mode);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class CloseBundleAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DonateItemAction : public ClientAction {
+private:
+    int slot_index;
+
+public:
+    explicit DonateItemAction(int slot_index);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DonateMoneyAction : public ClientAction {
+private:
+    int quantity;
+
+public:
+    explicit DonateMoneyAction(int quantity);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class InteractAction : public ClientAction {
+private:
+    int x;
+    int y;
+
+public:
+    InteractAction(int x, int y);
 
     void execute(GameActionHandler& handler) const override;
 };

@@ -12,6 +12,8 @@
 #include "item_types.h"
 #include "zone.h"
 #include "merchant_pos.h"
+#include "animal_types.h"
+#include "bundle_types.h"
 
 enum class DayFinished : uint8_t {
     NOT_FINISHED = 0,
@@ -19,28 +21,25 @@ enum class DayFinished : uint8_t {
 };
 
 enum class ActionType : uint8_t {
-  NULL_ACTION = 0,
-  CREATE_GAME = 1,
-  JOIN_GAME = 2,
-  MOVE = 3,
-  DISCONNECT = 4,
-  ATTACK = 5,
-  CHAT = 6,
-  LIST_GAMES = 7,
-  CONFIRM_NEXT_DAY = 8,
-  SELECT_SLOT = 9,
-  ENABLE_MULTIPLAYER = 10,
-  USERNAME = 11,
-  INTERACT_MERCHANT = 12,
-  TILL_SOIL = 13,
-  PLANT_SEED = 14,
-  WATER_CROP = 15,
-  HARVEST_CROP = 16,
-  PLACE_OBJECT = 17,
-  OPEN_CHEST = 18,
-  CLOSE_CHEST = 19,
-  DEPOSIT_ITEM = 20,
-  WITHDRAW_ITEM = 21
+    NULL_ACTION = 0,
+    CREATE_GAME = 1,
+    JOIN_GAME = 2,
+    MOVE = 3,
+    DISCONNECT = 4,
+    CHAT = 6,
+    LIST_GAMES = 7,
+    CONFIRM_NEXT_DAY = 8,
+    SELECT_SLOT = 9,
+    ENABLE_MULTIPLAYER = 10,
+    USERNAME = 11,
+    CLOSE_CHEST = 19,
+    DEPOSIT_ITEM = 20,
+    WITHDRAW_ITEM = 21,
+    CLOSE_BUNDLE = 24,
+    DONATE_ITEM = 25,
+    DONATE_MONEY = 26,
+    INTERACT = 27,
+    LIST_MAPS = 28
 };
 
 enum class EnemyKind : uint8_t {
@@ -56,6 +55,14 @@ enum class EnemyVariant : uint8_t {
   MALE_VAMPIRE,
   BLUE_FLAME,
   GREEN_FLAME
+};
+
+struct AnimalState {
+    int id;
+    AnimalType type;
+    uint16_t cell_x;
+    uint16_t cell_y;
+    bool has_product;
 };
 
 enum class ClientState : uint8_t {
@@ -97,7 +104,8 @@ enum class MessageType : uint8_t {
   GAMES_LIST = 6,
   WORLD_INFO = 7,
   MULTIPLAYER_ENABLED = 8,
-  USERNAME = 9
+  USERNAME = 9,
+  MAPS_LIST = 10
 };
 
 struct PlacedObjectState {
@@ -155,6 +163,31 @@ struct ChestState {
     uint16_t cell_x;
     uint16_t cell_y;
     std::vector<InventorySlotState> slot_vector;
+};
+
+struct BundleItemState {
+    ItemType type;
+    int required;
+    int donated;
+};
+
+struct FightBundleState {
+    bool skeletons_done = false;
+    bool vampires_done = false;
+    bool orcs_done = false;
+    bool skull_done = false;
+};
+
+struct BundleState {
+    BundleType type;
+    bool completed = false;
+
+    std::vector<BundleItemState> items;
+
+    FightBundleState fight;
+
+    int required_money = 0;
+    int donated_money = 0;
 };
 
 struct InventoryState {
@@ -221,9 +254,13 @@ struct ServerMessage {
   ChatState chat;
   std::vector<GameInfoForMenu> games;
   std::vector<uint8_t> world_info;
+  std::vector<std::string> maps;
   std::vector<FarmPlotState> farm_plots;
   std::vector<PlacedObjectState> placed_objects;
+  std::vector<AnimalState> animals;
   std::optional<ChestState> open_chest;
+  std::optional<BundleState> open_bundle;
+  bool game_completed = false;
   bool multiplayer_enabled = false;
 };
 
@@ -242,6 +279,7 @@ struct ClientMessage {
   uint16_t player_name_len = 0;
   std::string player_name;
   Direction direction = Direction::DEFAULT;
+  std::string world_name = "por_defecto";
   std::string game_name;
   CharacterAppearance appearance;
   std::string chat_text;
@@ -250,7 +288,7 @@ struct ClientMessage {
   uint16_t target_cell_x = 0; //posiciones en las que el jugador
   uint16_t target_cell_y = 0; //quiere realizar la accion
   RemoveMode remove_mode = RemoveMode::ONE;
-  MerchantType merchant = MerchantType::PIERRE;
+  uint32_t quantity = 0;
 };
 
 #endif

@@ -10,7 +10,10 @@ private:
   SDL2pp::Rect view;
   int width_map, height_map;
 
-  // va a tener un personaje
+  float zoom = 2.0f;
+  int screen_w = 800;
+  int screen_h = 600;
+
 
 
 public:
@@ -19,6 +22,8 @@ public:
   void update_pos(PlayerState& player, int player_w, int player_h);
   void set_dimensions(int width, int height);
   void set_dimensions_map(int& width, int& height);
+  void set_zoom(float new_zoom);
+  float get_zoom() const;
   SDL2pp::Rect &get_rect();
 };
 

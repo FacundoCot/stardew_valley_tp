@@ -63,6 +63,14 @@ bool Crop::water(int elapsed_minutes) {
     return true;
 }
 
+void Crop::water_all() {
+    if (ready_to_harvest) {
+        return;
+    }
+    waterings_today = required_waterings;
+    last_watering_window = required_waterings - 1;
+}
+
 void Crop::advance_day() {
     if (!ready_to_harvest) {
         const int missing = required_waterings - waterings_today;

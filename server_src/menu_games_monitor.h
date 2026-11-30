@@ -50,6 +50,9 @@ public:
                         const CharacterAppearance& appearance);
 
     ServerMessage list_games(const std::string& username);
+
+    ServerMessage list_maps();
+
     };
 
 #endif

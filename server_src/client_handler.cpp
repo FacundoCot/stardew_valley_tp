@@ -96,6 +96,10 @@ void ClientHandler::run() {
                     );
                     continue;
 
+                case ActionType::LIST_MAPS:
+                    protocol.send_message(menu_games_monitor.list_maps());
+                    continue;
+                    
                 default:
                     break;
             }

@@ -164,7 +164,8 @@ bool is_floor_element(const std::string& type) {
            type == "pierre" || type == "robin" ||
            type == "trap_spikes" || type == "offering_crops" ||
            type == "offering_metals" || type == "offering_animals" ||
-           type == "offering_fight" || type == "offering_money";
+           type == "offering_fight" || type == "offering_money" ||
+           type == "farmland";
 }
 
 bool is_portal_element(const std::string& type) {
@@ -492,7 +493,8 @@ std::shared_ptr<const World> WorldLoader::load(
             if (id == ZoneId::FARM_ZONE) {
                 allowed = element.type == "road" ||
                           element.type == "dungeon_door" ||
-                          element.type == "house_door";
+                          element.type == "house_door" ||
+                          element.type == "farmland";
             } else if (id == ZoneId::VILLAGE_ZONE) {
                 allowed = element.type == "road" ||
                           element.type == "dungeon_door" ||
@@ -780,8 +782,7 @@ std::shared_ptr<const World> WorldLoader::load(
         std::shared_ptr<Zone> zone;
         if (id == ZoneId::FARM_ZONE) {
             zone = std::make_shared<FarmZone>(
-                info.width, info.height, grid, cabin_rect,
-                std::vector<std::pair<float, float>>{}, portals);
+                info.width, info.height, grid, cabin_rect, portals);
         } else if (id == ZoneId::VILLAGE_ZONE) {
             std::vector<MerchantPosition> merchants;
             for (const ElementInfo& element : elements_of(id)) {
@@ -845,6 +846,7 @@ std::shared_ptr<const World> WorldLoader::load(
             else if (element.type == "offering_animals") type = StaticElementType::OFFERING_ANIMALS;
             else if (element.type == "offering_fight") type = StaticElementType::OFFERING_FIGHT;
             else if (element.type == "offering_money") type = StaticElementType::OFFERING_MONEY;
+            else if (element.type == "farmland") type = StaticElementType::FARMLAND;
             else continue;
             static_elements.push_back({type, {element.x, element.y}});
         }

@@ -75,7 +75,7 @@ const std::unordered_map<Direction, int> HAT_FACING = {
     {Direction::LEFT, 2}
 };
 
-const uint8_t scale = 2; 
+const uint8_t scale = 1; 
 
 public:
 PlayerVisual(SDL2pp::Renderer& renderer, Loader& loader);

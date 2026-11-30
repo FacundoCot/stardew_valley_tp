@@ -28,12 +28,21 @@ private:
   void send_time_state(const TimeState& time);
   void send_chat_message(const ChatState& chat);
   void send_games_list(const std::vector<GameInfoForMenu>& games);
+  void send_maps_list(const std::vector<std::string>& maps);
   void send_zone_id(ZoneId zone);
   void send_player_state(const PlayerState& player);
   void send_farm_plots(const std::vector<FarmPlotState>& plots);
   void send_placed_objects(const std::vector<PlacedObjectState>& objects);
   std::shared_ptr<ClientAction> recv_chest_transfer(ActionType action);
   void send_chest_state(const std::optional<ChestState>& chest);
+  void send_animals(const std::vector<AnimalState>& animals);
+
+  std::shared_ptr<ClientAction> recv_donate_item();
+  std::shared_ptr<ClientAction> recv_donate_money();
+  void send_bundle_state(const std::optional<BundleState>& bundle);
+  void send_bundle_items(const std::vector<BundleItemState>& items);
+  void send_fight_bundle(const FightBundleState& fight);
+  void send_money_bundle(int required, int donated);
   
 public:
   explicit ServerProtocol(Socket &skt);
