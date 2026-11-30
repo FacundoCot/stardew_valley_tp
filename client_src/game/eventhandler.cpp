@@ -164,8 +164,7 @@ ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
   if (zone_p.kind == ZoneId::Kind::VILLAGE) {
     MerchantType merchant = m_visual.get_mouse_event(e);
     if (merchant != MerchantType::NONE) {
-      msg.type = ActionType::INTERACT_MERCHANT;
-      msg.merchant = merchant;
+      msg.type = ActionType::INTERACT;
     }
   }
   return msg;

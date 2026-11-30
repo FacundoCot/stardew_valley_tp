@@ -82,6 +82,10 @@ const std::map<std::pair<ItemType, Quality>, ItemSprite>item_sprites = {
     {{ItemType::PUMPKIN, Quality::INCREDIBLE},  { "crops" , SDL2pp::Rect(177, 48, CROPS_W, CROPS_H)}},
     {{ItemType::PUMPKIN, Quality::PERFECT},  { "crops" , SDL2pp::Rect(128, 48, CROPS_W, CROPS_H)}},
     {{ItemType::PUMPKIN_SEED, Quality::BASE},  { "crops" , SDL2pp::Rect(3, 55, SEED_W, SEED_H)}},
+
+    //animal
+    {{ItemType::CHICKEN_SPAWN_EGG, Quality::BASE},  { "chicken" , SDL2pp::Rect(4, 38, 9, 9)}},
+    {{ItemType::COW_SPAWN_EGG, Quality::BASE},  { "cow_egg" , SDL2pp::NullOpt}},
 };
 
 SDL2pp::Texture &get_texture(Loader& loader, ItemType& type);
