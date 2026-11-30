@@ -105,8 +105,8 @@ ItemCatalog::ItemCatalog(const GameConfig& config) {
     add_entry(ItemType::CRATE_2, "caja_2", config);
     add_entry(ItemType::FLOWERS_1, "flores_1", config);
     add_entry(ItemType::FLOWERS_2, "flores_2", config);
-    add_entry(ItemType::PICTURE_1, "cuadro_1", config);
-    add_entry(ItemType::PICTURE_2, "cuadro_2", config);
+    add_entry(ItemType::ARMCHAIR, "sillon", config);
+    add_entry(ItemType::POTTED_PLANT, "maceta", config);
     add_entry(ItemType::WELL, "pozo", config);
     add_entry(ItemType::STATUE, "estatua", config);
     add_entry(ItemType::BEAM, "viga", config);
