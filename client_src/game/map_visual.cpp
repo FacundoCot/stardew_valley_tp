@@ -3,10 +3,13 @@
 #include "../../common_src/world_serialization.h"
 #include "../../common_src/zone.h"
 #include "camera.h"
+#include "community_center_view.h"
 #include "loader.h"
 #include "visual.h"
 
 #include <SDL2pp/SDL2pp.hh>
+#include <algorithm>
+#include <string>
 
 MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
                      Camera &camera)
@@ -18,28 +21,33 @@ MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
       btn_pierre(loader.get_texture("pierre"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
                  SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
       btn_robin(loader.get_texture("robin"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
-                SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)) {}
+                SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
+      community_center(visual, loader) {}
 
-void MapVisual::draw_map(ZoneId &zone, Camera &camera) {
+void MapVisual::draw_map(ZoneId &zone) {
   const SerializedZone &zone_ser = get_zone(zone);
   switch (zone.kind) {
   case ZoneId::Kind::FARM:
+    draw_farm(zone_ser);
+    break;
   case ZoneId::Kind::CAVE_LEVEL:
+    draw_cave_level(zone_ser);
+    break;
   case ZoneId::Kind::COMMUNITY_CENTER:
-    draw_zone(zone_ser, camera);
+    draw_community_center(zone_ser);
     break;
   case ZoneId::Kind::HOUSE:
-    draw_house(zone_ser, camera);
+    draw_house(zone_ser);
     break;
   case ZoneId::Kind::VILLAGE:
-    draw_village(zone_ser, camera);
+    draw_village(zone_ser);
     break;
   }
 
   return;
 }
 
-void MapVisual::draw_zone(const SerializedZone &zone, Camera &camera) {
+void MapVisual::draw_cave_level(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {
     int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
     int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
@@ -58,7 +66,197 @@ void MapVisual::draw_zone(const SerializedZone &zone, Camera &camera) {
   }
 }
 
-void MapVisual::draw_house(const SerializedZone &zone, Camera &camera) {
+void MapVisual::draw_community_center(const SerializedZone &zone) {
+  for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
+
+    if (dest_x + TILE_SIZE < 0 || dest_x + TILE_SIZE > camera.get_rect().w ||
+        dest_y + TILE_SIZE < 0 || dest_y + TILE_SIZE > camera.get_rect().h) {
+      continue;
+    }
+
+    SDL2pp::Texture &txt = loader.get_texture(tile.sheet);
+    SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
+                     TILE_SIZE);
+    SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
+
+    visual.get_renderer().Copy(txt, src, dest);
+  }
+}
+
+void MapVisual::draw_farm(const SerializedZone &zone) {
+  for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
+
+    if (dest_x + TILE_SIZE < 0 || dest_x + TILE_SIZE > camera.get_rect().w ||
+        dest_y + TILE_SIZE < 0 || dest_y + TILE_SIZE > camera.get_rect().h) {
+      continue;
+    }
+
+    SDL2pp::Texture &txt = loader.get_texture(tile.sheet);
+    SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
+                     TILE_SIZE);
+    SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
+
+    visual.get_renderer().Copy(txt, src, dest);
+  }
+  draw_crops();
+  draw_animals();
+  draw_decoration();
+}
+
+void MapVisual::draw_crops() {
+  SDL2pp::Texture &tex = loader.get_texture("crops");
+  for (const FarmPlotState &plot : plots) {
+    int cell_screen_x = plot.cell_x * TILE_SIZE - camera.get_rect().x;
+    int cell_screen_y = plot.cell_y * TILE_SIZE - camera.get_rect().y;
+
+    if (!plot.has_crop) {
+      continue;
+    }
+
+    auto it = crops.find({plot.crop_type, plot.ready_to_harvest});
+    if (it == crops.end()) {
+      continue;
+    }
+
+    const SDL2pp::Rect &src = it->second;
+
+    int dest_x = cell_screen_x + (TILE_SIZE - src.w) / 2;
+    int dest_y = cell_screen_y + (TILE_SIZE - src.h) / 2;
+
+    visual.get_renderer().Copy(tex, src,
+                               SDL2pp::Rect(dest_x, dest_y, src.w, src.h));
+
+    if (plot.needs_water) {
+      SDL2pp::Texture &water_warning = loader.get_texture("watering_can");
+
+      visual.get_renderer().Copy(
+          water_warning, SDL2pp::Rect(673, 705, 12, 14),
+          SDL2pp::Rect(dest_x, dest_y - 10, src.w, src.h));
+    }
+    if (plot.ready_to_harvest) {
+      auto it = deco.find(plot.crop_type);
+      if (it == deco.end()) {
+        continue;
+      }
+
+      int dest_w_place_h, dest_h_place_h;
+      if (it->second.has_value()) {
+        dest_w_place_h = it->second->w;
+        dest_h_place_h = it->second->h;
+      } else {
+        throw std::runtime_error("Errro at MapVisual. No such crop");
+      }
+
+      visual.get_renderer().Copy(
+          tex, it->second,
+          SDL2pp::Rect(dest_x, dest_y - 20, dest_w_place_h, dest_h_place_h));
+    }
+  }
+  return;
+}
+
+void MapVisual::draw_animals() {
+  for (const AnimalState &a : animals) {
+    bool is_cow = (a.type == AnimalType::COW) ? true : false;
+
+    SDL2pp::Rect src;
+    SDL2pp::Texture &tex = (a.type == AnimalType::CHICKEN)
+                               ? loader.get_texture("chicken")
+                               : loader.get_texture("cow");
+
+    int dest_w, dest_h;
+
+    int dest_x = a.cell_x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = a.cell_y * TILE_SIZE - camera.get_rect().y;
+
+    if (is_cow) {
+      src = SDL2pp::Rect(COW_X, COW_Y, COW_W, COW_H);
+      dest_w = COW_W;
+      dest_h = COW_H;
+      if (a.has_product) {
+        SDL2pp::Texture &milk = loader.get_texture("milk");
+
+        visual.get_renderer().Copy(
+            milk, SDL2pp::Rect(0, 0, milk.GetWidth(), milk.GetHeight()),
+            SDL2pp::Rect(dest_x, dest_y - milk.GetHeight(), milk.GetWidth(),
+                         milk.GetHeight()));
+      }
+
+    } else {
+      src = SDL2pp::Rect(CHICKEN_X, CHICKEN_Y, CHICKEN_w, CHICKEN_H);
+      dest_w = CHICKEN_w;
+      dest_h = CHICKEN_H;
+      if (a.has_product) {
+        SDL2pp::Texture &egg = loader.get_texture("chicken");
+
+        visual.get_renderer().Copy(egg, SDL2pp::Rect(4, 38, 9, 9),
+                                   SDL2pp::Rect(dest_x + 10, dest_y + 9, 9, 9));
+      }
+    }
+
+    SDL2pp::Rect dest(dest_x, dest_y, dest_w, dest_h);
+    visual.get_renderer().Copy(tex, src, dest);
+  }
+}
+
+void MapVisual::draw_decoration() {
+  for (const PlacedObjectState &object : objects_placed) {
+    SDL2pp::Texture &tex = get_deco_tex(object.type);
+
+    auto it = deco.find(object.type);
+    if (it == deco.end()) {
+      continue;
+    }
+
+    int dest_x = object.cell_x * TILE_SIZE - camera.get_rect().x;
+    int dest_y = object.cell_y * TILE_SIZE - camera.get_rect().y;
+
+    int dest_w = it->second.has_value() ? it->second->w : tex.GetWidth();
+    int dest_h = it->second.has_value() ? it->second->h : tex.GetHeight();
+
+    SDL2pp::Rect dest(dest_x, dest_y, dest_w, dest_h);
+
+    visual.get_renderer().Copy(tex, it->second, dest);
+  }
+}
+
+SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
+  switch (type) {
+  case ItemType::CHAIR:
+  case ItemType::FLOWERS_1:
+  case ItemType::FLOWERS_2:
+  case ItemType::PICTURE_1:
+  case ItemType::PICTURE_2:
+  case ItemType::STATUE:
+    return loader.get_texture("furnitures");
+
+  case ItemType::BEAM:
+    return loader.get_texture("beam");
+  case ItemType::BARREL_CLOSED:
+    return loader.get_texture("barrel_closed");
+  case ItemType::BARREL_SWORDS:
+    return loader.get_texture("barrel_swords");
+  case ItemType::BARREL_WATER:
+    return loader.get_texture("barrel_water");
+  case ItemType::CRATE_1:
+    return loader.get_texture("crate_1");
+  case ItemType::CRATE_2:
+    return loader.get_texture("crate_2");
+  case ItemType::WELL:
+    return loader.get_texture("well");
+
+  default:
+    throw std::runtime_error(
+        "Error at MapVisual. there is no item type with code: " +
+        std::to_string(static_cast<uint8_t>(type)));
+  }
+}
+
+void MapVisual::draw_house(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {
     int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
     int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
@@ -71,31 +269,33 @@ void MapVisual::draw_house(const SerializedZone &zone, Camera &camera) {
     SDL2pp::Rect src(tile.col * TILE_SIZE, tile.row * TILE_SIZE, TILE_SIZE,
                      TILE_SIZE);
     SDL2pp::Rect dest(dest_x, dest_y, TILE_SIZE, TILE_SIZE);
-    
+
     visual.get_renderer().Copy(txt, src, dest);
   }
 
-  for(const auto& element: zone.static_elements) {
+  for (const auto &element : zone.static_elements) {
     if (element.type != StaticElementType::BED) {
       continue;
     }
-    SDL2pp::Texture& bed_tex = loader.get_texture("bed");
+    SDL2pp::Texture &bed_tex = loader.get_texture("bed");
 
     float scale_bed = 0.5f;
-    int dest_w = bed_tex.GetWidth()*scale_bed;
-    int dest_h = bed_tex.GetHeight()*scale_bed;
+    int dest_w = bed_tex.GetWidth() * scale_bed;
+    int dest_h = bed_tex.GetHeight() * scale_bed;
 
-    int dest_x = (element.cell.first + 1)*TILE_SIZE - camera.get_rect().x - dest_w;
-    int dest_y = (element.cell.second + 1)*TILE_SIZE - camera.get_rect().y - dest_h;
+    int dest_x =
+        (element.cell.first + 1) * TILE_SIZE - camera.get_rect().x - dest_w;
+    int dest_y = (element.cell.second + 1) * TILE_SIZE - camera.get_rect().y -
+                 dest_h / 2;
 
     SDL2pp::Rect dest_bed(dest_x, dest_y, dest_w, dest_h);
-    SDL2pp::Rect src_bed(0,0, 64, 128);
+    SDL2pp::Rect src_bed(0, 0, 64, 128);
     visual.get_renderer().Copy(bed_tex, src_bed, dest_bed);
-        
   }
+  draw_decoration();
 }
 
-void MapVisual::draw_village(const SerializedZone &zone, Camera &camera) {
+void MapVisual::draw_village(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {
     int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
     int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
@@ -151,35 +351,43 @@ const SerializedZone &MapVisual::get_zone(ZoneId &kind) {
       "Error at MapVisual. There is no coincidence with id received");
 }
 
-MerchantType MapVisual::get_mouse_event(const SDL_Event &e) {
+std::optional<std::pair<uint16_t, uint16_t>>
+MapVisual::get_mouse_event(const SDL_Event &e) {
+  if (e.type != SDL_MOUSEBUTTONDOWN || e.button.button != SDL_BUTTON_LEFT) {
+    return std::nullopt;
+  }
   float z = camera.get_zoom();
 
-  if (e.type == SDL_MOUSEMOTION) {
-    int mx = static_cast<int>(e.motion.x / z);
-    int my = static_cast<int>(e.motion.y / z);
+  int world_x = static_cast<int>(e.button.x / z) + camera.get_rect().x;
+  int world_y = static_cast<int>(e.button.y / z) + camera.get_rect().y;
 
-    btn_clint.update_is_hovered(mx, my);
-    btn_marnie.update_is_hovered(mx, my);
-    btn_pierre.update_is_hovered(mx, my);
-    btn_robin.update_is_hovered(mx, my);
-
-  } else if (e.type == SDL_MOUSEBUTTONDOWN &&
-             e.button.button == SDL_BUTTON_LEFT) {
-    int mx = static_cast<int>(e.button.x / z);
-    int my = static_cast<int>(e.button.y / z);
-
-    if (btn_clint.is_clicked(mx, my)) {
-      return MerchantType::CLINT;
-    }
-    if (btn_marnie.is_clicked(mx, my)) {
-      return MerchantType::MARNIE;
-    }
-    if (btn_pierre.is_clicked(mx, my)) {
-      return MerchantType::PIERRE;
-    }
-    if (btn_robin.is_clicked(mx, my)) {
-      return MerchantType::ROBIN;
-    }
+  if (world_x < 0 || world_y < 0) {
+    return std::nullopt;
   }
-  return MerchantType::NONE;
+
+  uint16_t cell_x = static_cast<uint16_t>(world_x / TILE_SIZE);
+  uint16_t cell_y = static_cast<uint16_t>(world_y / TILE_SIZE);
+
+  return std::make_pair(cell_x, cell_y);
+}
+
+void MapVisual::update(const ServerMessage &response) {
+  animals = response.animals;
+  plots = response.farm_plots;
+  objects_placed = response.placed_objects;
+  community_center.update(response);
+}
+
+void MapVisual::draw_bundle_interface() { community_center.draw(); }
+
+bool MapVisual::has_open_bundle() const { return community_center.is_open(); }
+
+void MapVisual::close_bundle() { community_center.close(); }
+
+bool MapVisual::handle_bundle_mouse_event(const SDL_Event &e) {
+  return community_center.handle_mouse_event(e);
+}
+
+uint8_t MapVisual::get_selected_slot() const {
+  return community_center.get_selected_slot();
 }

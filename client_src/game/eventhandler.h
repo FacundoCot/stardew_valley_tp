@@ -22,15 +22,14 @@ private:
   ClientMessage toggle_menu_or_send_action(const SDL_Event &e,
                                            ClientMessage &msg);
   ClientMessage handle_menu_event(const SDL_Event &e);
-  ClientMessage handle_gameplay_event(const SDL_Event &e, MapVisual &m_visual,
-                                      ZoneId &zone_p);
+  ClientMessage handle_gameplay_event(const SDL_Event &e, MapVisual &m_visual);
   bool is_select_slot(const SDL_Event &e);
 
 public:
   explicit EventHandler(MenuInGame &menu, ChatView &chat);
   ClientMessage get_next_event(const SDL_Event &e, Visual &visual,
                                Camera &camera, ClientState &state, Button &btn,
-                               MapVisual &m_visual, ZoneId &zone_p);
+                               MapVisual &m_visual);
   bool is_disconnect(const SDL_Event &e);
   void change_window_dimension(const SDL_Event &e, Visual &visual,
                                Camera &camera);

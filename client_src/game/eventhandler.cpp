@@ -46,8 +46,7 @@ ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
 
 ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
                                            Camera &camera, ClientState &state,
-                                           Button &btn, MapVisual &m_visual,
-                                           ZoneId &zone_p) {
+                                           Button &btn, MapVisual &m_visual) {
   ClientMessage msg;
   if (e.type == SDL_QUIT) {
     msg.type = ActionType::DISCONNECT;
@@ -65,13 +64,43 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
     if (e.type == SDL_KEYDOWN) {
       change_window_dimension(e, visual, camera);
     }
+
+    // El bundle es una interfaz modal: mientras esta abierto no se procesan
+    // movimientos ni interacciones con el mapa. ESC solicita cerrarlo.
+    if (m_visual.has_open_bundle()) {
+      msg.type = ActionType::NULL_ACTION;
+      if (e.type == SDL_KEYDOWN) {
+        if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
+          m_visual.close_bundle();
+          msg.type = ActionType::CLOSE_BUNDLE;
+          return msg;
+        }
+        if (is_select_slot(e)) {
+          return select_slot(e, msg);
+        }
+        return msg;
+      }
+      if (m_visual.handle_bundle_mouse_event(e)) {
+        msg.type = ActionType::DONATE_ITEM;
+        msg.slot_index = m_visual.get_selected_slot();
+      }
+
+      return msg;
+    }
+
+    if (m_visual.handle_bundle_mouse_event(e)) {
+      msg.type = ActionType::DONATE_ITEM;
+      msg.slot_index = m_visual.get_selected_slot();
+      return msg;
+    }
+
     if (chat.is_chat_open()) {
       return send_chat_action(e);
     }
     if (menu.is_menu_open()) {
       return handle_menu_event(e);
     }
-    return handle_gameplay_event(e, m_visual, zone_p);
+    return handle_gameplay_event(e, m_visual);
   }
   default:
     return {};
@@ -139,8 +168,7 @@ ClientMessage EventHandler::send_chat_action(const SDL_Event &e) {
 }
 
 ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
-                                                  MapVisual &m_visual,
-                                                  ZoneId &zone_p) {
+                                                  MapVisual &m_visual) {
   ClientMessage msg;
   msg.type = ActionType::NULL_ACTION;
 
@@ -161,12 +189,13 @@ ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
     return msg;
   }
 
-  if (zone_p.kind == ZoneId::Kind::VILLAGE) {
-    MerchantType merchant = m_visual.get_mouse_event(e);
-    if (merchant != MerchantType::NONE) {
-      msg.type = ActionType::INTERACT;
-    }
+  auto cell = m_visual.get_mouse_event(e);
+  if (cell.has_value()) {
+    msg.type = ActionType::INTERACT;
+    msg.target_cell_x = cell->first;
+    msg.target_cell_y = cell->second;
   }
+
   return msg;
 }
 
