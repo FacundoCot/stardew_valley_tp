@@ -122,10 +122,6 @@ private:
        {"furnitures", SDL2pp::Rect(223, 688, 16, 32)}},
       {{ItemType::FLOWERS_2, Quality::BASE},
        {"furnitures", SDL2pp::Rect(0, 688, 16, 32)}},
-      {{ItemType::PICTURE_1, Quality::BASE},
-       {"furnitures", SDL2pp::Rect(337, 769, 32, 32)}},
-      {{ItemType::PICTURE_2, Quality::BASE},
-       {"furnitures", SDL2pp::Rect(64, 981, 16, 25)}},
       {{ItemType::STATUE, Quality::BASE},
        {"furnitures", SDL2pp::Rect(400, 642, 16, 32)}},
 

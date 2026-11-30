@@ -1288,7 +1288,7 @@ bool Game::select_slot(int client_id, int slot_index) {
   Player &player = players.at(client_it->second);
   const auto &slots = player.inventory.get_stacks();
 
-  if (slot_index < 0 || static_cast<size_t>(slot_index) >= slots.size()) {
+  if (slot_index < 1 || static_cast<size_t>(slot_index) > slots.size()) {
     return false;
   }
 
@@ -1296,7 +1296,7 @@ bool Game::select_slot(int client_id, int slot_index) {
     return false;
   }
 
-  player.selected_slot = slot_index;
+  player.selected_slot = slot_index - 1;
   return true;
 }
 

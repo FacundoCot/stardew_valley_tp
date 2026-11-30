@@ -221,7 +221,7 @@ void EventHandler::change_window_dimension(const SDL_Event &e, Visual &visual,
 }
 
 bool EventHandler::is_select_slot(const SDL_Event &e) {
-  return e.key.keysym.sym >= (SDLK_0) && e.key.keysym.sym <= (SDLK_8);
+  return e.key.keysym.sym >= (SDLK_1) && e.key.keysym.sym <= (SDLK_9);
 }
 
 ClientMessage EventHandler::select_slot(const SDL_Event &e,

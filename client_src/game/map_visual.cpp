@@ -229,8 +229,6 @@ SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
   case ItemType::CHAIR:
   case ItemType::FLOWERS_1:
   case ItemType::FLOWERS_2:
-  case ItemType::PICTURE_1:
-  case ItemType::PICTURE_2:
   case ItemType::STATUE:
     return loader.get_texture("furnitures");
 

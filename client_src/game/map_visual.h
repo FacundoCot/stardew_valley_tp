@@ -73,8 +73,6 @@ private:
       {ItemType::CHAIR, SDL2pp::Rect(0, 0, 16, 32)},
       {ItemType::FLOWERS_1, SDL2pp::Rect(223, 688, 16, 32)},
       {ItemType::FLOWERS_2, SDL2pp::Rect(0, 688, 16, 32)},
-      {ItemType::PICTURE_1, SDL2pp::Rect(337, 769, 32, 32)},
-      {ItemType::PICTURE_2, SDL2pp::Rect(64, 981, 16, 25)},
       {ItemType::STATUE, SDL2pp::Rect(400, 642, 16, 32)},
 
       // aset misc
