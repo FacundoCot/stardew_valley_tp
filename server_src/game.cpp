@@ -3087,6 +3087,66 @@ bool Game::cheat_coins(int client_id, int amount) {
     return true;
 }
 
+bool Game::complete_bundle_unlocked(BundleType type) {
+    if (!community_center.complete_bundle(type)) {
+        return false;
+    }
+
+    if (type == BundleType::FIGHT) {
+        reward_fight_unlocked();
+        return true;
+    }
+
+    if (type == BundleType::MONEY) {
+        market_bonus_day = clock.get_day() + 1;
+    } else {
+        reward_item_bundle_unlocked(type);
+    }
+
+    completed_bundle_events.push_back(type);
+
+    return true;
+}
+
+bool Game::cheat_bundle(int client_id, BundleType type) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) ==
+            connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    return complete_bundle_unlocked(type);
+}
+
+bool Game::cheat_bundles(int client_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) == connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    const BundleType types[] = {
+        BundleType::CROPS,
+        BundleType::METALS,
+        BundleType::ANIMALS,
+        BundleType::FIGHT,
+        BundleType::MONEY
+    };
+
+    bool changed = false;
+
+    for (BundleType type : types) {
+        if (complete_bundle_unlocked(type)) {
+            changed = true;
+        }
+    }
+
+    return changed;
+}
+
 InteractionResult Game::interact(int client_id, int x, int y) {
     std::lock_guard<std::mutex> lock(mtx);
 

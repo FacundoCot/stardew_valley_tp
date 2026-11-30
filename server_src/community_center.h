@@ -51,6 +51,8 @@ public:
 
     bool completed() const;
 
+    bool complete_bundle(BundleType type);
+
     BundleState bundle_state(BundleType type) const;
 
     CommunityCenterSaveData get_save_data() const;

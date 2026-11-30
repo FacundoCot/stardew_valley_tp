@@ -87,3 +87,13 @@ void FightSetTracker::restore_save_data(const FightSetSaveData& data) {
     vampire_sexes.clear();
     orc_groups.clear();
 }
+
+void FightSetTracker::complete_all() {
+    progress.skeleton_levels.insert(1);
+    progress.skeleton_levels.insert(2);
+    progress.skeleton_levels.insert(3);
+
+    progress.vampires_done = true;
+    progress.orcs_done = true;
+    progress.skull_done = true;
+}

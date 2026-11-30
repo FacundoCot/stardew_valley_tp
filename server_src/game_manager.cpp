@@ -211,6 +211,37 @@ void GameManager::handle_command(int client_id, const std::string &text) {
     send_system_message(client_id, "Unknown command");
 }
 
+bool GameManager::handle_bundle_cheat(int client_id, std::istringstream& stream) {
+    std::string name;
+    std::string extra;
+
+    if (!(stream >> name) || (stream >> extra)) {
+        return false;
+    }
+
+    if (name == "cultivos") {
+        return game->cheat_bundle(client_id, BundleType::CROPS);
+    }
+
+    if (name == "metales") {
+        return game->cheat_bundle(client_id, BundleType::METALS);
+    }
+
+    if (name == "animales") {
+        return game->cheat_bundle(client_id, BundleType::ANIMALS);
+    }
+
+    if (name == "pelea") {
+        return game->cheat_bundle(client_id, BundleType::FIGHT);
+    }
+
+    if (name == "dinero") {
+        return game->cheat_bundle(client_id, BundleType::MONEY);
+    }
+
+    return false;
+}
+
 void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
     std::string cheat;
     std::string extra;
@@ -223,7 +254,11 @@ void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
 
     bool success = false;
 
-    if (cheat == "cultivos" || cheat == "animales") {
+    if (cheat == "bundle") {
+        success = handle_bundle_cheat(client_id, stream);
+
+    } else if (cheat == "cultivos" || cheat == "animales" ||
+               cheat == "bundles") {
 
         if (stream >> extra) {
             send_system_message(client_id,
@@ -344,8 +379,7 @@ void GameManager::enable_multiplayer(int client_id) {
   }
 }
 
-void GameManager::send_merchant_greeting(
-        int client_id, MerchantType merchant) {
+void GameManager::send_merchant_greeting(int client_id, MerchantType merchant) {
 
     std::string name;
 
