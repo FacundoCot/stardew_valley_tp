@@ -1583,6 +1583,33 @@ border: 2px solid #F1B86F;</string>
                    <height>519</height>
                   </rect>
                  </property>
+                 <property name="styleSheet">
+                  <string notr="true">QLabel {
+	font-family: &quot;Ubuntu Mono&quot;;
+	font-size: 14px;
+	font-weight: bold;
+}
+
+QPushButton {
+    border-image: url(&quot;client_src/data/menu/continuar.png&quot;);
+}
+
+QPushButton:hover {
+    border-image: url(&quot;client_src/data/menu/continuarHover.png&quot;);
+}
+
+QPushButton:pressed {
+    border-image: url(&quot;client_src/data/menu/continuarPress.png&quot;);
+}
+
+CharacterPreview {
+	background-color: #FADDA1;
+	color: #CB4D51;
+	border: 2px solid #F1B86F;
+}
+
+</string>
+                 </property>
                  <layout class="QGridLayout" name="gridLayout_14">
                   <item row="0" column="0">
                    <layout class="QVBoxLayout" name="continueVLayout"/>

@@ -253,6 +253,7 @@ void MainWindow::list_games(const ServerMessage& res) {
         QLabel* multiplayer_info = new QLabel(multiplayer, gameWidget);
 
         QPushButton* joinGameButton = new QPushButton("Ingresar", gameWidget);
+        joinGameButton->setFixedSize(50, 35);
 
         gameBox->addWidget(appearance);
         gameBox->addWidget(game_name);
