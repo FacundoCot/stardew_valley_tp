@@ -68,9 +68,7 @@ void MainWindow::set_character_connections(){
 
 bool MainWindow::has_exited() { return exited; }
 
-void MainWindow::closeEvent(QCloseEvent* event){
-    audio_master.play_effect(SOUND_CLICKED);
-    
+void MainWindow::closeEvent(QCloseEvent* event){ 
     if(!game_started) {
         exited = true;
     }
@@ -232,6 +230,15 @@ void MainWindow::customization_menu(MenuStyle new_style) {
 }
 
 void MainWindow::list_games(const ServerMessage& res) {
+    // limpio el layout por tema duplicados
+    QLayoutItem* item;
+    while((item = ui->continueVLayout->takeAt(0)) != nullptr){
+        if(QWidget* widget = item->widget())
+            delete widget;
+        delete item;
+    }
+
+
     for(const GameInfoForMenu& game : res.games) {
         QWidget* gameWidget = new QWidget(ui->scrollAreaWidgetContents);
         QHBoxLayout* gameBox = new QHBoxLayout(gameWidget);
@@ -241,7 +248,6 @@ void MainWindow::list_games(const ServerMessage& res) {
 
         QLabel* game_name = new QLabel(QString::fromStdString(game.game_name), gameWidget);
         QLabel* owner_name = new QLabel(QString::fromStdString(game.owner_name), gameWidget);
-        // QLabel* player_name = new QLabel(QString::fromStdString(game.player_name), gameWidget);
         
         QString multiplayer = (game.multiplayer ? "Multiplayer" : "Singleplayer");
         QLabel* multiplayer_info = new QLabel(multiplayer, gameWidget);
@@ -258,7 +264,11 @@ void MainWindow::list_games(const ServerMessage& res) {
         CharacterAppearance player_appearance = game.appearance;
         connect(joinGameButton, &QPushButton::clicked, this, 
             [code, player_appearance, this](){ continue_game(code, player_appearance); });
-    }   
+
+        ui->continueVLayout->addWidget(gameWidget);
+    }
+
+    ui->continueVLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 }
 
 void MainWindow::continue_game(const std::string& code, const CharacterAppearance& appearance){
