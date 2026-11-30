@@ -47,6 +47,7 @@ class MainWindow : public QMainWindow {
         void set_character_connections();
         void continue_game(const std::string& code, const CharacterAppearance& appearance);
         void list_games(const ServerMessage& res);
+        void list_maps(const ServerMessage& res);
 
         void left_arrow_sound();
         void right_arrow_sound();
