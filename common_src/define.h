@@ -12,6 +12,4 @@ const int SCREEN_HEIGHT = 1080;
 const int TILE_SIZE = 16;
 const int ZONE_WIDTH = 180;
 const int ZONE_HEIGHT = 120;
-const int DEFAULT_BEDS = 4;
-
 #endif

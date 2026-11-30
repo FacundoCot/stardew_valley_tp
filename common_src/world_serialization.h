@@ -39,7 +39,6 @@ struct SerializedZone {
     std::vector<SerializedPortal> portals;
     Rectangle cabin{};
     std::optional<Rectangle> community_center;
-    std::vector<std::pair<float, float>> beds;
     std::vector<ZoneId::ZoneArea> areas;
     std::vector<MerchantPosition> merchants;
     std::vector<SerializedVisualTile> visual_tiles;

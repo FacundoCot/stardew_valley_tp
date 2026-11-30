@@ -56,7 +56,7 @@ std::shared_ptr<const Zone> build_farm() {
     tiles[60 * ZONE_WIDTH + 179] = Tile::PATH;
 
     // Posiciones fijas de arboles de la granja; dejan libres la cabania,
-    // las camas, el camino horizontal y el portal de la mazmorra.
+    // el camino horizontal y el portal de la mazmorra.
     const std::vector<std::pair<int, int>> farm_trees{
         {30, 20}, {31, 20}, {33, 20},
         {30, 21}, {32, 21}, {33, 21},
@@ -76,9 +76,6 @@ std::shared_ptr<const Zone> build_farm() {
          {ZoneId::Kind::CAVE_LEVEL, 1}, {1.5f, 1.5f}}};
     return std::make_shared<const FarmZone>(
         ZONE_WIDTH, ZONE_HEIGHT, std::move(tiles), Rectangle{10, 10, 12, 9},
-        std::vector<std::pair<float, float>>{
-            {12.5f, 12.5f}, {19.5f, 12.5f},
-            {12.5f, 16.5f}, {19.5f, 16.5f}},
         std::move(portals));
 }
 

@@ -105,7 +105,8 @@ enum class StaticElementType : uint8_t {
     OFFERING_ANIMALS = 17,
     OFFERING_FIGHT = 18,
     OFFERING_MONEY = 19,
-    TRAP_FLAME_UP = 20
+    TRAP_FLAME_UP = 20,
+    FARMLAND = 21
 };
 
 struct StaticElement {

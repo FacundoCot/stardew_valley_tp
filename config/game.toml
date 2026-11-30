@@ -1,6 +1,6 @@
 [jugador]
-vida_inicial = 100
-energia_inicial = 100
+vida_inicial = 10000000
+energia_inicial = 10000000
 dano_espada = 25
 
 [tiempo]

@@ -299,7 +299,7 @@ void ServerProtocol::send_world_info(const World& world) {
      *     por elemento estatico: u8 tipo (0-13 existentes,
      *       14=ABANDONED_CHEST, 15=OFFERING_CROPS, 16=OFFERING_METALS,
      *       17=OFFERING_ANIMALS, 18=OFFERING_FIGHT, 19=OFFERING_MONEY,
-     *       20=TRAP_FLAME_UP), i32 celda x, i32 celda y
+     *       20=TRAP_FLAME_UP, 21=FARMLAND), i32 celda x, i32 celda y
      *     datos propios de granja o pueblo, incluido el rectangulo exterior
      *     opcional del centro comunitario
      */
