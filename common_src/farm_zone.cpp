@@ -49,3 +49,13 @@ const std::vector<Tile>& FarmZone::grid() const {
 Rectangle FarmZone::cabin() const {
     return cabin_position;
 }
+
+bool FarmZone::is_farmland(int column, int row) const {
+    for (const StaticElement& element : get_static_elements()) {
+        if (element.type == StaticElementType::FARMLAND &&
+            element.cell.first == column && element.cell.second == row) {
+            return true;
+        }
+    }
+    return false;
+}

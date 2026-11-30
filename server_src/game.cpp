@@ -1759,6 +1759,11 @@ bool Game::till_soil_unlocked(int client_id, int x, int y) {
     const size_t index = static_cast<size_t>(y) * farm->width() + x;
     const Tile tile = farm->grid()[index];
 
+    // Solo se puede arar en las celdas marcadas como zona cultivable en el editor
+    if (!farm->is_farmland(x, y)) {
+        return false;
+    }
+
     // Verificamos que el terreno sea apto para cultivar
     // y que no este dentro de la cabaña ni de un portal.
     if ((tile != Tile::GRASS && tile != Tile::FLOOR)

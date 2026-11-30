@@ -21,6 +21,7 @@ public:
     bool is_walkable(float x, float y) const override;
 
     const std::vector<Tile>& grid() const;
+    bool is_farmland(int column, int row) const;
     Rectangle cabin() const;
 };
 
