@@ -27,8 +27,8 @@ void HealthEnergy::draw(Visual& visual) {
 
     SDL2pp::Renderer& renderer = visual.get_renderer();
 
-    float total_h = static_cast<float>(health/max_health);
-    float total_e = static_cast<float>(energy / max_energy);
+    float total_h = static_cast<float>(health) / max_health;
+    float total_e = static_cast<float>(energy ) / max_energy;
     
     int border = 1 * scale;
     int w = dest_w - (2*border);

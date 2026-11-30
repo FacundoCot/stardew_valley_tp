@@ -20,7 +20,6 @@ void Inventory::draw_inventory(Visual& visual, Loader& loader) {
 
         visual.draw(texture_inventory, x_inv_slot, y_inv_slot, h_inv_slot, w_inv_slot, dest_x, dest_y, dest_h, dest_w);
         if (!slots[i].is_empty) {
-            SDL2pp::Texture &texture = get_texture(loader, slots[i].type);
             int padding = 10;
 
             int dest_item_x = dest_x + padding;
@@ -28,13 +27,23 @@ void Inventory::draw_inventory(Visual& visual, Loader& loader) {
             int dest_item_h = dest_h - (padding*2);
             int dest_item_w = dest_w - (padding*2);
 
-            int src_item_x = 0;
-            int src_item_y = 0;
-            int src_item_w = texture.GetWidth();
-            int src_item_h = texture.GetHeight();
+            if(slots[i].quality == Quality::PERFECT) {
+                auto& renderer = visual.get_renderer();
+                renderer.SetDrawColor(255,255,255,255);
+                renderer.DrawRect(SDL2pp::Rect(dest_item_x, dest_item_y, dest_item_w, dest_item_h));
+            }
 
-            visual.draw(texture, src_item_x, src_item_y, src_item_h, src_item_w, dest_item_x, 
-                    dest_item_y, dest_item_h, dest_item_w);
+            auto it = item_sprites.find({slots[i].type, slots[i].quality});
+            if (it == item_sprites.end()) {
+                throw ItemNotFound("Error ar inventory. There is no item with code:" + 
+                                    std::to_string(static_cast<uint8_t>(slots[i].type)));
+            }
+
+            const ItemSprite& sprite = it->second;
+            SDL2pp::Texture& tex = loader.get_texture(sprite.sheet);
+            SDL2pp::Rect dest(dest_item_x, dest_item_y, dest_item_w, dest_item_h);
+
+            visual.get_renderer().Copy(tex, sprite.src, dest);
 
             if (slots[i].is_selected) {
                 draw_selected(visual, dest_item_x, dest_item_y, dest_item_w, dest_item_h);
