@@ -4,41 +4,38 @@
 #include "../../common_src/chronometer.h"
 #include "../../common_src/messages.h"
 #include "../../common_src/queue.h"
-#include "camera.h"
 #include "../client_protocol.h"
-#include "eventhandler.h"
-#include "player_visual.h"
 #include "../receiver.h"
 #include "../sender.h"
-#include "visual.h"
-#include "clock.h"
+#include "audio_manager.h"
 #include "button.h"
-#include "inventory.h"
+#include "camera.h"
+#include "chat_view.h"
+#include "clock.h"
+#include "eventhandler.h"
 #include "health_energy.h"
+#include "inventory.h"
 #include "map_visual.h"
 #include "menu_in_game.h"
-#include "chat_view.h"
-#include "audio_manager.h"
+#include "player_visual.h"
+#include "visual.h"
 
-#include <vector>
 #include <SDL2pp/Rect.hh>
-
+#include <vector>
 
 class Client {
 
 private:
-  
-
-  Queue<ServerMessage>& responses;
+  Queue<ServerMessage> &responses;
   Queue<ClientMessage> commands;
 
-  ClientProtocol& protocol;
+  ClientProtocol &protocol;
   Sender sender;
 
   std::vector<PlayerState> players;
   PlayerState self;
   Camera camera;
-  Visual visual; 
+  Visual visual;
   Loader loader;
   PlayerVisual p_visual;
   HealthEnergy h_and_e;
@@ -64,15 +61,14 @@ private:
   void stop();
 
 public:
-  Client(Queue<ServerMessage>& responses, ClientProtocol &protocol);
-
+  Client(Queue<ServerMessage> &responses, ClientProtocol &protocol);
 
   void run();
-  void simulate_it(Button& btn, int& it, MapVisual& m_visual);
+  void simulate_it(Button &btn, int &it, MapVisual &m_visual);
 
-  void render(Button& btn, int& it, MapVisual& m_visual);
+  void render(Button &btn, int &it, MapVisual &m_visual);
 
-  void update(ServerMessage& response);
+  void update(ServerMessage &response, MapVisual &m_visual);
 
   ~Client();
 };
