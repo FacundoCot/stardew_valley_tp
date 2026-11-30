@@ -316,6 +316,8 @@ public:
     bool cheat_health(int client_id, int health);
     bool cheat_energy(int client_id, int energy);
     bool cheat_coins(int client_id, int amount);
+    bool cheat_crops(int client_id);
+    bool cheat_animals(int client_id);
 
     InteractionResult interact(int client_id, int x, int y);
     

@@ -3022,6 +3022,38 @@ bool Game::cheat_energy(int client_id, int energy) {
     return true;
 }
 
+bool Game::cheat_crops(int client_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) ==
+            connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    for (auto& [pos, plot] : farm_plots) {
+        plot.water_all();
+    }
+
+    return true;
+}
+
+bool Game::cheat_animals(int client_id) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (connected_clients.find(client_id) ==
+            connected_clients.end() ||
+        clock.is_finished()) {
+        return false;
+    }
+
+    for (auto& [id, animal] : animals) {
+        animal->prepare_product();
+    }
+
+    return true;
+}
+
 bool Game::sleep_unlocked(Player& player, const ObjectPos& pos) {
     if (!near_object_unlocked(player, pos)) {
         return false;

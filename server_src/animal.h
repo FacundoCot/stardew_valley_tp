@@ -36,6 +36,7 @@ public:
     CellPos get_spawn_position() const;
     int get_pending_products() const;
     int get_days_without_production() const;
+    void prepare_product();
 
     void restore_state(CellPos pos, int days, int products);
 

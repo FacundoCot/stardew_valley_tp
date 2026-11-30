@@ -214,29 +214,50 @@ void GameManager::handle_command(int client_id, const std::string &text) {
 void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
     std::string cheat;
     std::string extra;
-    int value = 0;
 
-    if (!(stream >> cheat >> value) ||
-        (stream >> extra)) {
-
-        send_system_message(
-            client_id,
-            "Uso: /cheat vida|energia|oro cantidad"
-        );
-
+    if (!(stream >> cheat)) {
+        send_system_message(client_id,
+            "Uso: /cheat vida|energia|oro cantidad, /cheat cultivos|animales");
         return;
     }
 
     bool success = false;
 
-    if (cheat == "vida") {
-        success = game->cheat_health(client_id, value);
+    if (cheat == "cultivos" || cheat == "animales") {
 
-    } else if (cheat == "energia") {
-        success = game->cheat_energy(client_id, value);
+        if (stream >> extra) {
+            send_system_message(client_id,
+                "Este cheat no recibe argumentos");
+            return;
+        }
 
-    } else if (cheat == "oro") {
-        success = game->cheat_coins(client_id, value);
+        if (cheat == "cultivos") {
+            success = game->cheat_crops(client_id);
+        } else {
+            success = game->cheat_animals(client_id);
+        }
+
+    } else if (cheat == "vida" ||
+               cheat == "energia" ||
+               cheat == "oro") {
+
+        int value = 0;
+
+        if (!(stream >> value) || (stream >> extra)) {
+            send_system_message(client_id,
+                "Este cheat requiere una cantidad entera");
+            return;
+        }
+
+        if (cheat == "vida") {
+            success = game->cheat_health(client_id, value);
+
+        } else if (cheat == "energia") {
+            success = game->cheat_energy(client_id, value);
+
+        } else {
+            success = game->cheat_coins(client_id, value);
+        }
 
     } else {
         send_system_message(client_id, "Cheat desconocido");
@@ -244,9 +265,7 @@ void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
     }
 
     if (!success) {
-        send_system_message(
-            client_id, "No se pudo aplicar el cheat"
-        );
+        send_system_message(client_id, "No se pudo aplicar el cheat");
         return;
     }
 
