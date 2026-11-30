@@ -241,3 +241,33 @@ BundleState CommunityCenter::bundle_state(BundleType type) const {
 
     return state;
 }
+
+bool CommunityCenter::complete_bundle(BundleType type) {
+    if (type == BundleType::FIGHT) {
+        if (fight_set_done()) {
+            return false;
+        }
+
+        fight_sets.complete_all();
+        return true;
+    }
+
+    if (type == BundleType::MONEY) {
+        if (money_set_done()) {
+            return false;
+        }
+
+        donated_money = REQUIRED_MONEY;
+        return true;
+    }
+
+    auto it = bundles.find(type);
+
+    if (it == bundles.end() || item_set_done(type)) {
+        return false;
+    }
+
+    it->second.donated = it->second.required;
+
+    return true;
+}

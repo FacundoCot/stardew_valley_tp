@@ -44,6 +44,8 @@ private:
     void send_system_message_global(const std::string& text);
 
     void send_merchant_greeting(int client_id, MerchantType merchant);
+
+    bool handle_bundle_cheat(int client_id, std::istringstream& stream);
 public:
     explicit GameManager(ClientRegistry& registry,
             std::shared_ptr<Game> game,

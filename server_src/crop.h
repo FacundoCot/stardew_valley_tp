@@ -34,6 +34,7 @@ public:
 
     bool needs_water(int elapsed_minutes) const;
     bool water(int elapsed_minutes);
+    void water_all();
 
     void advance_day();
     bool start_regrowth();

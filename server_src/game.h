@@ -214,6 +214,7 @@ private:
     void reward_animal_unlocked(Player& player, AnimalType type);
     bool spawn_reward_animal_unlocked(AnimalType type);
     void reward_fight_unlocked();
+    bool complete_bundle_unlocked(BundleType type);
 
     // Persistencia
     std::vector<ItemSaveData> save_inventory(const Storage& storage) const;
@@ -316,6 +317,10 @@ public:
     bool cheat_health(int client_id, int health);
     bool cheat_energy(int client_id, int energy);
     bool cheat_coins(int client_id, int amount);
+    bool cheat_crops(int client_id);
+    bool cheat_animals(int client_id);
+    bool cheat_bundle(int client_id, BundleType type);
+    bool cheat_bundles(int client_id);
 
     InteractionResult interact(int client_id, int x, int y);
     

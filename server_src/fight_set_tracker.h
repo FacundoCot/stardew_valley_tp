@@ -34,6 +34,8 @@ public:
     bool orc_set_done() const;
     bool skull_set_done() const;
 
+    void complete_all();
+
     FightSetSaveData get_save_data() const;
     void restore_save_data(const FightSetSaveData& data);
 };
