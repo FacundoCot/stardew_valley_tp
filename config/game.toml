@@ -1,6 +1,6 @@
 [jugador]
-vida_inicial = 100
-energia_inicial = 100
+vida_inicial = 10000000
+energia_inicial = 10000000
 dano_espada = 25
 
 [tiempo]
@@ -20,8 +20,8 @@ caja_1 = 15
 caja_2 = 15
 flores_1 = 10
 flores_2 = 10
-cuadro_1 = 30
-cuadro_2 = 30
+sillon = 30
+maceta = 30
 pozo = 60
 estatua = 80
 viga = 20

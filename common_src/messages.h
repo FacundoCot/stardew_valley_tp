@@ -38,7 +38,9 @@ enum class ActionType : uint8_t {
     CLOSE_BUNDLE = 24,
     DONATE_ITEM = 25,
     DONATE_MONEY = 26,
-    INTERACT = 27
+    INTERACT = 27,
+    LIST_MAPS = 28,
+    RESPOND_GIFT = 29
 };
 
 enum class EnemyKind : uint8_t {
@@ -103,7 +105,8 @@ enum class MessageType : uint8_t {
   GAMES_LIST = 6,
   WORLD_INFO = 7,
   MULTIPLAYER_ENABLED = 8,
-  USERNAME = 9
+  USERNAME = 9,
+  MAPS_LIST = 10
 };
 
 struct PlacedObjectState {
@@ -188,6 +191,14 @@ struct BundleState {
     int donated_money = 0;
 };
 
+struct GiftState {
+    int id;
+    std::string sender;
+    ItemType type;
+    Quality quality;
+    uint8_t quantity;
+};
+
 struct InventoryState {
     uint32_t coins = 0;
     uint8_t selected_slot = 0;
@@ -252,11 +263,13 @@ struct ServerMessage {
   ChatState chat;
   std::vector<GameInfoForMenu> games;
   std::vector<uint8_t> world_info;
+  std::vector<std::string> maps;
   std::vector<FarmPlotState> farm_plots;
   std::vector<PlacedObjectState> placed_objects;
   std::vector<AnimalState> animals;
   std::optional<ChestState> open_chest;
   std::optional<BundleState> open_bundle;
+  std::optional<GiftState> pending_gift;
   bool game_completed = false;
   bool multiplayer_enabled = false;
 };
@@ -276,6 +289,7 @@ struct ClientMessage {
   uint16_t player_name_len = 0;
   std::string player_name;
   Direction direction = Direction::DEFAULT;
+  std::string world_name = "por_defecto";
   std::string game_name;
   CharacterAppearance appearance;
   std::string chat_text;
@@ -285,6 +299,8 @@ struct ClientMessage {
   uint16_t target_cell_y = 0; //quiere realizar la accion
   RemoveMode remove_mode = RemoveMode::ONE;
   uint32_t quantity = 0;
+  int gift_id = 0;
+  bool accepted = false;
 };
 
 #endif

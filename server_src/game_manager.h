@@ -44,6 +44,8 @@ private:
     void send_system_message_global(const std::string& text);
 
     void send_merchant_greeting(int client_id, MerchantType merchant);
+
+    bool handle_bundle_cheat(int client_id, std::istringstream& stream);
 public:
     explicit GameManager(ClientRegistry& registry,
             std::shared_ptr<Game> game,
@@ -83,6 +85,8 @@ public:
     void donate_money(int client_id, int quantity) override;
 
     void interact(int client_id, int x, int y) override;
+
+    void respond_gift( int client_id, int gift_id, bool accepted) override;
 };
 
 #endif

@@ -211,32 +211,91 @@ void GameManager::handle_command(int client_id, const std::string &text) {
     send_system_message(client_id, "Unknown command");
 }
 
+bool GameManager::handle_bundle_cheat(int client_id, std::istringstream& stream) {
+    std::string name;
+    std::string extra;
+
+    if (!(stream >> name) || (stream >> extra)) {
+        return false;
+    }
+
+    if (name == "cultivos") {
+        return game->cheat_bundle(client_id, BundleType::CROPS);
+    }
+
+    if (name == "metales") {
+        return game->cheat_bundle(client_id, BundleType::METALS);
+    }
+
+    if (name == "animales") {
+        return game->cheat_bundle(client_id, BundleType::ANIMALS);
+    }
+
+    if (name == "pelea") {
+        return game->cheat_bundle(client_id, BundleType::FIGHT);
+    }
+
+    if (name == "dinero") {
+        return game->cheat_bundle(client_id, BundleType::MONEY);
+    }
+
+    return false;
+}
+
 void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
     std::string cheat;
     std::string extra;
-    int value = 0;
 
-    if (!(stream >> cheat >> value) ||
-        (stream >> extra)) {
-
-        send_system_message(
-            client_id,
-            "Uso: /cheat vida|energia|oro cantidad"
-        );
-
+    if (!(stream >> cheat)) {
+        send_system_message(client_id,
+            "Uso: /cheat vida|energia|oro cantidad, "
+            "/cheat cultivos|animales|bundles, /cheat bundle tipo");
         return;
     }
 
     bool success = false;
 
-    if (cheat == "vida") {
-        success = game->cheat_health(client_id, value);
+    if (cheat == "bundle") {
+        success = handle_bundle_cheat(client_id, stream);
 
-    } else if (cheat == "energia") {
-        success = game->cheat_energy(client_id, value);
+    } else if (cheat == "cultivos" || cheat == "animales" ||
+               cheat == "bundles") {
 
-    } else if (cheat == "oro") {
-        success = game->cheat_coins(client_id, value);
+        if (stream >> extra) {
+            send_system_message(client_id,
+                "Este cheat no recibe argumentos");
+            return;
+        }
+
+        if (cheat == "cultivos") {
+            success = game->cheat_crops(client_id);
+        } else if (cheat == "animales") {
+            success = game->cheat_animals(client_id);
+        } else {
+            success = game->cheat_bundles(client_id);
+        }
+
+    } else if (cheat == "vida" ||
+               cheat == "energia" ||
+               cheat == "oro") {
+
+        int value = 0;
+
+        if (!(stream >> value) || (stream >> extra)) {
+            send_system_message(client_id,
+                "Este cheat requiere una cantidad entera");
+            return;
+        }
+
+        if (cheat == "vida") {
+            success = game->cheat_health(client_id, value);
+
+        } else if (cheat == "energia") {
+            success = game->cheat_energy(client_id, value);
+
+        } else {
+            success = game->cheat_coins(client_id, value);
+        }
 
     } else {
         send_system_message(client_id, "Cheat desconocido");
@@ -244,9 +303,7 @@ void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
     }
 
     if (!success) {
-        send_system_message(
-            client_id, "No se pudo aplicar el cheat"
-        );
+        send_system_message(client_id, "No se pudo aplicar el cheat");
         return;
     }
 
@@ -325,8 +382,7 @@ void GameManager::enable_multiplayer(int client_id) {
   }
 }
 
-void GameManager::send_merchant_greeting(
-        int client_id, MerchantType merchant) {
+void GameManager::send_merchant_greeting(int client_id, MerchantType merchant) {
 
     std::string name;
 
@@ -467,4 +523,26 @@ void GameManager::notify_completed_bundles() {
             " bundle completed!"
         );
     }
+}
+
+// Delega en Game la resolucion del regalo pendiente.
+// Notifica al receptor mediante un mensaje del sistema si el regalo
+// fue aceptado, rechazado o si no pudo completarse.
+// Finalmente envia el estado actualizado a todos los jugadores
+// conectados a la partida.
+void GameManager::respond_gift(int client_id, int gift_id, bool accepted) {
+    if (!game->respond_gift(client_id, gift_id, accepted)) {
+
+        send_system_message(client_id, "Cannot complete gift");
+
+    } else if (accepted) {
+
+        send_system_message(client_id, "Gift received");
+
+    } else {
+
+        send_system_message(client_id, "Gift rejected");
+    }
+
+    send_state();
 }

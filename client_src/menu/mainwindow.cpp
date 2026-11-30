@@ -68,9 +68,7 @@ void MainWindow::set_character_connections(){
 
 bool MainWindow::has_exited() { return exited; }
 
-void MainWindow::closeEvent(QCloseEvent* event){
-    audio_master.play_effect(SOUND_CLICKED);
-    
+void MainWindow::closeEvent(QCloseEvent* event){ 
     if(!game_started) {
         exited = true;
     }
@@ -128,19 +126,7 @@ void MainWindow::on_exitButton_clicked(){
 void MainWindow::on_submitCodeButton_clicked(){
     audio_master.play_effect(SOUND_CLICKED);
     std::string code = ui->codeBox->text().toStdString();
-    /*
-    if (code.length() != 4){
-        QMessageBox::warning(this, "Error", "Inserte un codigo de 4 valores");
-        return;
-    }
-    */
     this->join_code = code;
-
-    // en realidad habría que hacer esto:
-    // enviar input por receiver a servidor
-    // obtener respuesta
-    // si es valido ui->stackedWidget->setCurrentIndex(CUSTOMIZATION_CREATE);
-    // pero de momento:
 
     customization_menu(MenuStyle::JOIN);
 }
@@ -157,6 +143,12 @@ void MainWindow::on_startCreateButton_clicked(){
         msg.game_name = ui->farmNameEdit->text().trimmed().toStdString();   
         if(msg.game_name.empty()){
             QMessageBox::warning(this, "Error", "Inserte un nombre de granja");
+            return;
+        }
+        
+        msg.world_name = ui->mapSelectionBox->currentText().toStdString();
+        if (msg.world_name.empty()) {
+            QMessageBox::warning(this, "Error", "No hay mapa seleccionado.");
             return;
         }
 
@@ -189,49 +181,84 @@ void MainWindow::timer_create_response() {
     }
     timer->stop();
     
-    if(res.type == MessageType::ERROR){
-        if (style == MenuStyle::JOIN) {
-            QMessageBox::warning(this, "Error", "No se pudo unir. Posible código invalido.");
-            ui->stackedWidget->setCurrentIndex(JOIN);
-        } else if (style == MenuStyle::CREATE) {
-            QMessageBox::warning(this, "Error", "No se pudo crear la partida");
-        } else {
-            QMessageBox::warning(this, "Error", "No se pudo procesar el pedido.");
-        }
+    switch(res.type) {
+        case MessageType::ERROR:
+            if (style == MenuStyle::JOIN) {
+                QMessageBox::warning(this, "Error", "No se pudo unir. Posible código invalido.");
+                ui->stackedWidget->setCurrentIndex(JOIN);
+            } else if (style == MenuStyle::CREATE) {
+                QMessageBox::warning(this, "Error", "No se pudo crear la partida");
+            } else {
+                QMessageBox::warning(this, "Error", "No se pudo procesar el pedido.");
+            }
 
-        audio_master.play_effect(SOUND_ERROR);
-        ui->startCreateButton->setEnabled(true);
+            audio_master.play_effect(SOUND_ERROR);
+            ui->startCreateButton->setEnabled(true);
+            break;
 
-    } else if (res.type == MessageType::USERNAME) {    
-        ui->usernameLabel->setText(QString::fromStdString(username));
-        ui->stackedWidget->setCurrentIndex(MAIN);
+        case MessageType::USERNAME:
+            ui->usernameLabel->setText(QString::fromStdString(username));
+            ui->stackedWidget->setCurrentIndex(MAIN);
+            break;
 
-    } else if (res.type == MessageType::GAMES_LIST) {
-        if(res.games.empty()){
-            audio_master.play_effect(SOUND_INFO);
-            QMessageBox::information(this, "Aviso", "No hay partidas ya jugadas.");
-        } else {
-            list_games(res);
-        }
+        case MessageType::GAMES_LIST:
+            if(res.games.empty()){
+                audio_master.play_effect(SOUND_INFO);
+                QMessageBox::information(this, "Aviso", "No hay partidas ya jugadas.");
+            } else {
+                list_games(res);
+            }
+            break;
 
-    } else {
-        audio_master.play_effect(SOUND_INTO_GAME);
-        std::cout << res.game_code << std::endl;
-        game_started = true;
-        this->close();
+        case MessageType::MAPS_LIST:
+            if(res.maps.empty()){
+                audio_master.play_effect(SOUND_ERROR);
+                QMessageBox::information(this, "Error", "No hay mapas disponibles.");
+            } else {
+                list_maps(res);
+            }
+            break;
+
+        default:
+            audio_master.play_effect(SOUND_INTO_GAME);
+            game_started = true;
+            this->close();
+            break;
     }
 }
 
 void MainWindow::customization_menu(MenuStyle new_style) {
+    ui->startCreateButton->setEnabled(true);
+
     style = new_style;
     bool if_create = (new_style == MenuStyle::CREATE);
 
     ui->farmNameEdit->setVisible(if_create);
     ui->farmNameLabel->setVisible(if_create);
+    ui->mapSelectionBox->setVisible(if_create);
+    ui->mapSelectionLabel->setVisible(if_create);
+
+    if(if_create){
+        ClientMessage msg{};
+        msg.type = ActionType::LIST_MAPS;
+        commands.push(msg);
+
+        timer->start(20);
+    }
+
     ui->stackedWidget->setCurrentIndex(CUSTOM_CREATE);
 }
 
 void MainWindow::list_games(const ServerMessage& res) {
+    // limpio el layout por tema duplicados
+    QLayoutItem* item;
+    while((item = ui->continueVLayout->takeAt(0)) != nullptr){
+        if(QWidget* widget = item->widget())
+            delete widget;
+        delete item;
+    }
+
+
     for(const GameInfoForMenu& game : res.games) {
         QWidget* gameWidget = new QWidget(ui->scrollAreaWidgetContents);
         QHBoxLayout* gameBox = new QHBoxLayout(gameWidget);
@@ -241,12 +268,12 @@ void MainWindow::list_games(const ServerMessage& res) {
 
         QLabel* game_name = new QLabel(QString::fromStdString(game.game_name), gameWidget);
         QLabel* owner_name = new QLabel(QString::fromStdString(game.owner_name), gameWidget);
-        // QLabel* player_name = new QLabel(QString::fromStdString(game.player_name), gameWidget);
         
         QString multiplayer = (game.multiplayer ? "Multiplayer" : "Singleplayer");
         QLabel* multiplayer_info = new QLabel(multiplayer, gameWidget);
 
-        QPushButton* joinGameButton = new QPushButton("Ingresar", gameWidget);
+        QPushButton* joinGameButton = new QPushButton("", gameWidget);
+        joinGameButton->setFixedSize(50, 35);
 
         gameBox->addWidget(appearance);
         gameBox->addWidget(game_name);
@@ -258,7 +285,11 @@ void MainWindow::list_games(const ServerMessage& res) {
         CharacterAppearance player_appearance = game.appearance;
         connect(joinGameButton, &QPushButton::clicked, this, 
             [code, player_appearance, this](){ continue_game(code, player_appearance); });
-    }   
+
+        ui->continueVLayout->addWidget(gameWidget);
+    }
+
+    ui->continueVLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 }
 
 void MainWindow::continue_game(const std::string& code, const CharacterAppearance& appearance){
@@ -272,6 +303,13 @@ void MainWindow::continue_game(const std::string& code, const CharacterAppearanc
 
     commands.push(msg);
     timer->start(20);
+}
+
+void MainWindow::list_maps(const ServerMessage& res){
+    ui->mapSelectionBox->clear();
+    for(const std::string& map : res.maps){
+        ui->mapSelectionBox->addItem(QString::fromStdString(map));
+    }
 }
 
 void MainWindow::left_arrow_sound(){

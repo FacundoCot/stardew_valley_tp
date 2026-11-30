@@ -137,6 +137,9 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
         case ActionType::DEPOSIT_ITEM:
         case ActionType::WITHDRAW_ITEM:
             return recv_chest_transfer(static_cast<ActionType>(op));
+
+        case ActionType::RESPOND_GIFT:
+            return recv_respond_gift();
           
         default:
             throw std::runtime_error("invalid game operation");
@@ -299,7 +302,7 @@ void ServerProtocol::send_world_info(const World& world) {
      *     por elemento estatico: u8 tipo (0-13 existentes,
      *       14=ABANDONED_CHEST, 15=OFFERING_CROPS, 16=OFFERING_METALS,
      *       17=OFFERING_ANIMALS, 18=OFFERING_FIGHT, 19=OFFERING_MONEY,
-     *       20=TRAP_FLAME_UP), i32 celda x, i32 celda y
+     *       20=TRAP_FLAME_UP, 21=FARMLAND), i32 celda x, i32 celda y
      *     datos propios de granja o pueblo, incluido el rectangulo exterior
      *     opcional del centro comunitario
      */
@@ -435,6 +438,7 @@ void ServerProtocol::send_message(const ServerMessage& message) {
           send_chest_state(message.open_chest);
           send_animals(message.animals);
           send_bundle_state(message.open_bundle);
+          send_gift_state(message.pending_gift);
 
           const uint8_t game_completed = message.game_completed ? 1 : 0;
           send_or_throw(&game_completed, sizeof(game_completed));
@@ -458,6 +462,9 @@ void ServerProtocol::send_message(const ServerMessage& message) {
         case MessageType::GAMES_LIST:
           send_games_list(message.games);
           break;
+        case MessageType::MAPS_LIST:
+          send_maps_list(message.maps);
+          break;
         case MessageType::USERNAME:
           break;
         case MessageType::ERROR:
@@ -473,12 +480,14 @@ MenuRequest ServerProtocol::recv_menu_request() {
 
     switch (static_cast<ActionType>(op)) {
         case ActionType::CREATE_GAME: {
-          std::string game_name = recv_string();
-          CharacterAppearance appearance = recv_appearance();
+            std::string game_name = recv_string();
+            std::string world_name = recv_string();
+            CharacterAppearance appearance = recv_appearance();
 
-          return MenuRequest{ActionType::CREATE_GAME, "por_defecto",
-                             std::move(game_name), "", "",
-                             appearance};
+            return MenuRequest{ActionType::CREATE_GAME,
+                              std::move(world_name),
+                              std::move(game_name), "", "",
+                              appearance};
         }
 
         case ActionType::JOIN_GAME: {
@@ -492,6 +501,9 @@ MenuRequest ServerProtocol::recv_menu_request() {
         case ActionType::LIST_GAMES:
           return MenuRequest{ActionType::LIST_GAMES, "por_defecto", "", "",
                              "", {}};
+
+        case ActionType::LIST_MAPS:
+          return MenuRequest{ActionType::LIST_MAPS, "", "", "", "", {}};
         
         case ActionType::USERNAME: {
             std::string name = recv_string();
@@ -780,4 +792,51 @@ void ServerProtocol::send_money_bundle(int required, int donated) {
 
     send_or_throw(&network_required, sizeof(network_required));
     send_or_throw(&network_donated, sizeof(network_donated));
+}
+
+void ServerProtocol::send_maps_list(const std::vector<std::string>& maps) {
+    uint16_t count = htons(static_cast<uint16_t>(maps.size()));
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& map : maps) {
+        send_string(map);
+    }
+}
+
+std::shared_ptr<ClientAction> ServerProtocol::recv_respond_gift() {
+    int network_id;
+    uint8_t accepted;
+
+    recv_or_throw(&network_id, sizeof(network_id));
+    recv_or_throw(&accepted, sizeof(accepted));
+
+    if (accepted > 1) {
+        throw std::runtime_error("Invalid gift response");
+    }
+
+    return std::make_shared<RespondGiftAction>(
+        static_cast<int>(ntohl(network_id)),
+        accepted != 0
+    );
+}
+
+void ServerProtocol::send_gift_state(const std::optional<GiftState>& gift) {
+    const uint8_t exists = gift ? 1 : 0;
+    send_or_throw(&exists, sizeof(exists));
+
+    if (!gift) {
+        return;
+    }
+
+    const int id = htonl(gift->id);
+
+    const uint8_t type = static_cast<uint8_t>(gift->type);
+
+    const uint8_t quality = static_cast<uint8_t>(gift->quality);
+
+    send_or_throw(&id, sizeof(id));
+    send_string(gift->sender);
+    send_or_throw(&type, sizeof(type));
+    send_or_throw(&quality, sizeof(quality));
+    send_or_throw(&gift->quantity, sizeof(gift->quantity));
 }
