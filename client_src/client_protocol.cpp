@@ -340,6 +340,7 @@ ServerMessage ClientProtocol::rcv_from_server() {
       rcv_chest_state(response);
       rcv_animals(response);
       rcv_bundle_state(response);
+      rcv_gift_state(response);
 
       uint8_t game_completed;
       recv_or_throw(&game_completed, sizeof(game_completed));
@@ -351,31 +352,7 @@ ServerMessage ClientProtocol::rcv_from_server() {
 
       break;
     }
-    rcv_projectiles(response);
-    rcv_inventory(response);
-    rcv_time_state(response);
-    rcv_plot(response);
-    rcv_placed_objects(response);
-    rcv_chest_state(response);
-    rcv_animals(response);
-    rcv_bundle_state(response);
-    rcv_gift_state(response);
-
-    uint8_t game_completed;
-    recv_or_throw(&game_completed, sizeof(game_completed));
-    response.game_completed = game_completed != 0;
-
-    uint8_t multiplayer_enabled;
-    recv_or_throw(&multiplayer_enabled, sizeof(uint8_t));
-    response.multiplayer_enabled = multiplayer_enabled != 0;
-
-    break;
-  }
-  case MessageType::GAMES_LIST: {
-    uint16_t count;
-    recv_or_throw(&count, sizeof(count));
-    count = ntohs(count);
-
+    
     case MessageType::GAMES_LIST: {
       rcv_games_list(response);
       break;
