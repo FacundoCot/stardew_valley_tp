@@ -381,6 +381,9 @@ bool Game::damage_player_unlocked(const std::string& player_name, int amount) {
     if (amount <= 0) {
         return false;
     }
+    if (!is_connected_unlocked(player_name)) {
+        return false;
+    }
     auto it = players.find(player_name);
     if (it == players.end() || it->second.unconscious) {
         return false;
@@ -457,6 +460,17 @@ bool Game::damage_player(const std::string& player_name, int amount) {
 bool Game::update(float dt) {
     std::lock_guard<std::mutex> lock(mtx);
 
+    updating_world = true;
+    const bool changed = update_world_unlocked(dt);
+    updating_world = false;
+
+    if (world_cleanup_pending) {
+        clear_world_unlocked();
+    }
+    return changed;
+}
+
+bool Game::update_world_unlocked(float dt) {
     if (connected_clients.empty() || clock.is_finished()) {
         return false;
     }
@@ -505,6 +519,7 @@ bool Game::update(float dt) {
         }
     }
 
+    std::vector<std::pair<std::string, int>> projectile_hits;
     projectiles.erase(std::remove_if(projectiles.begin(), projectiles.end(),
         [&](const std::unique_ptr<Projectile>& projectile) {
             changed = true;
@@ -516,15 +531,19 @@ bool Game::update(float dt) {
                 return true;
             }
             for (const auto& [name, player] : players) {
-                if (player.zone == spec.zone && !player.unconscious &&
+                if (is_connected_unlocked(name) &&
+                    player.zone == spec.zone && !player.unconscious &&
                     std::max(std::abs(player.x - projectile->get_x()),
                              std::abs(player.y - projectile->get_y())) < 0.5f) {
-                    damage_player_unlocked(name, spec.damage);
+                    projectile_hits.emplace_back(name, spec.damage);
                     return true;
                 }
             }
             return false;
         }), projectiles.end());
+    for (const auto& [name, damage] : projectile_hits) {
+        damage_player_unlocked(name, damage);
+    }
     if (remove_dead_enemies_unlocked()) {
         changed = true;
     }
@@ -595,7 +614,8 @@ void Game::apply_trap_damage_unlocked() {
             continue;
         }
         for (auto& [name, player] : players) {
-            if (player.zone != trap.get_zone() || player.unconscious) {
+            if (!is_connected_unlocked(name) ||
+                player.zone != trap.get_zone() || player.unconscious) {
                 continue;
             }
             const int cell_x = static_cast<int>(std::floor(player.x));
@@ -718,7 +738,8 @@ void Game::handle_enemy_killed_unlocked(Enemy& enemy, const std::string& killer)
 
 bool Game::player_incident_near_unlocked(ZoneId zone, float x, float y,
                                           float radius) const {
-    for (const auto& [name, player] : players) {
+    for (const auto& [client_id, name] : connected_clients) {
+        const Player& player = players.at(name);
         if (player.zone == zone &&
             std::max(std::abs(player.x - x), std::abs(player.y - y)) <= radius &&
             (player.unconscious || is_weakened(player.health, max_health))) {
@@ -1319,8 +1340,7 @@ void Game::check_day_end_unlocked() {
     close_unavailable_chests_unlocked();
     close_unavailable_bundles_unlocked();
     if (clock.is_finished()) {
-        enemies.clear();
-        projectiles.clear();
+        request_world_cleanup_unlocked();
         return;
     }
     if (connected_clients.empty()) {
@@ -1341,8 +1361,29 @@ void Game::check_day_end_unlocked() {
     for (const auto& entry : players) {
         community_center.on_player_left_room(entry.first);
     }
+    request_world_cleanup_unlocked();
+}
+
+void Game::request_world_cleanup_unlocked() {
+    world_cleanup_pending = true;
+    if (!updating_world) {
+        clear_world_unlocked();
+    }
+}
+
+void Game::clear_world_unlocked() {
     enemies.clear();
     projectiles.clear();
+    world_cleanup_pending = false;
+}
+
+bool Game::is_connected_unlocked(const std::string& name) const {
+    for (const auto& [client_id, connected_name] : connected_clients) {
+        if (connected_name == name) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Game::is_at_shared_bed_unlocked(const Player& player) const {

@@ -118,6 +118,8 @@ private:
     int market_bonus_day = 0;
     EnemySpawner spawner;
     std::vector<std::unique_ptr<Projectile>> projectiles;
+    bool updating_world = false;        // true mientras corre update()
+    bool world_cleanup_pending = false; // hay enemigos/proyectiles por borrar
     std::map<std::string, Player> players;          // nombre -> jugador
     std::map<int, std::string> connected_clients;   // client_id -> nombre
     std::set<int> ready_clients;
@@ -163,6 +165,10 @@ private:
     TimeState time_state() const;
 
     void check_day_end_unlocked();
+    void request_world_cleanup_unlocked();
+    void clear_world_unlocked();
+    bool is_connected_unlocked(const std::string& name) const;
+    bool update_world_unlocked(float dt);
 
     // cave traps
     void create_traps();

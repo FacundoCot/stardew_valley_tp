@@ -15,6 +15,7 @@ class EnemySpawner {
 private:
     Random& rng;
     const EnemyConfig& config;
+    int next_group_id = 1;  // no se reinicia entre salas ni entre llamadas
 
 public:
     EnemySpawner(Random& rng, const EnemyConfig& config): rng(rng), config(config) {}

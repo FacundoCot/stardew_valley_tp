@@ -238,12 +238,6 @@ std::vector<uint8_t> encode_world(const World& world) {
             append_i32(data, cabin.y);
             append_i32(data, cabin.width);
             append_i32(data, cabin.height);
-            append_u8(data, checked_count(farm->beds().size(),
-                                          "cantidad de camas"));
-            for (const auto& bed : farm->beds()) {
-                append_i32(data, coordinate_to_i32(bed.first));
-                append_i32(data, coordinate_to_i32(bed.second));
-            }
         } else if (const auto* village =
                        dynamic_cast<const VillageZone*>(zone.get())) {
             append_u8(data, checked_count(village->areas().size(),
@@ -342,13 +336,6 @@ SerializedWorld decode_world(const std::vector<uint8_t>& data) {
 
         if (zone.id.kind == ZoneId::Kind::FARM) {
             zone.cabin = {reader.i32(), reader.i32(), reader.i32(), reader.i32()};
-            const uint8_t bed_count = reader.u8();
-            zone.beds.reserve(bed_count);
-            for (uint8_t bed = 0; bed < bed_count; ++bed) {
-                const int32_t bed_x = reader.i32();
-                const int32_t bed_y = reader.i32();
-                zone.beds.emplace_back(bed_x / 100.0f, bed_y / 100.0f);
-            }
         } else if (zone.id.kind == ZoneId::Kind::VILLAGE) {
             const uint8_t area_count = reader.u8();
             zone.areas.reserve(area_count);

@@ -780,8 +780,7 @@ std::shared_ptr<const World> WorldLoader::load(
         std::shared_ptr<Zone> zone;
         if (id == ZoneId::FARM_ZONE) {
             zone = std::make_shared<FarmZone>(
-                info.width, info.height, grid, cabin_rect,
-                std::vector<std::pair<float, float>>{}, portals);
+                info.width, info.height, grid, cabin_rect, portals);
         } else if (id == ZoneId::VILLAGE_ZONE) {
             std::vector<MerchantPosition> merchants;
             for (const ElementInfo& element : elements_of(id)) {
