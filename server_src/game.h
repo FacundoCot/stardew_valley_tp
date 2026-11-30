@@ -36,6 +36,7 @@
 #include "chest.h"
 #include "trap.h"
 #include "animal.h"
+#include "gift.h"
 
 //const int MAX_HEALTH = 100; //elim
 const int WEAKENED_HEALTH_PERCENT = 20;
@@ -87,6 +88,7 @@ struct Player {
     ZoneId zone;
     CharacterAppearance appearance;
     std::optional<MerchantType> active_merchant;
+    std::optional<Gift> pending_gift;
 
 Player(float x, float y, int health, int initial_energy,
        int initial_coins, ZoneId zone,
@@ -143,6 +145,7 @@ private:
     //los necesitamos para la recompensa del centro
     int max_health;
     int max_energy;
+    int next_gift_id = 1;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -183,7 +186,6 @@ private:
     
     //interacciones con npcs
     bool is_at_shared_bed_unlocked(const Player& player) const;
-
     bool near_merchant_unlocked(const Player& player, MerchantType merchant) const;
     void update_robin_catalog_unlocked();
 
@@ -192,26 +194,28 @@ private:
     bool can_place_object_unlocked(const ObjectPos& pos) const;
     bool is_decoration(ItemType type);
     std::vector<PlacedObjectState> placed_objects_state(ZoneId zone) const;
+    bool place_object_unlocked(int client_id, int x, int y);
+
     //cofres
     bool near_object_unlocked(const Player& player, const ObjectPos& pos) const;
     bool close_chest_unlocked(int client_id);
     void close_unavailable_chests_unlocked();
     Chest* get_open_chest_unlocked(int client_id, const Player& player);
     std::optional<ChestState> chest_state(int client_id, const Player& player) const;
+    bool open_chest_unlocked(int client_id, int x, int y);
 
     //animales
     bool has_animal_at_unlocked(CellPos pos) const;
     int count_animals_unlocked(AnimalType type) const;
-    bool place_animal_unlocked(Player& player, int slot,
-                            CellPos pos, AnimalType type);
-    Animal* get_near_animal_unlocked(const Player& player,
-                                int animal_id);
+    bool place_animal_unlocked(Player& player, int slot, CellPos pos, AnimalType type);
+    Animal* get_near_animal_unlocked(const Player& player, int animal_id);
     std::vector<AnimalState> animal_snapshot() const;
+    bool collect_animal_product_unlocked(int client_id, int animal_id);
 
     // Centro comunitario
     std::optional<BundleType> bundle_at_unlocked(int x, int y) const;
     std::optional<BundleType> get_open_bundle_unlocked(
-        int client_id, const Player& player) const;
+    int client_id, const Player& player) const;
     void close_unavailable_bundles_unlocked();
     int market_buy_price_unlocked(int price) const;
     int market_sell_price_unlocked(int price) const;
@@ -221,6 +225,7 @@ private:
     bool spawn_reward_animal_unlocked(AnimalType type);
     void reward_fight_unlocked();
     bool complete_bundle_unlocked(BundleType type);
+    bool open_bundle_unlocked(int client_id, int x, int y);
 
     // Persistencia
     std::vector<ItemSaveData> save_inventory(const Storage& storage) const;
@@ -244,21 +249,22 @@ private:
     bool attack_unlocked(int client_id);
 
     bool interact_with_merchant_unlocked(int client_id, MerchantType merchant);
-
+    std::optional<std::string> player_interact_unlocked(int client_id, 
+                            const Player& player, int x, int y) const;
+    
+    //plantaciones
     bool till_soil_unlocked(int client_id, int x, int y);
     bool plant_seed_unlocked(int client_id, int x, int y);
     bool water_crop_unlocked(int client_id, int x, int y);
     bool harvest_crop_unlocked(int client_id, int x, int y);
 
-    bool place_object_unlocked(int client_id, int x, int y);
-    bool open_chest_unlocked(int client_id, int x, int y);
-    bool open_bundle_unlocked(int client_id, int x, int y);
-
-    bool collect_animal_product_unlocked(int client_id, int animal_id);
-
     bool sleep_unlocked(Player& player, const ObjectPos& pos);
 
-
+    //regalos
+    bool is_giftable(ItemType type) const;
+    bool gift_available_unlocked(const Gift& gift, const std::string& receiver_name) const;
+    void close_unavailable_gifts_unlocked();
+    bool offer_gift_unlocked(int client_id, const std::string& receiver_name);
 
 public:
     explicit Game(std::shared_ptr<const World> world, const GameConfig& config,
@@ -303,10 +309,6 @@ public:
     //npcs
     std::optional<MerchantType> get_active_merchant(int client_id) const;
     std::optional<std::string> get_merchant_catalog(int client_id) const;
-    
-    //plantaciones
-
-    // Colocacion de objetos
 
     // Interacciones con cofres
     bool close_chest(int client_id);
@@ -328,8 +330,10 @@ public:
     bool cheat_bundle(int client_id, BundleType type);
     bool cheat_bundles(int client_id);
 
-    InteractionResult interact(int client_id, int x, int y);
+    //regalos
+    bool respond_gift(int client_id, int gift_id, bool accepted);
     
+    InteractionResult interact(int client_id, int x, int y);
 };
 
 #endif

@@ -39,30 +39,6 @@ public:
   virtual ~ClientAction() = default;
 };
 
-/*
-class CreateGameAction : public ClientAction {
-private:
-  std::string game_name;
-  std::string player_name;
-
-public:
-  CreateGameAction(std::string game_name, std::string player_name);
-
-  void execute(GameActionHandler &handler) const override;
-};
-
-class JoinGameAction : public ClientAction {
-private:
-  std::string game_code;
-  std::string player_name;
-
-public:
-  JoinGameAction(std::string game_code, std::string player_name);
-
-  void execute(GameActionHandler &handler) const override;
-};
-*/
-
 class MoveAction : public ClientAction {
 private:
   Direction direction;
@@ -172,6 +148,18 @@ private:
 
 public:
     InteractAction(int x, int y);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+
+class RespondGiftAction : public ClientAction {
+private:
+    int gift_id;
+    bool accepted;
+
+public:
+    RespondGiftAction(int gift_id, bool accepted);
 
     void execute(GameActionHandler& handler) const override;
 };

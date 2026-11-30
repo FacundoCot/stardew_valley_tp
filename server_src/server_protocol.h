@@ -37,12 +37,17 @@ private:
   void send_chest_state(const std::optional<ChestState>& chest);
   void send_animals(const std::vector<AnimalState>& animals);
 
+  //centro comunitario
   std::shared_ptr<ClientAction> recv_donate_item();
   std::shared_ptr<ClientAction> recv_donate_money();
   void send_bundle_state(const std::optional<BundleState>& bundle);
   void send_bundle_items(const std::vector<BundleItemState>& items);
   void send_fight_bundle(const FightBundleState& fight);
   void send_money_bundle(int required, int donated);
+
+  //gifts
+  std::shared_ptr<ClientAction> recv_respond_gift();
+  void send_gift_state(const std::optional<GiftState>& gift);
   
 public:
   explicit ServerProtocol(Socket &skt);
