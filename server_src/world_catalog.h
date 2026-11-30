@@ -6,6 +6,8 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <filesystem>
+#include <vector>
 
 #include "../common_src/world.h"
 
@@ -18,6 +20,7 @@ private:
 public:
     WorldCatalog();
     std::shared_ptr<const World> get(const std::string& name);
+    std::vector<std::string> list_maps();
 };
 
 #endif
