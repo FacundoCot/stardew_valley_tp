@@ -41,6 +41,8 @@ private:
   void rcv_money_bundle(BundleState& bundle);
   void rcv_animals(ServerMessage& response);
   void rcv_gift_state(ServerMessage& response);
+  void rcv_games_list(ServerMessage& response);
+  void rcv_maps_list(ServerMessage& response);
 
   void recv_or_throw(void *data, unsigned int size);
 

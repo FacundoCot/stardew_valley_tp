@@ -6765,8 +6765,8 @@ layer = "ground"
 x = 108
 y = 32
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -7197,8 +7197,8 @@ layer = "ground"
 x = 98
 y = 33
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -7774,7 +7774,7 @@ x = 106
 y = 34
 sheet = "Misc/tilesets_outdoors.png"
 col = 1
-row = 7
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -12317,8 +12317,8 @@ layer = "ground"
 x = 88
 y = 43
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -12813,8 +12813,8 @@ layer = "ground"
 x = 85
 y = 44
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -14941,8 +14941,8 @@ layer = "ground"
 x = 80
 y = 48
 sheet = "Misc/tilesets_outdoors.png"
-col = 3
-row = 6
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -15789,8 +15789,8 @@ layer = "ground"
 x = 117
 y = 49
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -16829,7 +16829,7 @@ layer = "ground"
 x = 104
 y = 51
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -16837,15 +16837,15 @@ layer = "ground"
 x = 105
 y = 51
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 6
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 51
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -16853,7 +16853,7 @@ layer = "ground"
 x = 107
 y = 51
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -17333,72 +17333,72 @@ layer = "ground"
 x = 95
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 14
+row = 23
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -17406,30 +17406,30 @@ x = 104
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 52
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -17909,8 +17909,8 @@ layer = "ground"
 x = 94
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 6
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -17918,7 +17918,7 @@ x = 95
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -17926,7 +17926,7 @@ x = 96
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -17934,23 +17934,23 @@ x = 97
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -17958,7 +17958,7 @@ x = 100
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -17966,7 +17966,7 @@ x = 101
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -17974,7 +17974,7 @@ x = 102
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -17982,39 +17982,39 @@ x = 103
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 53
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 6
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -18485,40 +18485,40 @@ layer = "ground"
 x = 93
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
@@ -18526,7 +18526,7 @@ x = 98
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
@@ -18534,39 +18534,39 @@ x = 99
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
 col = 6
-row = 22
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
@@ -18589,23 +18589,23 @@ layer = "ground"
 x = 106
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -19045,8 +19045,8 @@ layer = "ground"
 x = 89
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -19077,16 +19077,16 @@ layer = "ground"
 x = 93
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
@@ -19181,31 +19181,31 @@ layer = "ground"
 x = 106
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 6
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 3
 row = 9
 layer = "ground"
 
@@ -19669,7 +19669,7 @@ layer = "ground"
 x = 93
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -19677,8 +19677,8 @@ layer = "ground"
 x = 94
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -19773,31 +19773,31 @@ layer = "ground"
 x = 106
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -20269,8 +20269,8 @@ layer = "ground"
 x = 94
 y = 57
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -20365,32 +20365,32 @@ layer = "ground"
 x = 106
 y = 57
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 57
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 57
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 57
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -20853,16 +20853,16 @@ layer = "ground"
 x = 94
 y = 58
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 6
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 58
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -20949,32 +20949,32 @@ layer = "ground"
 x = 106
 y = 58
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 58
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 58
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 58
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -21429,7 +21429,7 @@ layer = "ground"
 x = 93
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -21437,8 +21437,8 @@ layer = "ground"
 x = 94
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -21477,32 +21477,32 @@ layer = "ground"
 x = 99
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
@@ -21533,32 +21533,32 @@ layer = "ground"
 x = 106
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 59
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
@@ -22005,144 +22005,144 @@ layer = "ground"
 x = 93
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -22173,8 +22173,8 @@ layer = "ground"
 x = 114
 y = 60
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -22557,7 +22557,7 @@ layer = "ground"
 x = 91
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -22565,159 +22565,159 @@ layer = "ground"
 x = 92
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 13
+row = 23
 layer = "ground"
 
 [[zone.tile]]
 x = 93
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 22
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 61
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -23101,15 +23101,15 @@ layer = "ground"
 x = 90
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
 x = 91
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -23117,160 +23117,160 @@ layer = "ground"
 x = 92
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 93
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 62
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -23621,8 +23621,8 @@ layer = "ground"
 x = 87
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -23661,183 +23661,183 @@ layer = "ground"
 x = 92
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 93
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 112
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
 x = 113
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+col = 6
+row = 18
 layer = "ground"
 
 [[zone.tile]]
 x = 114
 y = 63
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
+col = 1
 row = 9
 layer = "ground"
 
@@ -24205,176 +24205,176 @@ layer = "ground"
 x = 93
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 4
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 94
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 95
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 10
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 3
-row = 7
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 98
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 99
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 100
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 7
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 112
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 113
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 114
 y = 64
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -24701,8 +24701,8 @@ layer = "ground"
 x = 88
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -24757,24 +24757,24 @@ layer = "ground"
 x = 95
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 10
+col = 4
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 96
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 97
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 3
-row = 10
+col = 7
+row = 28
 layer = "ground"
 
 [[zone.tile]]
@@ -24797,120 +24797,120 @@ layer = "ground"
 x = 100
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 10
+col = 4
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 101
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 7
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 102
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 112
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 113
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 114
 y = 65
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -25213,8 +25213,8 @@ layer = "ground"
 x = 85
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 1
+row = 9
 layer = "ground"
 
 [[zone.tile]]
@@ -25339,114 +25339,114 @@ layer = "ground"
 
 [[zone.tile]]
 x = 101
+y = 66
+sheet = "Misc/tilesets_outdoors.png"
+col = 4
+row = 28
+layer = "ground"
+
+[[zone.tile]]
+x = 102
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
-row = 9
-layer = "ground"
-
-[[zone.tile]]
-x = 102
-y = 66
-sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 103
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 104
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 105
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 106
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 107
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 108
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 109
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 110
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 7
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 112
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 113
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 5
+row = 27
 layer = "ground"
 
 [[zone.tile]]
 x = 114
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 9
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -25949,40 +25949,40 @@ layer = "ground"
 x = 110
 y = 67
 sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 10
+col = 4
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 111
 y = 67
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 112
 y = 67
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 113
 y = 67
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 5
+row = 28
 layer = "ground"
 
 [[zone.tile]]
 x = 114
 y = 67
 sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 10
+col = 11
+row = 23
 layer = "ground"
 
 [[zone.tile]]
@@ -41714,22 +41714,6 @@ row = 23
 layer = "decor"
 
 [[zone.tile]]
-x = 87
-y = 43
-sheet = "Misc/tilesets_outdoors.png"
-col = 2
-row = 8
-layer = "decor"
-
-[[zone.tile]]
-x = 90
-y = 43
-sheet = "Misc/tilesets_outdoors.png"
-col = 3
-row = 9
-layer = "decor"
-
-[[zone.tile]]
 x = 141
 y = 43
 sheet = "Misc/tilesets_outdoors.png"
@@ -41826,14 +41810,6 @@ row = 0
 layer = "decor"
 
 [[zone.tile]]
-x = 80
-y = 48
-sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 7
-layer = "decor"
-
-[[zone.tile]]
 x = 92
 y = 48
 sheet = "Misc/tilesets_outdoors.png"
@@ -41922,14 +41898,6 @@ row = 48
 layer = "decor"
 
 [[zone.tile]]
-x = 101
-y = 50
-sheet = "Misc/tilesets_outdoors.png"
-col = 6
-row = 7
-layer = "decor"
-
-[[zone.tile]]
 x = 112
 y = 50
 sheet = "Misc/tilesets_outdoors.png"
@@ -41991,14 +41959,6 @@ y = 53
 sheet = "Misc/tilesets_outdoors.png"
 col = 15
 row = 52
-layer = "decor"
-
-[[zone.tile]]
-x = 93
-y = 54
-sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 11
 layer = "decor"
 
 [[zone.tile]]
@@ -42151,14 +42111,6 @@ y = 57
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 0
-layer = "decor"
-
-[[zone.tile]]
-x = 90
-y = 57
-sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
-col = 31
-row = 59
 layer = "decor"
 
 [[zone.tile]]
@@ -42263,14 +42215,6 @@ y = 63
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 0
-layer = "decor"
-
-[[zone.tile]]
-x = 105
-y = 63
-sheet = "Misc/tilesets_outdoors.png"
-col = 7
-row = 11
 layer = "decor"
 
 [[zone.tile]]
@@ -42474,606 +42418,6 @@ y = 40
 type = "road"
 x = 139
 y = 41
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 52
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 53
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 54
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 55
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 56
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 57
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 58
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 59
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 60
-
-[[zone.element]]
-type = "farmland"
-x = 95
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 96
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 97
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 98
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 99
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 100
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 101
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 102
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 103
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 104
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 105
-y = 61
-
-[[zone.element]]
-type = "farmland"
-x = 106
-y = 61
 
 [[zone]]
 kind = "village"
@@ -146005,7 +145349,7 @@ x = 15
 y = 21
 sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
 col = 24
-row = 40
+row = 41
 layer = "ground"
 
 [[zone.tile]]
@@ -153003,9 +152347,9 @@ layer = "objects"
 [[zone.tile]]
 x = 14
 y = 20
-sheet = "Caverns/Environment/Dungeon_Tileset.png"
-col = 6
-row = 8
+sheet = "Caverns/items and trap_animation/coin/coin_1.png"
+col = 0
+row = 0
 layer = "objects"
 
 [[zone.tile]]
@@ -153043,9 +152387,17 @@ layer = "objects"
 [[zone.tile]]
 x = 14
 y = 21
-sheet = "Caverns/Environment/Dungeon_Tileset.png"
-col = 4
-row = 8
+sheet = "Caverns/items and trap_animation/chest/chest_2.png"
+col = 0
+row = 0
+layer = "objects"
+
+[[zone.tile]]
+x = 15
+y = 21
+sheet = "Caverns/items and trap_animation/coin/coin_1.png"
+col = 0
+row = 0
 layer = "objects"
 
 [[zone.tile]]
@@ -153577,6 +152929,16 @@ tile_w = 16
 tile_h = 16
 
 [[sheet]]
+path = "Caverns/items and trap_animation/chest/chest_2.png"
+tile_w = 16
+tile_h = 16
+
+[[sheet]]
+path = "Caverns/items and trap_animation/coin/coin_1.png"
+tile_w = 16
+tile_h = 16
+
+[[sheet]]
 path = "Farm/Environment/Fence's copiar.png"
 tile_w = 16
 tile_h = 16
@@ -153605,4 +152967,3 @@ tile_h = 16
 path = "Misc/tilesets_outdoors.png"
 tile_w = 16
 tile_h = 16
-

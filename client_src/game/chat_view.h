@@ -23,7 +23,7 @@ Button btn_chat;
 std::string input_text;
 std::deque<std::string> history;
 
-static constexpr size_t MAX_VISIBLE_MESSAGES = 10;
+static constexpr size_t MAX_VISIBLE_MESSAGES = 14;
 
 bool is_open = false;
 

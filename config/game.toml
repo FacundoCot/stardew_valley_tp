@@ -4,7 +4,7 @@ energia_inicial = 10000000
 dano_espada = 25
 
 [tiempo]
-duracion_dia_segundos = 840
+duracion_dia_segundos = 20
 
 [precios_compra]
 semilla_frutilla = 10

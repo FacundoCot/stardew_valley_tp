@@ -1,5 +1,7 @@
 #include "chat_view.h"
 
+#include <sstream>
+
 ChatView::ChatView(Visual &visual, Loader &loader)
     : visual(visual), background(loader.get_texture("menu_in_game")),
       btn_chat(loader.get_texture("btn_chat"), 0, 0, 0, 0) {
@@ -49,7 +51,7 @@ void ChatView::display_chat() {
 
   int start_x = background_chat.x + 30;
   int start_y = background_chat.y + 30;
-  int line_height = 40;
+  int line_height = 30;
 
   for (uint8_t i = 0; i < history.size(); i++) {
     int line_y = start_y + static_cast<int>(i) * line_height;
@@ -99,10 +101,17 @@ std::optional<std::string> ChatView::handle_text_event(const SDL_Event &e) {
 }
 
 void ChatView::add_message(const std::string &sender, const std::string &text) {
-  history.push_back(sender + ": " + text);
-  if (history.size() > MAX_VISIBLE_MESSAGES) {
-    history.pop_front();
+  std::istringstream stream(sender + ": " + text);
+  std::string line;
+
+  while(std::getline(stream, line)) {
+    history.push_back(line);
+
+    if (history.size() > MAX_VISIBLE_MESSAGES) {
+      history.pop_front();
+    }
   }
+
 }
 
 void ChatView::draw_button() { btn_chat.draw(visual); }
