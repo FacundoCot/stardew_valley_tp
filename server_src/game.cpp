@@ -2064,8 +2064,8 @@ bool Game::is_decoration(ItemType type) {
         case ItemType::CRATE_2:
         case ItemType::FLOWERS_1:
         case ItemType::FLOWERS_2:
-        case ItemType::PICTURE_1:
-        case ItemType::PICTURE_2:
+        case ItemType::ARMCHAIR:
+        case ItemType::POTTED_PLANT:
         case ItemType::WELL:
         case ItemType::STATUE:
         case ItemType::BEAM:
