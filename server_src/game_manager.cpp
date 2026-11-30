@@ -248,7 +248,8 @@ void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
 
     if (!(stream >> cheat)) {
         send_system_message(client_id,
-            "Uso: /cheat vida|energia|oro cantidad, /cheat cultivos|animales");
+            "Uso: /cheat vida|energia|oro cantidad, "
+            "/cheat cultivos|animales|bundles, /cheat bundle tipo");
         return;
     }
 
@@ -268,8 +269,10 @@ void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
 
         if (cheat == "cultivos") {
             success = game->cheat_crops(client_id);
-        } else {
+        } else if (cheat == "animales") {
             success = game->cheat_animals(client_id);
+        } else {
+            success = game->cheat_bundles(client_id);
         }
 
     } else if (cheat == "vida" ||
