@@ -3,6 +3,7 @@
 
 #include "../../common_src/world_serialization.h"
 #include "../../common_src/zone.h"
+#include "audio_manager.h"
 #include "button.h"
 #include "camera.h"
 #include "community_center_view.h"
@@ -22,6 +23,7 @@ private:
   Loader &loader;
   SerializedWorld world;
   Camera &camera;
+  AudioManager& audio;
 
   Button btn_clint;
   Button btn_marnie;
@@ -110,7 +112,7 @@ private:
 
 public:
   explicit MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
-                     Camera &camera);
+                     Camera &camera, AudioManager& audio);
   void draw_map(ZoneId &zone);
   void draw_bundle_interface();
   std::optional<std::pair<uint16_t, uint16_t>>

@@ -34,6 +34,7 @@ private:
   ClientProtocol &protocol;
   Sender sender;
 
+  AudioManager audio;
   std::vector<PlayerState> players;
   PlayerState self;
   Camera camera;
@@ -46,7 +47,6 @@ private:
   MenuInGame menu_game;
   ChatView chat;
   EventHandler e_handler;
-  AudioManager audio;
   GameEnder game_ender;
   ChestView chest_view;  
 
@@ -57,6 +57,10 @@ private:
   uint8_t r = 255;
   uint8_t g = 255;
   uint8_t b = 255;
+
+  bool first_update = true;
+  uint32_t prev_coins = 0;
+  uint16_t prev_health = 0;
 
   bool running = true;
   bool was_intentional = false;

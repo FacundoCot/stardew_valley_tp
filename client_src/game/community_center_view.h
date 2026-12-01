@@ -2,7 +2,7 @@
 #define COMMUNITY_CENTER_VIEW_H
 
 #include "../../common_src/messages.h"
-
+#include "audio_manager.h"
 #include "button.h"
 #include "loader.h"
 #include "visual.h"
@@ -17,6 +17,7 @@ class CommunityCenterView {
 private:
   Visual &visual;
   Loader &loader;
+  AudioManager& audio;
 
   std::optional<BundleState> open_bundle;
   uint8_t selected_slot;
@@ -87,7 +88,7 @@ private:
                            int required);
 
 public:
-  CommunityCenterView(Visual &visual, Loader &loader);
+  CommunityCenterView(Visual &visual, Loader &loader, AudioManager& audio);
 
   void update(const ServerMessage &reponse);
   void draw();

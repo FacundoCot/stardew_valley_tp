@@ -31,6 +31,7 @@ AudioManager();
 
 void load_sfx(const std::string& id, const std::string& path);
 void load_music(const std::string& id, const std::string& path);
+void load_everything();
 
 void play_sfx(const std::string& id);
 void play_music(ZoneId::Kind& zone, int fade_ms = 500);
