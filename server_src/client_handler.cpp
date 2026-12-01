@@ -2,6 +2,7 @@
 #include "client_handler.h"
 
 #include <exception>
+#include <iostream>
 #include <utility>
 
 ClientHandler::ClientHandler(Socket&& skt,
@@ -15,10 +16,6 @@ ClientHandler::ClientHandler(Socket&& skt,
         registry(registry)
 {}
 
-int ClientHandler::id() const {
-    return client_id;
-}
-
 void ClientHandler::send_menu_result(const MenuResult& result, ActionType action, ServerProtocol& protocol) {
     ServerMessage message;
 
@@ -31,6 +28,8 @@ void ClientHandler::send_menu_result(const MenuResult& result, ActionType action
         message.game_code = result.game_code;
     } else {
         message.type = MessageType::ERROR;
+        std::cerr << "[SERVER] Pedido de menu rechazado: "
+                  << result.error << std::endl;
     }
 
     protocol.send_message(message);
@@ -172,10 +171,6 @@ void ClientHandler::stop() {
     } catch (const std::exception&) {
         // La conexión puede estar cerrada y si lanza una
     }
-}
-
-Queue<ServerMessage>& ClientHandler::outgoing_queue() {
-    return outgoing;
 }
 
 ClientHandler::~ClientHandler() {

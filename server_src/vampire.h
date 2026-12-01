@@ -2,6 +2,7 @@
 #define VAMPIRE_H
 
 #include "enemy.h"
+#include "melee.h"
 
 class Vampire : public Enemy {
 private:
@@ -11,7 +12,7 @@ private:
     float speed_multiplier;
     float damage_multiplier;
     float frenzy_multiplier;
-    float attack_cooldown;
+    MeleeState melee;
 
 public:
     Vampire(ZoneId zone, float x, float y, const EnemyStats& enemy_stats,

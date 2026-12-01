@@ -2,12 +2,13 @@
 #define SKELETON_H
 
 #include "enemy.h"
+#include "melee.h"
 
 class Skeleton : public Enemy {
 private:
     EnemyStats stats;
     float revive_time;
-    float attack_cooldown;
+    MeleeState melee;
 
 public:
     Skeleton(ZoneId zone, float x, float y, const EnemyStats& enemy_stats,

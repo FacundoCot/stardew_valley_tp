@@ -7,9 +7,6 @@
 
 static const std::filesystem::path MAPS_DIRECTORY = MAPS_DIR;
 
-WorldCatalog::WorldCatalog():
-        builders{} {}
-
 std::shared_ptr<const World> WorldCatalog::get(const std::string& name) {
     std::lock_guard<std::mutex> lock(mtx);
     std::string canonical = name;

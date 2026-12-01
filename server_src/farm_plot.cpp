@@ -23,10 +23,6 @@ const Crop* FarmPlot::get_crop() const {
     return crop ? &crop.value() : nullptr;
 }
 
-bool FarmPlot::needs_water(int elapsed_minutes) const {
-    return crop && crop->needs_water(elapsed_minutes);
-}
-
 bool FarmPlot::water(int elapsed_minutes) {
     return crop && crop->water(elapsed_minutes);
 }

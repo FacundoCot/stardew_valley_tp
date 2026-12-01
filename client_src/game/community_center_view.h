@@ -2,7 +2,7 @@
 #define COMMUNITY_CENTER_VIEW_H
 
 #include "../../common_src/messages.h"
-
+#include "audio_manager.h"
 #include "button.h"
 #include "loader.h"
 #include "visual.h"
@@ -17,12 +17,14 @@ class CommunityCenterView {
 private:
   Visual &visual;
   Loader &loader;
+  AudioManager& audio;
 
   std::optional<BundleState> open_bundle;
   uint8_t selected_slot;
   std::optional<ItemType> selected_item;
 
   Button donate_btn;
+  uint32_t player_coins = 0;
 
   static constexpr SDL2pp::Rect DONATE_BTN_SRC{503, 108, 99, 48};
   static constexpr SDL2pp::Rect ITEM_SLOT_SRC{512, 244, 18, 18};
@@ -86,8 +88,13 @@ private:
                            const BundleLayout &layout, int donated,
                            int required);
 
+
+
 public:
-  CommunityCenterView(Visual &visual, Loader &loader);
+  CommunityCenterView(Visual &visual, Loader &loader, AudioManager& audio);
+  
+  bool is_money_bundle() const;
+  uint32_t get_player_coins() const;
 
   void update(const ServerMessage &reponse);
   void draw();

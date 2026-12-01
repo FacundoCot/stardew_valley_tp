@@ -6,18 +6,20 @@ Vampire::Vampire(ZoneId zone, float x, float y, const EnemyStats& enemy_stats,
                  bool is_female):
     Enemy(zone, x, y, enemy_stats.max_health), stats(enemy_stats),
     female(is_female), frenzy(false), speed_multiplier(1.0f),
-    damage_multiplier(1.0f), frenzy_multiplier(2.0f), attack_cooldown(0.0f) {}
+    damage_multiplier(1.0f), frenzy_multiplier(2.0f) {}
 
 bool Vampire::act(EnemyWorld& world, float dt) {
     if (is_waiting_revive()) {
-        return tick_revive(dt);
+        melee = MeleeState{};
+        return tick_revive(dt, !world.enemy_at(zone, x, y));
     }
     if (is_dead()) return false;
     return chase_and_attack(world, zone, x, y,
                             {static_cast<int>(stats.damage * damage_multiplier),
                              stats.speed * speed_multiplier,
-                             stats.attack_cooldown, stats.attack_range},
-                            attack_cooldown, dt);
+                             stats.attack_cooldown, stats.attack_range,
+                             stats.vision_range, stats.attack_windup},
+                            melee, dt);
 }
 
 EnemyKind Vampire::kind() const { return EnemyKind::VAMPIRE; }

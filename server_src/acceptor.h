@@ -4,11 +4,9 @@
 #include <memory>
 #include <vector>
 
-#include "../common_src/queue.h"
 #include "../common_src/socket.h"
 #include "../common_src/thread.h"
 
-#include "client_action.h"
 #include "client_handler.h"
 #include "menu_games_monitor.h"
 #include "client_registry.h"

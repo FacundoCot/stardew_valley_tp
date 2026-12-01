@@ -21,6 +21,8 @@
 #include "visual.h"
 #include "game_ender.h"
 #include "chest_view.h"
+#include "gift_receiver.h"
+#include "enemy_view.h"
 
 #include <SDL2pp/Rect.hh>
 #include <vector>
@@ -34,6 +36,7 @@ private:
   ClientProtocol &protocol;
   Sender sender;
 
+  AudioManager audio;
   std::vector<PlayerState> players;
   PlayerState self;
   Camera camera;
@@ -46,9 +49,13 @@ private:
   MenuInGame menu_game;
   ChatView chat;
   EventHandler e_handler;
-  AudioManager audio;
   GameEnder game_ender;
   ChestView chest_view;  
+  GiftReceiver gift_receiver;
+  EnemyView enemy_visual;
+  std::vector<EnemyState> enemies;
+  std::vector<ProjectileState> projectiles;
+  std::vector<OreState> depleted_ores;
 
   ZoneId zone_player = ZoneId::HOUSE_ZONE;
 
@@ -57,6 +64,10 @@ private:
   uint8_t r = 255;
   uint8_t g = 255;
   uint8_t b = 255;
+
+  bool first_update = true;
+  uint32_t prev_coins = 0;
+  uint16_t prev_health = 0;
 
   bool running = true;
   bool was_intentional = false;

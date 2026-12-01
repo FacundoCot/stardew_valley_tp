@@ -16,7 +16,6 @@ struct GameRuntime {
     std::string game_name;
     std::string owner_name;
     std::string world_name;
-    bool multiplayer;
     //como gameloop esta despues de gamemanager, se hace join de loop
     //antes de destruir los objetos que usa
     GameManager manager;
@@ -28,8 +27,7 @@ struct GameRuntime {
                 std::shared_ptr<Game> game_param,
                 std::string game_name_param,
                 std::string owner_name_param,
-                std::string world_name_param,
-                bool multiplayer_param);
+                std::string world_name_param);
 };
 
 struct MenuResult {

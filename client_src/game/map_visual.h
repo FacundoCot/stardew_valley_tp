@@ -3,6 +3,7 @@
 
 #include "../../common_src/world_serialization.h"
 #include "../../common_src/zone.h"
+#include "audio_manager.h"
 #include "button.h"
 #include "camera.h"
 #include "community_center_view.h"
@@ -22,6 +23,7 @@ private:
   Loader &loader;
   SerializedWorld world;
   Camera &camera;
+  AudioManager& audio;
 
   Button btn_clint;
   Button btn_marnie;
@@ -32,6 +34,7 @@ private:
   std::vector<FarmPlotState> plots;
   std::vector<PlacedObjectState> objects_placed;
   CommunityCenterView community_center;
+  std::vector<OreState> depleted_ores;
 
   const int TILE_SIZE = 16;
 
@@ -74,6 +77,8 @@ private:
       {ItemType::FLOWERS_1, SDL2pp::Rect(223, 688, 16, 32)},
       {ItemType::FLOWERS_2, SDL2pp::Rect(0, 688, 16, 32)},
       {ItemType::STATUE, SDL2pp::Rect(400, 642, 16, 32)},
+      {ItemType::POTTED_PLANT, SDL2pp::Rect(675, 680, 16, 32)},
+      {ItemType::ARMCHAIR, SDL2pp::Rect(0, 254, 47, 38)},
 
       // aset misc
       {ItemType::BEAM, SDL2pp::NullOpt},
@@ -92,6 +97,7 @@ private:
   };
 
   const SerializedZone &get_zone(ZoneId &kind);
+  std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> get_item_rect(const StaticElementType& type);
 
   // house
   void draw_house(const SerializedZone &zone);
@@ -107,12 +113,15 @@ private:
   void draw_village(const SerializedZone &zone);
   void draw_cave_level(const SerializedZone &zone);
   void draw_community_center(const SerializedZone &zone);
+  bool is_ore_depleted(const int& x, const int& y);
 
 public:
   explicit MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
-                     Camera &camera);
+                     Camera &camera, AudioManager& audio);
   void draw_map(ZoneId &zone);
   void draw_bundle_interface();
+  bool is_money_bundle() const;
+  uint32_t get_player_coins() const;
   std::optional<std::pair<uint16_t, uint16_t>>
   get_mouse_event(const SDL_Event &e);
   void update(const ServerMessage &msg);

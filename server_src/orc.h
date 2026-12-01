@@ -2,11 +2,12 @@
 #define ORC_H
 
 #include "enemy.h"
+#include "melee.h"
 
 class Orc : public Enemy {
 private:
     EnemyStats stats;
-    float attack_cooldown;
+    MeleeState melee;
 
 public:
     Orc(ZoneId zone, float x, float y, const EnemyStats& enemy_stats);

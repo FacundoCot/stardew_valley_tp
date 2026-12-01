@@ -21,7 +21,6 @@ private:
     std::string game_name;
     std::string owner_name;
     std::string world_name;
-    bool multiplayer;
 
     void send_state();
 
@@ -53,8 +52,7 @@ public:
             const std::string& game_code,
             const std::string& game_name,
             const std::string& owner_name,
-            const std::string& world_name,
-            bool multiplayer);
+            const std::string& world_name);
 
     void move_player(int client_id, Direction direction) override;
 

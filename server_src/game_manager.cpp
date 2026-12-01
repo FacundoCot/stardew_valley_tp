@@ -7,11 +7,11 @@ GameManager::GameManager(
     ClientRegistry &registry_param, std::shared_ptr<Game> game_param,
     SaveDisc &save_disc_param, const std::string &game_code_param,
     const std::string &game_name_param, const std::string &owner_name_param,
-    const std::string &world_name_param, bool multiplayer_param)
+    const std::string &world_name_param)
     : registry(registry_param), game(std::move(game_param)),
       save_disc(save_disc_param), game_code(game_code_param),
       game_name(game_name_param), owner_name(owner_name_param),
-      world_name(world_name_param), multiplayer(multiplayer_param) {}
+      world_name(world_name_param) {}
 
 void GameManager::send_state() {
     for (int id : game->player_ids()) {

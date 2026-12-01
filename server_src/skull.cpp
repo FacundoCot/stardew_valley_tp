@@ -11,9 +11,8 @@ Skull::Skull(ZoneId zone, float x, float y, bool green_param,
 bool Skull::act(EnemyWorld& world, float dt) {
     shot_cooldown = std::max(0.0f, shot_cooldown - dt);
     EnemyWorld::Target target;
-    if (!world.nearest_player(zone, x, y, target)) return false;
-    if (std::max(std::abs(target.x - x), std::abs(target.y - y)) > config.shot_range ||
-        shot_cooldown > 0.0f) return false;
+    if (!world.visible_player(zone, x, y, config.shot_range, target)) return false;
+    if (shot_cooldown > 0.0f) return false;
     const float distance = std::hypot(target.x - x, target.y - y);
     if (distance == 0.0f) return false;
     const int damage = green ? config.green_flame_damage : config.blue_flame_damage;

@@ -4,7 +4,6 @@
 #include <string>
 
 #include "../common_src/messages.h"
-#include "../common_src/merchant_pos.h"
 
 class GameActionHandler;
 

@@ -17,6 +17,8 @@ class AudioMaster {
         AudioMaster();
 
         void play_music();
+
+        ~AudioMaster();
 };
 
 #endif

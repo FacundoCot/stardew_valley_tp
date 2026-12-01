@@ -1,8 +1,6 @@
 #include "item_catalog.h"
 
-#include <cmath>
 #include <stdexcept>
-#include <utility>
 
 bool ItemCatalog::is_crop(ItemType type) const {
     return type == ItemType::STRAWBERRY ||

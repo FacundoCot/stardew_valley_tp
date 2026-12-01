@@ -39,11 +39,8 @@
 #include "animal.h"
 #include "gift.h"
 
-//const int MAX_HEALTH = 100; //elim
 const int WEAKENED_HEALTH_PERCENT = 20;
-//const int SWORD_DAMAGE = 25; //elim
 const float PLAYER_ATTACK_COOLDOWN = 0.5f;  // segundos
-//const int MAX_ENERGY = 100; //elim
 const int ATTACK_ENERGY_COST = 2;
 
 inline bool is_weakened(int health, int max_health) {
@@ -162,7 +159,12 @@ private:
     // Versiones SIN lock: solo se llaman con mtx ya tomado
     
     bool damage_player_unlocked(const std::string& player_name, int amount);
-    bool nearest_player_unlocked(ZoneId zone, float x, float y, EnemyWorld::Target& target) const;
+    bool visible_player_unlocked(ZoneId zone, float x, float y, float max_distance,
+                                 EnemyWorld::Target& target) const;
+    bool line_of_sight_unlocked(ZoneId zone, float x1, float y1, float x2, float y2) const;
+    bool enemy_at_unlocked(ZoneId zone, float x, float y, const Enemy* ignored) const;
+    bool player_at_unlocked(ZoneId zone, float x, float y) const;
+    bool spawn_blocked_unlocked(ZoneId zone, int x, int y) const;
     bool remove_dead_enemies_unlocked();
     uint32_t get_initial_coins() const;
     bool add_player_unlocked(int client_id, const std::string& player_name,
@@ -192,6 +194,9 @@ private:
     void apply_trap_damage_unlocked();
 
     
+    std::vector<OreState> depleted_ores_state(ZoneId zone) const;
+
+    
     //interacciones con npcs
     bool is_at_shared_bed_unlocked(const Player& player) const;
     bool near_merchant_unlocked(const Player& player, MerchantType merchant) const;
@@ -203,7 +208,6 @@ private:
     bool is_live_ore_unlocked(const ObjectPos& pos) const;
     InteractionResult mine_ore_unlocked(int client_id, int x, int y);
     void spawn_orc_herd_unlocked(const ObjectPos& stone);
-    void reset_cave_ores_unlocked(int level);
     bool is_decoration(ItemType type);
     std::vector<PlacedObjectState> placed_objects_state(ZoneId zone) const;
     bool place_object_unlocked(int client_id, int x, int y);
@@ -294,10 +298,8 @@ public:
     bool is_empty() const;
     std::vector<int> player_ids() const;
 
-    bool damage_player(const std::string& player_name, int amount);
     bool update(float dt);
 
-    void add_enemy(std::unique_ptr<Enemy> enemy);
 
     bool all_players_ready_no_mutex() const;
 
@@ -307,7 +309,6 @@ public:
     ServerMessage game_state(int client_id) const;
 
     bool confirm_next_day(int client_id);
-    bool all_players_ready() const;
     bool start_next_day_game();
     std::optional<CharacterAppearance> appearance_for(const std::string& player_name) const;
     bool player_name(int client_id, std::string& player_name) const;
@@ -316,7 +317,6 @@ public:
         const std::string& owner_name, const std::string& world_name, bool multiplayer) const;
     void restore_save_data(const GameSaveData& data);
     bool select_slot(int client_id, int slot_index);
-    int get_selected_slot(int client_id) const;
 
     //compras y ventas
     bool buy_item(int client_id, MerchantType merchant, const std::string& product, int quantity);

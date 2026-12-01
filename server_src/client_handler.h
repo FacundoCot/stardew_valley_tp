@@ -6,10 +6,8 @@
 #include "../common_src/messages.h"
 #include "../common_src/queue.h"
 #include "../common_src/socket.h"
-#include "client_action.h"
 #include "client_receiver.h"
 #include "client_sender.h"
-#include "client_action.h"
 #include "../common_src/thread.h"
 #include "menu_games_monitor.h"
 #include "client_registry.h"
@@ -47,9 +45,7 @@ public:
     void run() override;
     void stop() override;
 
-    int id() const;
 
-    Queue<ServerMessage>& outgoing_queue();
 
   ~ClientHandler();
 };

@@ -4,12 +4,13 @@
 #include "camera.h"
 #include "menu_in_game.h"
 #include "visual.h"
+#include "audio_manager.h"
 
 #include <SDL2/SDL.h>
 #include <stdexcept>
 
-EventHandler::EventHandler(MenuInGame &menu, ChatView &chat)
-    : menu(menu), chat(chat) {}
+EventHandler::EventHandler(MenuInGame &menu, ChatView &chat, AudioManager& audio)
+    : menu(menu), chat(chat), audio(audio) {}
 
 ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
                                                   ClientMessage &msg) {
@@ -47,7 +48,7 @@ ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
 ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
                                            Camera &camera, ClientState &state,
                                            Button &btn, MapVisual &m_visual, GameEnder& g_ender,
-                                           ChestView& chest_v) {
+                                           ChestView& chest_v, GiftReceiver& g_receiver) {
   ClientMessage msg;
   if (e.type == SDL_QUIT) {
     msg.type = ActionType::DISCONNECT;
@@ -64,6 +65,10 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
   case (ClientState::PLAYING): {
     if (e.type == SDL_KEYDOWN) {
       change_window_dimension(e, visual, camera);
+    }
+
+    if (g_receiver.has_pending_gift()) {
+      return g_receiver.handle_event(e);
     }
 
     if (g_ender.has_game_end()) {
@@ -89,6 +94,7 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
 
     if (m_visual.has_open_bundle()) {
       msg.type = ActionType::NULL_ACTION;
+
       if (e.type == SDL_KEYDOWN) {
         if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
           m_visual.close_bundle();
@@ -101,7 +107,16 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
         return msg;
       }
       if (m_visual.handle_bundle_mouse_event(e)) {
-        msg.type = ActionType::DONATE_ITEM;
+        if (m_visual.is_money_bundle()) {
+          uint32_t coins = m_visual.get_player_coins();
+          if (coins > 0) {
+            msg.type = ActionType::DONATE_MONEY;
+            msg.quantity = coins;
+          } else {
+            msg.type = ActionType::DONATE_ITEM;
+            msg.slot_index = m_visual.get_selected_slot();
+          }
+        }
         msg.slot_index = m_visual.get_selected_slot();
       }
 
@@ -199,6 +214,7 @@ ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
     }
     if (e.key.keysym.sym == SDLK_RETURN && e.key.repeat == 0) {
       chat.toggle();
+      audio.play_sfx("open_chat");
       return msg;
     }
     return get_event_to_protocol(e, msg);
@@ -206,6 +222,7 @@ ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
 
   if (chat.handle_click(e)) {
     chat.toggle();
+    audio.play_sfx("open_chat");
     return msg;
   }
 
@@ -248,6 +265,7 @@ ClientMessage EventHandler::select_slot(const SDL_Event &e,
                                         ClientMessage &msg) {
   msg.type = ActionType::SELECT_SLOT;
   msg.slot_index = e.key.keysym.sym - SDLK_1;
+  audio.play_sfx("change_slot");
   return msg;
 }
 
