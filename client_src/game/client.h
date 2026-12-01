@@ -21,6 +21,8 @@
 #include "visual.h"
 #include "game_ender.h"
 #include "chest_view.h"
+#include "gift_receiver.h"
+#include "enemy_view.h"
 
 #include <SDL2pp/Rect.hh>
 #include <vector>
@@ -49,6 +51,11 @@ private:
   EventHandler e_handler;
   GameEnder game_ender;
   ChestView chest_view;  
+  GiftReceiver gift_receiver;
+  EnemyView enemy_visual;
+  std::vector<EnemyState> enemies;
+  std::vector<ProjectileState> projectiles;
+  std::vector<OreState> depleted_ores;
 
   ZoneId zone_player = ZoneId::HOUSE_ZONE;
 

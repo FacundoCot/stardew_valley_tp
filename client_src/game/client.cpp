@@ -5,7 +5,7 @@
 #include "../../common_src/messages.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_serialization.h"
-#include "../common_src/paths.h"
+#include "../../common_src/paths.h"
 #include "appearance_translator.h"
 #include "camera.h"
 #include "clock.h"
@@ -31,8 +31,10 @@ Client::Client(Queue<ServerMessage> &responses, ClientProtocol &protocol_rcv)
       loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader, audio),
       h_and_e(loader), clock(loader), inventory(loader),
       menu_game(visual, loader), chat(visual, loader),
-      e_handler(menu_game, chat, audio), game_ender(visual, loader), 
-      chest_view(visual, loader, inventory) {}
+      e_handler(menu_game, chat), game_ender(visual, loader), 
+      chest_view(visual, loader, inventory), gift_receiver(visual, loader, inventory),
+      enemy_visual(visual.get_renderer(), loader) {}
+      
 
 void Client::run() {
   sender.start();
@@ -103,7 +105,8 @@ void Client::simulate_it(Button &btn, int &it, MapVisual &m_visual) {
   while (SDL_PollEvent(&event)) {
 
     ClientMessage msg = e_handler.get_next_event(event, visual, camera,
-                                                 current_state, btn, m_visual, game_ender, chest_view);
+                                                 current_state, btn, m_visual, game_ender, 
+                                                 chest_view, gift_receiver);
 
     if (e_handler.is_disconnect(event) || msg.type == ActionType::DISCONNECT) {
       was_intentional = true;
@@ -156,6 +159,8 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   }
 
   p_visual.draw(self, camera, it, true);
+  enemy_visual.draw(enemies, self, camera, it);
+  enemy_visual.draw_projectiles(projectiles, camera);
 
   float zoom_back = 1.0f;
   visual.set_scale(zoom_back);
@@ -179,6 +184,8 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   menu_game.display_menu();
   chat.draw_button();
   chat.display_chat();
+  gift_receiver.draw();
+
   visual.present();
 }
 
@@ -192,6 +199,8 @@ void Client::update(ServerMessage &response, MapVisual &m_visual) {
 
   m_visual.update(response);
   players = std::move(response.players);
+  enemies = std::move(response.enemies);
+  projectiles = std::move(response.projectiles);
 
   self = response.self_player;
   camera.update_pos(self, BODY_WIDTH * 2, BODY_HEIGHT * 2);
@@ -215,6 +224,7 @@ void Client::update(ServerMessage &response, MapVisual &m_visual) {
   clock.update_from_server(response.time);
   inventory.update_from_server(response);
   h_and_e.update(response);
+  gift_receiver.update(response);
   
   bool was_chest_open = chest_view.is_open();
   chest_view.update_from_server(response);

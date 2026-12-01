@@ -99,7 +99,7 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
           uint8_t slot_index;
           recv_or_throw(&slot_index, sizeof(slot_index));
 
-          if (slot_index < 1 || slot_index > 9) {
+          if (slot_index >= 9) {
             throw std::runtime_error("invalid slot index");
           }
 
@@ -439,6 +439,7 @@ void ServerProtocol::send_message(const ServerMessage& message) {
           send_animals(message.animals);
           send_bundle_state(message.open_bundle);
           send_gift_state(message.pending_gift);
+          send_depleted_ores(message.depleted_ores);
 
           const uint8_t game_completed = message.game_completed ? 1 : 0;
           send_or_throw(&game_completed, sizeof(game_completed));
@@ -839,4 +840,18 @@ void ServerProtocol::send_gift_state(const std::optional<GiftState>& gift) {
     send_or_throw(&type, sizeof(type));
     send_or_throw(&quality, sizeof(quality));
     send_or_throw(&gift->quantity, sizeof(gift->quantity));
+}
+
+void ServerProtocol::send_depleted_ores(const std::vector<OreState>& ores) {
+    const uint16_t count = htons(static_cast<uint16_t>(ores.size()));
+
+    send_or_throw(&count, sizeof(count));
+
+    for (const auto& ore : ores) {
+        const uint16_t x = htons(ore.cell_x);
+        const uint16_t y = htons(ore.cell_y);
+
+        send_or_throw(&x, sizeof(x));
+        send_or_throw(&y, sizeof(y));
+    }
 }

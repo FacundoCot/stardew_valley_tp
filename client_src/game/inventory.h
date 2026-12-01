@@ -124,6 +124,10 @@ private:
        {"furnitures", SDL2pp::Rect(0, 688, 16, 32)}},
       {{ItemType::STATUE, Quality::BASE},
        {"furnitures", SDL2pp::Rect(400, 642, 16, 32)}},
+       {{ItemType::ARMCHAIR, Quality::BASE},
+       {"furnitures", SDL2pp::Rect(0, 254, 47, 38)}},
+       {{ItemType::POTTED_PLANT, Quality::BASE},
+       {"furnitures", SDL2pp::Rect(675, 680, 16, 32)}},
 
       // aset misc
       {{ItemType::BEAM, Quality::BASE}, {"beam", SDL2pp::NullOpt}},
@@ -139,10 +143,10 @@ private:
 
       //other 
       {{ItemType::CHEST, Quality::BASE}, {"chest", SDL2pp::NullOpt}},
-      {{ItemType::SILVER, Quality::BASE}, {"chest", SDL2pp::Rect(100, 17, 11, 11)}},
-      {{ItemType::COAL, Quality::BASE}, {"chest", SDL2pp::Rect(99, 48, 11, 11)}},
-      {{ItemType::LAPIS_LAZULI, Quality::BASE}, {"chest", SDL2pp::Rect(99, 80, 11, 11)}},
-      {{ItemType::GOLD, Quality::BASE}, {"chest", SDL2pp::Rect(99, 112, 11, 11)}},
+      {{ItemType::SILVER, Quality::BASE}, {"ore", SDL2pp::Rect(100, 17, 11, 11)}},
+      {{ItemType::COAL, Quality::BASE}, {"ore", SDL2pp::Rect(99, 48, 11, 11)}},
+      {{ItemType::LAPIS_LAZULI, Quality::BASE}, {"ore", SDL2pp::Rect(99, 80, 11, 11)}},
+      {{ItemType::GOLD, Quality::BASE}, {"ore", SDL2pp::Rect(99, 112, 11, 11)}},
 
 
   };
