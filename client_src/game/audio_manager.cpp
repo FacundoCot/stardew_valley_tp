@@ -5,7 +5,7 @@
 #include "../../common_src/paths.h"
 
 
-AudioManager::AudioManager() : mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 2048) {
+AudioManager::AudioManager() : mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 4096) {
     load_everything();
 }
 
@@ -109,4 +109,24 @@ void AudioManager::set_volume_music(int& volume) {
 
 void AudioManager::set_volume_sfx(int& volume) {
     mixer.SetVolume(-1, volume);
+}
+
+int AudioManager::get_music_volume() const {
+    return mixer.GetMusicVolume();
+}
+
+int AudioManager::get_sfx_volume() {
+    return mixer.SetVolume(-1, -1);
+}
+
+void AudioManager::modify_music_volume(const int& delta) {
+    int current = get_music_volume();
+    int next = std::clamp(current + delta, 0, MIX_MAX_VOLUME);
+    mixer.SetMusicVolume(next);
+}
+
+void AudioManager::modify_sfx_volume(const int& delta) {
+    int current = get_sfx_volume();
+    int next = std::clamp(current + delta, 0, MIX_MAX_VOLUME);
+    mixer.SetVolume(-1, next);
 }

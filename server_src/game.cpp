@@ -18,7 +18,7 @@
 #include <iostream>
 
 namespace {
-const float PLAYER_STEP = 1.0f;
+const float PLAYER_STEP = 0.35f;
 const int HITBOX_WIDTH = 1;
 const int HITBOX_HEIGHT = 2;
 const float PLAYER_ATTACK_RANGE = 2.0f;

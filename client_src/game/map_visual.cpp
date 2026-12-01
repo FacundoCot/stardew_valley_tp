@@ -94,13 +94,21 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
     int dest_w = item.first.has_value() ? item.first->w : item.second.GetWidth();
     int dest_h = item.first.has_value() ? item.first->h : item.second.GetHeight();
 
+    SDL_RendererFlip flip= SDL_FLIP_NONE; 
+
     if (element.type == StaticElementType::TRAP_FLAME_LEFT) {
-      visual.get_renderer().Copy(item.second, item.first, 
-                                SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h), 0.0, 
-                                SDL2pp::NullOpt, SDL_FLIP_HORIZONTAL);
+      flip = SDL_FLIP_HORIZONTAL;
+      dest_x -= (dest_w - TILE_SIZE);
+    }else if (element.type == StaticElementType::TRAP_FLAME_UP) {
+      flip = SDL_FLIP_VERTICAL;
+      dest_y -= (dest_h - TILE_SIZE);
     }
 
-    visual.get_renderer().Copy(item.second, item.first, SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h));
+
+
+    visual.get_renderer().Copy(item.second, item.first, 
+                               SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h), 
+                               0.0, SDL2pp::NullOpt, flip);
 
   }
 }
@@ -128,9 +136,8 @@ std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> MapVisual::get_item_rec
   case StaticElementType::ORE_SILVER:
     return {SDL2pp::Rect(2,2, 27, 23), loader.get_texture("ore")};
   case StaticElementType::TRAP_FLAME_DOWN:
-    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_down")};
   case StaticElementType::TRAP_FLAME_UP:
-    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_up")};
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_down")};
   case StaticElementType::TRAP_FLAME_RIGHT:
   case StaticElementType::TRAP_FLAME_LEFT:
     return {SDL2pp::NullOpt, loader.get_texture("trap_flame_right")};

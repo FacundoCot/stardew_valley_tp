@@ -144,6 +144,7 @@ void Loader::load_everything() {
   load_texture("trap_flame_up", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_1.png");
   load_texture("trap_flame_right", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png");
   load_texture("trap_spikes", DATA_DIR + "/assets/Caverns/items and trap_animation/peaks/peaks_1.png");
+  load_texture("audio_buttons", DATA_DIR + "/button_sounds.jpeg");
     
 }
 

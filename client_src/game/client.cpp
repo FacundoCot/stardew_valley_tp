@@ -31,7 +31,7 @@ Client::Client(Queue<ServerMessage> &responses, ClientProtocol &protocol_rcv)
       loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader, audio),
       h_and_e(loader), clock(loader), inventory(loader),
       menu_game(visual, loader), chat(visual, loader),
-      e_handler(menu_game, chat), game_ender(visual, loader), 
+      e_handler(menu_game, chat, audio), game_ender(visual, loader), 
       chest_view(visual, loader, inventory), gift_receiver(visual, loader, inventory),
       enemy_visual(visual.get_renderer(), loader) {}
       

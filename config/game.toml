@@ -1,11 +1,11 @@
 [jugador]
-vida_inicial = 1000
-energia_inicial = 1000
+vida_inicial = 100
+energia_inicial = 100
 dano_espada = 25
 max_jugadores = 4
 
 [tiempo]
-duracion_dia_segundos = 40
+duracion_dia_segundos = 840
 
 [precios_compra]
 semilla_frutilla = 10

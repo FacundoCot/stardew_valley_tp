@@ -42,6 +42,11 @@ void stop_music();
 void set_volume_sfx(int& volume);
 void set_volume_music(int& volume);
 
+int get_music_volume() const;
+int get_sfx_volume();
+void modify_music_volume(const int& delta); 
+void modify_sfx_volume(const int& delta);
+
 };
 
 

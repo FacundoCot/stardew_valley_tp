@@ -112,11 +112,12 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
           if (coins > 0) {
             msg.type = ActionType::DONATE_MONEY;
             msg.quantity = coins;
-          } else {
+          } 
+        } else {
             msg.type = ActionType::DONATE_ITEM;
             msg.slot_index = m_visual.get_selected_slot();
           }
-        }
+        
         msg.slot_index = m_visual.get_selected_slot();
       }
 
@@ -177,6 +178,14 @@ ClientMessage EventHandler::handle_menu_event(const SDL_Event &e) {
 
   } else if (action == MenuAction::ENABLE_MULTP) {
     msg.type = ActionType::ENABLE_MULTIPLAYER;
+  } else if (action == MenuAction::MUSIC_DOWN) {
+    audio.modify_music_volume(-12);
+  } else if (action == MenuAction::MUSIC_UP) {
+    audio.modify_music_volume(12);
+  } else if (action == MenuAction::SFX_DOWN) {
+    audio.modify_sfx_volume(-12);
+  } else if (action == MenuAction::SFX_UP) {
+    audio.modify_sfx_volume(12);
   }
 
   return msg;

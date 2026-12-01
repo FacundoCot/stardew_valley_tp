@@ -8,7 +8,7 @@
 #include <SDL2/SDL.h>
 #include <string>
 
-enum class MenuAction {NONE, ENABLE_MULTP, EXIT};
+enum class MenuAction {NONE, ENABLE_MULTP, EXIT, MUSIC_DOWN, MUSIC_UP, SFX_UP, SFX_DOWN};
 
 class MenuInGame {
 
@@ -23,6 +23,19 @@ SDL2pp::Texture& menu_t;
 Button btn_enable_multiplayer;
 Button btn_exit;
 SDL2pp::Rect menu;
+
+
+Button btn_music_down;
+Button btn_music_up;
+Button btn_sfx_down;
+Button btn_sfx_up;
+
+ 
+static constexpr SDL2pp::Rect SRC_MUSIC_DOWN{352, 119, 307, 232};
+static constexpr SDL2pp::Rect SRC_MUSIC_UP{721, 121, 298, 232};
+static constexpr SDL2pp::Rect SRC_SFX_DOWN{357, 410, 307, 238};
+static constexpr SDL2pp::Rect SRC_SFX_UP{715, 413, 304, 238};
+
 
 SDL2pp::Texture& box_code_t;
 

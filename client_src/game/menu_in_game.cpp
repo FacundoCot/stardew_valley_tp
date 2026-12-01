@@ -1,13 +1,21 @@
 #include "menu_in_game.h"
 #include "../../common_src/messages.h"
-#include "../common_src/paths.h"
 #include <SDL2pp/Texture.hh>
+#include "../../common_src/paths.h"
 
 MenuInGame::MenuInGame(Visual& visual, Loader& loader) : visual(visual), 
                                                          loader(loader),
                                                          menu_t(loader.get_texture("menu_in_game")),
                                                          btn_enable_multiplayer(loader.get_texture("enable"), 0, 0, 0, 0),
                                                          btn_exit(loader.get_texture("exit"), 0, 0, 0, 0),
+                                                         btn_music_down(loader.get_texture("audio_buttons"), 
+                                                         SDL2pp::Rect(0, 0, 0, 0), SRC_MUSIC_DOWN),
+                                                         btn_music_up(loader.get_texture("audio_buttons"), 
+                                                         SDL2pp::Rect(0, 0, 0, 0), SRC_MUSIC_UP),
+                                                         btn_sfx_down(loader.get_texture("audio_buttons"), 
+                                                         SDL2pp::Rect(0, 0, 0, 0), SRC_SFX_DOWN),
+                                                         btn_sfx_up(loader.get_texture("audio_buttons"), 
+                                                         SDL2pp::Rect(0, 0, 0, 0), SRC_SFX_UP),
                                                          box_code_t(loader.get_texture("empty")),
                                                          font(DATA_DIR + "/fonts/dayfont.ttf", 40) {
 
@@ -27,6 +35,22 @@ MenuInGame::MenuInGame(Visual& visual, Loader& loader) : visual(visual),
 
     btn_enable_multiplayer.set_rect(btn_x, dest_y + margin, btn_w, btn_h);
     btn_exit.set_rect(btn_x, dest_y + btn_h + margin*2, btn_w, btn_h);
+
+    int audio_y = dest_y + btn_h * 2 + margin * 3;
+    int audio_btn_w = 40;
+    int audio_btn_h = 28;
+    int gap_pair = 8;
+    int gap_groups = 24;
+
+    int total_w = audio_btn_w * 4 + gap_pair * 2 + gap_groups;
+    int start_x = dest_x + (dest_w - total_w) / 2;
+
+    btn_music_down.set_rect(start_x, audio_y, audio_btn_w, audio_btn_h);
+    btn_music_up.set_rect(start_x + audio_btn_w + gap_pair, audio_y, audio_btn_w, audio_btn_h);
+
+    int sfx_start_x = start_x + audio_btn_w * 2 + gap_pair + gap_groups;
+    btn_sfx_down.set_rect(sfx_start_x, audio_y, audio_btn_w, audio_btn_h);
+    btn_sfx_up.set_rect(sfx_start_x + audio_btn_w + gap_pair, audio_y, audio_btn_w, audio_btn_h);
 }
 
 void MenuInGame::toggle() {
@@ -70,6 +94,11 @@ void MenuInGame::display_menu() {
     }
     btn_exit.draw(visual);
 
+    btn_music_down.draw(visual);
+    btn_music_up.draw(visual);
+    btn_sfx_down.draw(visual);
+    btn_sfx_up.draw(visual);
+
 }
 
 bool MenuInGame::is_menu_open() const {
@@ -80,6 +109,10 @@ MenuAction MenuInGame::handle_mouse_event(const SDL_Event& e) {
     if (e.type == SDL_MOUSEMOTION) {
         btn_enable_multiplayer.update_is_hovered(e.motion.x, e.motion.y);
         btn_exit.update_is_hovered(e.motion.x, e.motion.y);
+        btn_sfx_down.update_is_hovered(e.motion.x, e.motion.y);
+        btn_sfx_up.update_is_hovered(e.motion.x, e.motion.y);
+        btn_music_up.update_is_hovered(e.motion.x, e.motion.y);
+        btn_music_down.update_is_hovered(e.motion.x, e.motion.y);
 
     } else if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {
         int mx = static_cast<int>(e.button.x);
@@ -90,6 +123,18 @@ MenuAction MenuInGame::handle_mouse_event(const SDL_Event& e) {
         }
         if (btn_exit.is_clicked(mx, my)) {
             return MenuAction::EXIT;
+        }
+        if (btn_sfx_down.is_clicked(mx, my)) {
+            return MenuAction::SFX_DOWN;
+        }
+        if (btn_sfx_up.is_clicked(mx, my)) {
+            return MenuAction::SFX_UP;
+        }
+        if (btn_music_down.is_clicked(mx, my)) {
+            return MenuAction::MUSIC_DOWN;
+        }
+        if (btn_music_up.is_clicked(mx, my)) {
+            return MenuAction::MUSIC_UP;
         }
     }
     return MenuAction::NONE;
