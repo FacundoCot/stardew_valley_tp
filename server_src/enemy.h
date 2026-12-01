@@ -14,8 +14,13 @@ public:
         float y;
     };
 
+    // Contempla terreno, minerales y celdas ocupadas por enemigos o jugadores.
     virtual bool can_walk(ZoneId zone, float x, float y) = 0;
-    virtual bool nearest_player(ZoneId zone, float x, float y, Target& target) = 0;
+    // Jugador mas cercano dentro de max_distance y con linea de vision.
+    virtual bool visible_player(ZoneId zone, float x, float y, float max_distance,
+                                Target& target) = 0;
+    // True si otro enemigo visible ocupa la celda de (x, y).
+    virtual bool enemy_at(ZoneId zone, float x, float y) = 0;
     virtual bool damage_player(const std::string& player_name, int damage) = 0;
     virtual void spawn_projectile(const ProjectileSpec& projectile) = 0;
     virtual ~EnemyWorld() = default;
@@ -27,6 +32,8 @@ struct EnemyStats {
     float speed;            
     float attack_cooldown;  
     float attack_range;     
+    float vision_range;
+    float attack_windup;
 };
 
 class Enemy {
@@ -64,7 +71,8 @@ public:
     int get_group_id() const;
     void set_group_id(int id);
     void start_revive(float seconds);
-    bool tick_revive(float dt);
+    // Si el lugar esta ocupado, espera a que se libere.
+    bool tick_revive(float dt, bool place_free);
     bool is_waiting_revive() const;
 
     virtual ~Enemy() = default;

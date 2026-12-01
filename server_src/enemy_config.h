@@ -20,6 +20,8 @@ struct EnemyTypeConfig {
     float speed = 1.0f;
     float attack_cooldown = 1.0f;
     float attack_range = 1.0f;
+    float vision_range = 1.0f;
+    float attack_windup = 1.0f;
     std::vector<EnemyDropRule> drops;
 };
 
@@ -38,6 +40,7 @@ struct EnemyConfig {
     EnemyTypeConfig orc;
     int orc_group_min = 3;
     int orc_group_max = 6;
+    float orc_group_probability = 0.5f;
     EnemyTypeConfig female_vampire;
     EnemyTypeConfig male_vampire;
     float blood_incident_radius = 1.0f;

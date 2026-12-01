@@ -4,6 +4,8 @@ dano = 10
 velocidad = 2.0
 cooldown_ataque = 1.0
 rango_ataque = 1.0
+radio_vision = 5.0
+espera_ataque = 0.4
 tiempo_revivir = 10.0
 
 [[esqueleto.drops]]
@@ -15,11 +17,14 @@ probabilidad = 0.5
 [orco]
 vida = 50
 dano = 12
-velocidad = 2.5
+velocidad = 1.0
 cooldown_ataque = 1.2
 rango_ataque = 1.0
+radio_vision = 5.0
+espera_ataque = 0.4
 grupo_min = 3
 grupo_max = 6
+probabilidad_grupo = 0.5
 
 [[orco.drops]]
 item = "oro"
@@ -39,6 +44,8 @@ dano = 8
 velocidad = 3.5
 cooldown_ataque = 1.0
 rango_ataque = 1.0
+radio_vision = 7.0
+espera_ataque = 0.4
 
 [[vampira.drops]]
 item = "oro"
@@ -52,6 +59,8 @@ dano = 15
 velocidad = 2.0
 cooldown_ataque = 1.0
 rango_ataque = 1.0
+radio_vision = 6.0
+espera_ataque = 0.4
 
 [vampiro.sangre]
 radio_incidente = 3.0

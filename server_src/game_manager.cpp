@@ -7,11 +7,11 @@ GameManager::GameManager(
     ClientRegistry &registry_param, std::shared_ptr<Game> game_param,
     SaveDisc &save_disc_param, const std::string &game_code_param,
     const std::string &game_name_param, const std::string &owner_name_param,
-    const std::string &world_name_param, bool multiplayer_param)
+    const std::string &world_name_param)
     : registry(registry_param), game(std::move(game_param)),
       save_disc(save_disc_param), game_code(game_code_param),
       game_name(game_name_param), owner_name(owner_name_param),
-      world_name(world_name_param), multiplayer(multiplayer_param) {}
+      world_name(world_name_param) {}
 
 void GameManager::send_state() {
     for (int id : game->player_ids()) {
@@ -43,34 +43,6 @@ void GameManager::disconnect_client(int client_id) {
     try_start_next_day();
   }
 }
-
-/*
-void GameManager::send_inventory(int client_id) {
-    ServerMessage msg{};
-    msg.type = MessageType::INVENTORY_STATE;
-    msg.inventory = game->inventory_state(client_id);
-
-    registry.send(client_id, msg);
-}
-
-void GameManager::send_time(int client_id) {
-    ServerMessage msg{};
-    msg.type = MessageType::TIME_STATE;
-    msg.time = game->time_state();
-
-    registry.send(client_id, msg);
-}
-
-void GameManager::send_time_global() {
-    ServerMessage msg{};
-    msg.type = MessageType::TIME_STATE;
-    msg.time = game->time_state();
-
-    for (int id : game->player_ids()) {
-        registry.send(id, msg);
-    }
-}
-*/
 
 void GameManager::send_chat_global(const std::string &name,
                                    const std::string &text) {

@@ -113,12 +113,9 @@ Rectangle infer_structure_rect(
         }
     }
 
-    if (component.empty()) {
-        throw map_error(map_name, "no se pudo inferir " + structure_name +
-                                  " en zona '" + zone_name +
-                                  "': el portal no tiene paredes contiguas");
-    }
-
+    // El editor garantiza que la casa y el centro existen. Si la puerta no
+    // tiene paredes contiguas, el bounding box arranca en la celda de la
+    // puerta y el rectangulo queda de 1x1.
     int min_x = portal.first;
     int max_x = portal.first;
     int min_y = portal.second;
@@ -135,8 +132,7 @@ Rectangle infer_structure_rect(
         min_x, min_y, max_x - min_x + 1, max_y - min_y + 1};
     if (rectangle.x < 0 || rectangle.y < 0 ||
         rectangle.x + rectangle.width > width ||
-        rectangle.y + rectangle.height > height ||
-        !rectangle.contains_cell(portal.first, portal.second)) {
+        rectangle.y + rectangle.height > height) {
         throw map_error(map_name, "rectangulo inferido de " + structure_name +
                                   " invalido en zona '" + zone_name + "'");
     }
@@ -233,11 +229,8 @@ std::shared_ptr<const World> WorldLoader::load(
     }
 
     const std::string root_name = read_string(root, "name", map_name, "raiz");
-    if (map_name != "por_defecto" && root_name != map_name) {
+    if (root_name != map_name) {
         throw map_error(map_name, "campo raiz 'name' no coincide con el nombre del archivo");
-    }
-    if (map_name == "por_defecto" && root_name != "map_1") {
-        throw map_error(map_name, "alias por_defecto requiere name = \"map_1\"");
     }
 
     const int tile_size = read_int(root, "tile_size", map_name, "raiz");
@@ -339,7 +332,7 @@ std::shared_ptr<const World> WorldLoader::load(
         } else {
             throw map_error(map_name, "zona desconocida '" + kind + "'");
         }
-        if (zones.count(id) != 0) {
+        if (logical_grids.count(id) != 0) {
             throw map_error(map_name, "zona duplicada '" + kind +
                                       (kind == "cave" ? " nivel " + std::to_string(level) : ""));
         }
