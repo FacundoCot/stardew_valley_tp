@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "client_action.h"
+#include "../common_src/paths.h"
 
 MenuGamesMonitor::MenuGamesMonitor(
     WorldCatalog& catalog_param,
@@ -15,7 +16,7 @@ MenuGamesMonitor::MenuGamesMonitor(
     registry(registry_param),
     config(config_param),
     enemy_config(enemy_config_param),
-    save_disc("saves")
+    save_disc(SAVES_DIR)
 {
     for (const std::string& code : save_disc.list_saves()) {
         GameSaveData data = save_disc.load(code);

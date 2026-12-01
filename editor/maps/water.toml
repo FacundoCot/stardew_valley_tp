@@ -90069,14 +90069,6 @@ row = 28
 layer = "walls"
 
 [[zone.tile]]
-x = 147
-y = 61
-sheet = "Misc/tilesets_outdoors.png"
-col = 4
-row = 71
-layer = "walls"
-
-[[zone.tile]]
 x = 62
 y = 62
 sheet = "Misc/tilesets_outdoors.png"

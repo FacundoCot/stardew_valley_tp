@@ -33,7 +33,10 @@ void AudioManager::play_sfx(const std::string& id) {
 }
 
 void AudioManager::play_music(ZoneId::Kind& id, int fade_ms) {
-    std::string music_name = audio_zone.find(id)->second;
+    auto it = audio_zone.find(id);
+    if (it == audio_zone.end())
+        throw AssetNotFound("error at AudioManager, cannot find audio zone");
+    std::string music_name = it->second;
 
     if (current_music == music_name) {return;}
 

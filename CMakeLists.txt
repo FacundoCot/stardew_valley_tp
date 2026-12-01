@@ -248,3 +248,15 @@ if(TALLER_TESTS)
         GTest::gtest_main
     )
 endif()
+
+# Installation
+set(APP_NAME "stardew_valley_tp" CACHE STRING "Nombre del juego para las carpetas de instalacion")
+
+foreach(program game_client game_server map_editor)
+    if(TARGET ${program})
+        install(TARGETS ${program} RUNTIME DESTINATION bin)
+    endif()
+endforeach()
+install(DIRECTORY client_src/data DESTINATION share/${APP_NAME})
+install(DIRECTORY editor/maps DESTINATION share/${APP_NAME})
+install(DIRECTORY config/ DESTINATION "$ENV{HOME}/.config/${APP_NAME}")
