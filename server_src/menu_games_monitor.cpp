@@ -66,10 +66,12 @@ GameRuntime::GameRuntime(ClientRegistry& registry,
         game_name(std::move(game_name_param)),
         owner_name(std::move(owner_name_param)),
         world_name(std::move(world_name_param)),
+        // construye game manager con la mayoria de los parametros que recibe
         manager(registry, game, save_disc, game_code,
                 game_name, owner_name, world_name),
         loop(manager, game->get_actions_queue()) {
-
+    
+    //construye game loop y lo arranca, ya empieza a mandar estado a los clientes
     loop.start();
 }
 
@@ -100,8 +102,11 @@ MenuResult MenuGamesMonitor::create_game(int client_id,
 
     auto join = std::make_shared<JoinAction>();
     join->set_client_id(client_id);
+    //hacemos esto para que al jugador que creo la partida se le envie el estado inicial de la partida
+    //ya que aunque se lo haya agregado desde un principio, no se habia iniciado la partida
+    //sin esto tendria que esperar a alguna actualizacion de mundo
     game->get_actions_queue().push(join);
-
+    
     return MenuResult{true, "", code, game};
 }
 
