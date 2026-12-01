@@ -65,7 +65,49 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
 
     visual.get_renderer().Copy(txt, src, dest);
   }
+
+  for (auto& element : zone.static_elements) {
+    if (element.type != StaticElementType::ABANDONED_CHEST && 
+        element.type != StaticElementType::ORE_COAL &&
+        element.type != StaticElementType::ORE_GOLD && 
+        element.type != StaticElementType::ORE_LAPIS &&
+        element.type != StaticElementType::ORE_SILVER) {
+          continue;
+    }
+
+    auto item = get_item_rect(element.type);
+    
+    int dest_x = element.cell.first * TILE_SIZE - camera.get_rect().x;
+    int dest_y = element.cell.first * TILE_SIZE - camera.get_rect().y;
+
+    int dest_w = item.first.has_value() ? item.first->w : item.second.GetWidth();
+    int dest_h = item.first.has_value() ? item.first->h : item.second.GetHeight();
+
+    visual.get_renderer().Copy(item.second, item.first, SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h));
+
+  }
 }
+
+std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> MapVisual::get_item_rect(const StaticElementType& type) {
+  switch (type)
+  {
+  case StaticElementType::ABANDONED_CHEST:
+    return {SDL2pp::NullOpt, loader.get_texture("abandoned_chest")};
+  case StaticElementType::ORE_COAL:
+    return {SDL2pp::Rect(4, 33, 25, 26), loader.get_texture("ore")};
+  case StaticElementType::ORE_GOLD:
+    return {SDL2pp::Rect(4, 97, 26, 26), loader.get_texture("ore")};
+  case StaticElementType::ORE_LAPIS:
+    return {SDL2pp::Rect(5, 65, 25, 25), loader.get_texture("ore")};
+  case StaticElementType::ORE_SILVER:
+    return {SDL2pp::Rect(2,2, 27, 23), loader.get_texture("ore")};
+  
+  default:
+    throw std::runtime_error("error at MapVisual, there is no StaticElementType with code: " + 
+                              std::to_string(static_cast<uint8_t>(type)));
+  }
+}
+
 
 void MapVisual::draw_community_center(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {

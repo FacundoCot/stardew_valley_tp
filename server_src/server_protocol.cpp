@@ -99,7 +99,7 @@ std::shared_ptr<ClientAction> ServerProtocol::recv_action() {
           uint8_t slot_index;
           recv_or_throw(&slot_index, sizeof(slot_index));
 
-          if (slot_index < 1 || slot_index > 9) {
+          if (slot_index >= 9) {
             throw std::runtime_error("invalid slot index");
           }
 

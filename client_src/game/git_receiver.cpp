@@ -97,7 +97,7 @@ ClientMessage GiftReceiver::handle_event(const SDL_Event &e) {
     return msg;
   }
 
-  if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_RIGHT) {
+  if (e.type == SDL_MOUSEBUTTONDOWN && e.button.button == SDL_BUTTON_LEFT) {
     int mx = e.button.x;
     int my = e.button.y;
 

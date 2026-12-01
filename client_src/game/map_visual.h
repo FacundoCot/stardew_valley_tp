@@ -94,6 +94,7 @@ private:
   };
 
   const SerializedZone &get_zone(ZoneId &kind);
+  std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> get_item_rect(const StaticElementType& type);
 
   // house
   void draw_house(const SerializedZone &zone);
