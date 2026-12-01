@@ -167,6 +167,7 @@ private:
     uint32_t get_initial_coins() const;
     bool add_player_unlocked(int client_id, const std::string& player_name,
                              ZoneId zone, float x, float y, const CharacterAppearance& appearance);
+    void traverse_portal_unlocked(const std::string& name, Player& player, const Portal& portal);
     MovementResult move_player_unlocked(const std::string& name, Player& player,
                                         float new_x, float new_y);
 
@@ -344,6 +345,7 @@ public:
     bool cheat_animals(int client_id);
     bool cheat_bundle(int client_id, BundleType type);
     bool cheat_bundles(int client_id);
+    bool cheat_next_level(int client_id);
 
     //regalos
     bool respond_gift(int client_id, int gift_id, bool accepted);
