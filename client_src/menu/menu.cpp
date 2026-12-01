@@ -1,8 +1,10 @@
 #include "menu.h"
 
 #include <QApplication>
+#include <QDir>
 #include "mainwindow.h"
 #include "../../common_src/character_appearance.h"
+#include "../common_src/paths.h"
 
 Menu::Menu(ClientProtocol& protocol, Queue<ServerMessage>& responses) : protocol(protocol), responses(responses),
     sender(commands, protocol) 
@@ -17,6 +19,8 @@ bool Menu::run(int argc, char* argv[]){
 
 bool Menu::main_menu(int argc, char *argv[]) {
     QApplication app(argc, argv);
+
+    QDir::addSearchPath("menu", QString::fromStdString(DATA_DIR) + "/menu");
 
     MainWindow menu(responses, commands);
     menu.show();

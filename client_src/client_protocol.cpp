@@ -413,7 +413,6 @@ std::string ClientProtocol::rcv_string() {
 
 void ClientProtocol::shutdown() {
   skt.shutdown(2);
-  skt.close();
 }
 
 CharacterAppearance ClientProtocol::rcv_appearance(){

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iostream>
 #include <QPainter>
+#include "../common_src/paths.h"
 
 CharacterPreview::CharacterPreview(QWidget* parent)
     : QWidget(parent), translator(appearance),
@@ -54,7 +55,7 @@ int CharacterPreview::cycle(int item, int change, int amount) {
 }
 
 QPixmap CharacterPreview::load_sheet(const QString& file) {
-    QString path = "client_src/data/assets/Characters/StardewValley/" + file;
+    QString path = QString::fromStdString(DATA_DIR) + "/assets/Characters/StardewValley/" + file;
     QPixmap sheet(path);
 
     if (sheet.isNull()) {
@@ -65,7 +66,7 @@ QPixmap CharacterPreview::load_sheet(const QString& file) {
 }
 
 QPixmap CharacterPreview::tint(const QPixmap& sprite, int color_index) {
-    QImage img = sprite.toImage(); // paso a QImage para poder modificar pixeles puntualmente
+    QImage img = sprite.toImage(); // paso a FQImage para poder modificar pixeles puntualmente
     for (int y = 0; y < img.height(); y++) {
         for (int x = 0; x < img.width(); x++) {
             QColor pixel = img.pixelColor(x, y);

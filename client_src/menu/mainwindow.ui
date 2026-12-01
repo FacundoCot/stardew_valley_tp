@@ -21,7 +21,7 @@
   </property>
   <property name="styleSheet">
    <string notr="true">#MainWindow {
-	border-image: url(&quot;client_src/data/menu/background.png&quot;);
+	border-image: url(&quot;menu:background.png&quot;);
 }
 
 QWidget {
@@ -194,7 +194,7 @@ QWidget {
                 <enum>Qt::ActionsContextMenu</enum>
                </property>
                <property name="styleSheet">
-                <string notr="true">border-image: url(&quot;client_src/data/menu/upscaledMainTitle.png&quot;);</string>
+                <string notr="true">border-image: url(&quot;menu:upscaledMainTitle.png&quot;);</string>
                </property>
                <property name="frameShape">
                 <enum>QFrame::NoFrame</enum>
@@ -314,15 +314,15 @@ QWidget {
                </property>
                <property name="styleSheet">
                 <string notr="true">#createButton {
-	border-image: url(&quot;client_src/data/menu/iniciar.png&quot;);
+	border-image: url(&quot;menu:iniciar.png&quot;);
 }
 
 #createButton:hover {
-   border-image: url(&quot;client_src/data/menu/iniciarHover.png&quot;);
+   border-image: url(&quot;menu:iniciarHover.png&quot;);
 }
 
 #createButton:pressed {
-   border-image: url(&quot;client_src/data/menu/iniciarPress.png&quot;);
+   border-image: url(&quot;menu:iniciarPress.png&quot;);
 }
 </string>
                </property>
@@ -365,15 +365,15 @@ QWidget {
                </property>
                <property name="styleSheet">
                 <string notr="true">#continueButton {
-	border-image: url(&quot;client_src/data/menu/retomar.png&quot;);
+	border-image: url(&quot;menu:retomar.png&quot;);
 }
 
 #continueButton:hover {
-   border-image: url(&quot;client_src/data/menu/retomarHover.png&quot;);
+   border-image: url(&quot;menu:retomarHover.png&quot;);
 }
 
 #continueButton:pressed {
-   border-image: url(&quot;client_src/data/menu/retomarPress.png&quot;);
+   border-image: url(&quot;menu:retomarPress.png&quot;);
 }
 </string>
                </property>
@@ -413,15 +413,15 @@ QWidget {
                </property>
                <property name="styleSheet">
                 <string notr="true">#joinButton {
-	border-image: url(&quot;client_src/data/menu/unirse.png&quot;);
+	border-image: url(&quot;menu:unirse.png&quot;);
 }
 
 #joinButton:hover {
-   border-image: url(&quot;client_src/data/menu/unirseHover.png&quot;);
+   border-image: url(&quot;menu:unirseHover.png&quot;);
 }
 
 #joinButton:pressed {
-   border-image: url(&quot;client_src/data/menu/unirsePress.png&quot;);
+   border-image: url(&quot;menu:unirsePress.png&quot;);
 }</string>
                </property>
                <property name="text">
@@ -457,15 +457,15 @@ QWidget {
                </property>
                <property name="styleSheet">
                 <string notr="true">#exitButton {
-	border-image: url(&quot;client_src/data/menu/salir.png&quot;);
+	border-image: url(&quot;menu:salir.png&quot;);
 }
 
 #exitButton:hover {
-   border-image: url(&quot;client_src/data/menu/salirHover.png&quot;);
+   border-image: url(&quot;menu:salirHover.png&quot;);
 }
 
 #exitButton:pressed {
-   border-image: url(&quot;client_src/data/menu/salirPress.png&quot;);
+   border-image: url(&quot;menu:salirPress.png&quot;);
 }
 </string>
                </property>
@@ -542,7 +542,7 @@ QWidget {
              </property>
              <property name="styleSheet">
               <string notr="true">#customizeMenu {
-	border-image: url(&quot;client_src/data/menu/woodTemplate.png&quot;);
+	border-image: url(&quot;menu:woodTemplate.png&quot;);
 }</string>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -797,7 +797,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -853,7 +853,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -881,7 +881,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -931,7 +931,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -959,7 +959,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1009,7 +1009,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1037,7 +1037,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1090,7 +1090,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1118,7 +1118,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1168,7 +1168,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1202,7 +1202,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1252,7 +1252,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1280,7 +1280,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowLeft.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowLeft.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1330,7 +1330,7 @@ border: 2px solid #F1B86F;</string>
                           </size>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">border-image: url(&quot;client_src/data/menu/arrowRight.png&quot;);</string>
+                          <string notr="true">border-image: url(&quot;menu:arrowRight.png&quot;);</string>
                          </property>
                          <property name="text">
                           <string/>
@@ -1412,15 +1412,15 @@ border: 2px solid #F1B86F;</string>
                    </property>
                    <property name="styleSheet">
                     <string notr="true">#startCreateButton {
-	border-image: url(&quot;client_src/data/menu/iniciar.png&quot;);
+	border-image: url(&quot;menu:iniciar.png&quot;);
 }
 
 #startCreateButton:hover {
-   border-image: url(&quot;client_src/data/menu/iniciarHover.png&quot;);
+   border-image: url(&quot;menu:iniciarHover.png&quot;);
 }
 
 #startCreateButton:pressed {
-   border-image: url(&quot;client_src/data/menu/iniciarPress.png&quot;);
+   border-image: url(&quot;menu:iniciarPress.png&quot;);
 }</string>
                    </property>
                    <property name="text">
@@ -1455,15 +1455,15 @@ border: 2px solid #F1B86F;</string>
                </property>
                <property name="styleSheet">
                 <string notr="true">#backButton2 {
-   border-image: url(&quot;client_src/data/menu/volver.png&quot;);
+   border-image: url(&quot;menu:volver.png&quot;);
 }
 
 #backButton2:hover {
-   border-image: url(&quot;client_src/data/menu/volverHover.png&quot;);
+   border-image: url(&quot;menu:volverHover.png&quot;);
 }
 
 #backButton2:pressed {
-   border-image: url(&quot;client_src/data/menu/volverPress.png&quot;);
+   border-image: url(&quot;menu:volverPress.png&quot;);
 }</string>
                </property>
                <property name="text">
@@ -1605,7 +1605,7 @@ border: 2px solid #F1B86F;</string>
              </property>
              <property name="styleSheet">
               <string notr="true">#continueMenu {
-	border-image: url(&quot;client_src/data/menu/woodTemplate.png&quot;);
+	border-image: url(&quot;menu:woodTemplate.png&quot;);
 }</string>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout">
@@ -1632,15 +1632,15 @@ border: 2px solid #F1B86F;</string>
 }
 
 QPushButton {
-    border-image: url(&quot;client_src/data/menu/continuar.png&quot;);
+    border-image: url(&quot;menu:continuar.png&quot;);
 }
 
 QPushButton:hover {
-    border-image: url(&quot;client_src/data/menu/continuarHover.png&quot;);
+    border-image: url(&quot;menu:continuarHover.png&quot;);
 }
 
 QPushButton:pressed {
-    border-image: url(&quot;client_src/data/menu/continuarPress.png&quot;);
+    border-image: url(&quot;menu:continuarPress.png&quot;);
 }
 
 CharacterPreview {
@@ -1687,15 +1687,15 @@ CharacterPreview {
                </property>
                <property name="styleSheet">
                 <string notr="true">#backButton1 {
-   border-image: url(&quot;client_src/data/menu/volver.png&quot;);
+   border-image: url(&quot;menu:volver.png&quot;);
 }
 
 #backButton1:hover {
-   border-image: url(&quot;client_src/data/menu/volverHover.png&quot;);
+   border-image: url(&quot;menu:volverHover.png&quot;);
 }
 
 #backButton1:pressed {
-   border-image: url(&quot;client_src/data/menu/volverPress.png&quot;);
+   border-image: url(&quot;menu:volverPress.png&quot;);
 }</string>
                </property>
                <property name="text">
@@ -1831,7 +1831,7 @@ CharacterPreview {
              </property>
              <property name="styleSheet">
               <string notr="true">#codeMenu {
-	border-image: url(&quot;client_src/data/menu/woodTemplate.png&quot;);
+	border-image: url(&quot;menu:woodTemplate.png&quot;);
 }</string>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -1994,15 +1994,15 @@ CharacterPreview {
                    </property>
                    <property name="styleSheet">
                     <string notr="true">#submitCodeButton {
-	border-image: url(&quot;client_src/data/menu/entrar.png&quot;);
+	border-image: url(&quot;menu:entrar.png&quot;);
 }
 
 #submitCodeButton:hover {
-   border-image: url(&quot;client_src/data/menu/entrarHover.png&quot;);
+   border-image: url(&quot;menu:entrarHover.png&quot;);
 }
 
 #submitCodeButton:pressed {
-   border-image: url(&quot;client_src/data/menu/entrarPress.png&quot;);
+   border-image: url(&quot;menu:entrarPress.png&quot;);
 }</string>
                    </property>
                    <property name="text">
@@ -2037,15 +2037,15 @@ CharacterPreview {
                </property>
                <property name="styleSheet">
                 <string notr="true">#backButton3 {
-   border-image: url(&quot;client_src/data/menu/volver.png&quot;);
+   border-image: url(&quot;menu:volver.png&quot;);
 }
 
 #backButton3:hover {
-   border-image: url(&quot;client_src/data/menu/volverHover.png&quot;);
+   border-image: url(&quot;menu:volverHover.png&quot;);
 }
 
 #backButton3:pressed {
-   border-image: url(&quot;client_src/data/menu/volverPress.png&quot;);
+   border-image: url(&quot;menu:volverPress.png&quot;);
 }</string>
                </property>
                <property name="text">
@@ -2175,7 +2175,7 @@ CharacterPreview {
              </property>
              <property name="styleSheet">
               <string notr="true">#usernameMenu {
-	border-image: url(&quot;client_src/data/menu/woodTemplate.png&quot;);
+	border-image: url(&quot;menu:woodTemplate.png&quot;);
 }</string>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_8">
@@ -2343,15 +2343,15 @@ CharacterPreview {
                    </property>
                    <property name="styleSheet">
                     <string notr="true">#submitUsernameButton {
-	border-image: url(&quot;client_src/data/menu/ingresar.png&quot;);
+	border-image: url(&quot;menu:ingresar.png&quot;);
 }
 
 #submitUsernameButton:hover {
-   border-image: url(&quot;client_src/data/menu/ingresarHover.png&quot;);
+   border-image: url(&quot;menu:ingresarHover.png&quot;);
 }
 
 #submitUsernameButton:pressed {
-   border-image: url(&quot;client_src/data/menu/ingresarPress.png&quot;);
+   border-image: url(&quot;menu:ingresarPress.png&quot;);
 }</string>
                    </property>
                    <property name="text">

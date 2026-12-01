@@ -2820,7 +2820,7 @@ layer = "ground"
 [[zone.tile]]
 x = 118
 y = 24
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 0
 row = 7
 layer = "ground"
@@ -2828,7 +2828,7 @@ layer = "ground"
 [[zone.tile]]
 x = 119
 y = 24
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 0
 row = 7
 layer = "ground"
@@ -3348,7 +3348,7 @@ layer = "ground"
 [[zone.tile]]
 x = 118
 y = 25
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 0
 row = 7
 layer = "ground"
@@ -3356,7 +3356,7 @@ layer = "ground"
 [[zone.tile]]
 x = 119
 y = 25
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 0
 row = 7
 layer = "ground"
@@ -12308,9 +12308,9 @@ layer = "ground"
 [[zone.tile]]
 x = 87
 y = 43
-sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 2
+row = 8
 layer = "ground"
 
 [[zone.tile]]
@@ -12332,9 +12332,9 @@ layer = "ground"
 [[zone.tile]]
 x = 90
 y = 43
-sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 2
+row = 7
 layer = "ground"
 
 [[zone.tile]]
@@ -13860,9 +13860,9 @@ layer = "ground"
 [[zone.tile]]
 x = 83
 y = 46
-sheet = "Misc/tilesets_outdoors.png"
-col = 1
-row = 9
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 2
+row = 8
 layer = "ground"
 
 [[zone.tile]]
@@ -28594,6 +28594,102 @@ row = 7
 layer = "ground"
 
 [[zone.tile]]
+x = 89
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 90
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 91
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 94
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 95
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 96
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 112
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 113
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 114
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 124
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 125
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 126
+y = 17
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
 x = 83
 y = 18
 sheet = "Misc/tilesets_outdoors.png"
@@ -28644,25 +28740,25 @@ layer = "walls"
 [[zone.tile]]
 x = 89
 y = 18
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 90
 y = 18
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 91
 y = 18
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -28684,25 +28780,25 @@ layer = "walls"
 [[zone.tile]]
 x = 94
 y = 18
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 95
 y = 18
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 96
 y = 18
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -28711,6 +28807,102 @@ y = 18
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 104
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 105
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 106
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 112
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 113
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 114
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 124
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 125
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 126
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 128
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 129
+y = 18
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -28746,27 +28938,75 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 84
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 86
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 89
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 90
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 91
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 94
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 10
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 95
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 96
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -28780,41 +29020,97 @@ layer = "walls"
 [[zone.tile]]
 x = 98
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 99
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 100
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 104
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 105
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 106
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 109
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 110
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 111
+y = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 112
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 113
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 114
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -28892,49 +29188,49 @@ layer = "walls"
 [[zone.tile]]
 x = 124
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 125
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 126
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 127
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 128
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 129
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -28948,25 +29244,25 @@ layer = "walls"
 [[zone.tile]]
 x = 131
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 132
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 133
 y = 19
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -28988,25 +29284,49 @@ layer = "walls"
 [[zone.tile]]
 x = 78
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 79
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 80
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 86
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -29058,19 +29378,27 @@ row = 4
 layer = "walls"
 
 [[zone.tile]]
+x = 98
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 99
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 100
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -29090,11 +29418,51 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 104
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 105
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 106
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 109
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 110
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 111
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -29143,6 +29511,54 @@ y = 20
 sheet = "Misc/tilesets_outdoors.png"
 col = 12
 row = 4
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 128
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 129
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 133
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -29164,17 +29580,25 @@ layer = "walls"
 [[zone.tile]]
 x = 136
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 137
 y = 20
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 138
+y = 20
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -29194,6 +29618,54 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 78
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 86
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 89
 y = 21
 sheet = "Misc/tilesets_outdoors.png"
@@ -29218,17 +29690,25 @@ row = 4
 layer = "walls"
 
 [[zone.tile]]
+x = 93
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
 x = 94
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
-col = 10
-row = 5
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 95
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
 row = 5
 layer = "walls"
@@ -29239,6 +29719,30 @@ y = 21
 sheet = "Misc/tilesets_outdoors.png"
 col = 12
 row = 5
+layer = "walls"
+
+[[zone.tile]]
+x = 98
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 99
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 100
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -29300,25 +29804,25 @@ layer = "walls"
 [[zone.tile]]
 x = 109
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 110
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 111
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -29418,19 +29922,51 @@ row = 3
 layer = "walls"
 
 [[zone.tile]]
+x = 131
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 133
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 136
+y = 21
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 137
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 138
 y = 21
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -29447,6 +29983,30 @@ y = 22
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -29492,25 +30052,49 @@ layer = "walls"
 [[zone.tile]]
 x = 89
 y = 22
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 90
 y = 22
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 91
 y = 22
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 94
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 95
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -29532,9 +30116,33 @@ layer = "walls"
 [[zone.tile]]
 x = 100
 y = 22
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 101
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 102
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 103
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 3
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -29682,6 +30290,30 @@ row = 3
 layer = "walls"
 
 [[zone.tile]]
+x = 136
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 137
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 138
+y = 22
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 139
 y = 22
 sheet = "Misc/tilesets_outdoors.png"
@@ -29778,6 +30410,54 @@ row = 4
 layer = "walls"
 
 [[zone.tile]]
+x = 89
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 90
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 91
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 94
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 95
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 98
 y = 23
 sheet = "Misc/tilesets_outdoors.png"
@@ -29796,9 +30476,33 @@ layer = "walls"
 [[zone.tile]]
 x = 100
 y = 23
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 101
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 102
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 103
+y = 23
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 4
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -30026,6 +30730,30 @@ row = 5
 layer = "walls"
 
 [[zone.tile]]
+x = 89
+y = 24
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 90
+y = 24
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 91
+y = 24
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 93
 y = 24
 sheet = "Misc/tilesets_outdoors.png"
@@ -30068,9 +30796,33 @@ layer = "walls"
 [[zone.tile]]
 x = 100
 y = 24
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 101
+y = 24
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 102
+y = 24
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 103
+y = 24
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -30306,6 +31058,30 @@ row = 5
 layer = "walls"
 
 [[zone.tile]]
+x = 86
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 87
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 88
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
 x = 89
 y = 25
 sheet = "Misc/tilesets_outdoors.png"
@@ -30348,9 +31124,49 @@ layer = "walls"
 [[zone.tile]]
 x = 95
 y = 25
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 96
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 97
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 98
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 99
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 100
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -30420,15 +31236,15 @@ layer = "walls"
 [[zone.tile]]
 x = 118
 y = 25
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 10
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 119
 y = 25
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
 row = 5
 layer = "walls"
@@ -30436,9 +31252,9 @@ layer = "walls"
 [[zone.tile]]
 x = 120
 y = 25
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -30463,6 +31279,30 @@ y = 25
 sheet = "Misc/tilesets_outdoors.png"
 col = 12
 row = 4
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 133
+y = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -30503,6 +31343,54 @@ y = 26
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 82
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 83
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 86
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 87
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 88
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -30556,9 +31444,49 @@ layer = "walls"
 [[zone.tile]]
 x = 95
 y = 26
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 96
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 97
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 98
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 99
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 100
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -30634,6 +31562,30 @@ row = 5
 layer = "walls"
 
 [[zone.tile]]
+x = 118
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 119
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 120
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 122
 y = 26
 sheet = "Misc/tilesets_outdoors.png"
@@ -30655,6 +31607,54 @@ y = 26
 sheet = "Misc/tilesets_outdoors.png"
 col = 12
 row = 5
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 128
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 129
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 133
+y = 26
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -30682,27 +31682,51 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 82
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 83
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 86
 y = 27
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 87
 y = 27
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 88
 y = 27
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -30735,6 +31759,54 @@ y = 27
 sheet = "Misc/tilesets_outdoors.png"
 col = 14
 row = 4
+layer = "walls"
+
+[[zone.tile]]
+x = 95
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 96
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 97
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 98
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 99
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 100
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -30826,6 +31898,78 @@ row = 3
 layer = "walls"
 
 [[zone.tile]]
+x = 118
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 3
+layer = "walls"
+
+[[zone.tile]]
+x = 119
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 3
+layer = "walls"
+
+[[zone.tile]]
+x = 120
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 3
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 128
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 129
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 133
+y = 27
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 136
 y = 27
 sheet = "Misc/tilesets_outdoors.png"
@@ -30852,25 +31996,25 @@ layer = "walls"
 [[zone.tile]]
 x = 82
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 83
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 84
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -30895,6 +32039,30 @@ y = 28
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 4
+layer = "walls"
+
+[[zone.tile]]
+x = 90
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 91
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 92
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -31036,33 +32204,89 @@ layer = "walls"
 [[zone.tile]]
 x = 116
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
-col = 12
-row = 4
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 117
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 118
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 10
-row = 3
+row = 4
 layer = "walls"
 
 [[zone.tile]]
 x = 119
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
-row = 3
+row = 4
 layer = "walls"
 
 [[zone.tile]]
 x = 120
 y = 28
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 3
+row = 4
+layer = "walls"
+
+[[zone.tile]]
+x = 121
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 122
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 123
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 128
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 129
+y = 28
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -31106,6 +32330,30 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 78
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
 x = 82
 y = 29
 sheet = "Misc/tilesets_outdoors.png"
@@ -31151,6 +32399,30 @@ y = 29
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 5
+layer = "walls"
+
+[[zone.tile]]
+x = 90
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 91
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 92
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -31268,33 +32540,65 @@ layer = "walls"
 [[zone.tile]]
 x = 116
 y = 29
-sheet = "Misc/tilesets_outdoors.png"
-col = 12
-row = 5
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 117
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
 layer = "walls"
 
 [[zone.tile]]
 x = 118
 y = 29
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 10
-row = 4
+row = 5
 layer = "walls"
 
 [[zone.tile]]
 x = 119
 y = 29
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
-row = 4
+row = 5
 layer = "walls"
 
 [[zone.tile]]
 x = 120
 y = 29
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 4
+row = 5
+layer = "walls"
+
+[[zone.tile]]
+x = 121
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 122
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 123
+y = 29
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -31394,6 +32698,30 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 78
+y = 30
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 30
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 30
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 82
 y = 30
 sheet = "Misc/tilesets_outdoors.png"
@@ -31404,41 +32732,49 @@ layer = "walls"
 [[zone.tile]]
 x = 83
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
-col = 4
-row = 5
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 84
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 30
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 90
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 91
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 92
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -31532,33 +32868,33 @@ layer = "walls"
 [[zone.tile]]
 x = 116
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 10
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 117
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 118
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 119
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
-col = 11
-row = 5
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -31572,33 +32908,41 @@ layer = "walls"
 [[zone.tile]]
 x = 121
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 10
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 122
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 11
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 123
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 124
+y = 30
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 125
 y = 30
-sheet = "Misc/tilesets_outdoors.png"
-col = 13
-row = 4
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -31679,6 +33023,54 @@ y = 31
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 83
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -31764,9 +33156,25 @@ layer = "walls"
 [[zone.tile]]
 x = 123
 y = 31
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 124
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 125
+y = 31
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 4
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -31844,25 +33252,25 @@ layer = "walls"
 [[zone.tile]]
 x = 83
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 84
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 85
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -31876,17 +33284,25 @@ layer = "walls"
 [[zone.tile]]
 x = 91
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
-col = 4
-row = 5
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 92
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 32
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -31900,9 +33316,9 @@ layer = "walls"
 [[zone.tile]]
 x = 111
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
-col = 15
-row = 11
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 35
+row = 33
 layer = "walls"
 
 [[zone.tile]]
@@ -31980,9 +33396,49 @@ layer = "walls"
 [[zone.tile]]
 x = 123
 y = 32
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 124
+y = 32
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 125
+y = 32
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 5
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 130
+y = 32
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 32
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 32
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -32066,6 +33522,30 @@ row = 4
 layer = "walls"
 
 [[zone.tile]]
+x = 91
+y = 33
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 92
+y = 33
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 33
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 112
 y = 33
 sheet = "Misc/tilesets_outdoors.png"
@@ -32130,6 +33610,30 @@ row = 3
 layer = "walls"
 
 [[zone.tile]]
+x = 130
+y = 33
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 33
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 33
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 138
 y = 33
 sheet = "Misc/tilesets_outdoors.png"
@@ -32172,15 +33676,15 @@ layer = "walls"
 [[zone.tile]]
 x = 83
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 84
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
 row = 5
 layer = "walls"
@@ -32188,9 +33692,9 @@ layer = "walls"
 [[zone.tile]]
 x = 85
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -32220,25 +33724,25 @@ layer = "walls"
 [[zone.tile]]
 x = 91
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 3
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 92
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 4
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
 x = 93
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 5
-row = 3
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -32308,9 +33812,49 @@ layer = "walls"
 [[zone.tile]]
 x = 125
 y = 34
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 126
+y = 34
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 34
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 130
+y = 34
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 131
+y = 34
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 132
+y = 34
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -32359,6 +33903,30 @@ y = 35
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 83
+y = 35
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 35
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 35
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -32516,9 +34084,25 @@ layer = "walls"
 [[zone.tile]]
 x = 125
 y = 35
-sheet = "Misc/tilesets_outdoors.png"
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 126
+y = 35
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 35
+sheet = "Market/World/Generic/tilesets_outdoors.png"
 col = 12
-row = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -32607,6 +34191,30 @@ y = 36
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 83
+y = 36
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 84
+y = 36
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 85
+y = 36
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -32751,6 +34359,30 @@ y = 36
 sheet = "Misc/tilesets_outdoors.png"
 col = 20
 row = 18
+layer = "walls"
+
+[[zone.tile]]
+x = 125
+y = 36
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 10
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 126
+y = 36
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 11
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 127
+y = 36
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 12
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -32996,9 +34628,9 @@ layer = "walls"
 [[zone.tile]]
 x = 132
 y = 37
-sheet = "Misc/tilesets_outdoors.png"
-col = 12
-row = 5
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 38
+row = 23
 layer = "walls"
 
 [[zone.tile]]
@@ -33356,17 +34988,25 @@ layer = "walls"
 [[zone.tile]]
 x = 78
 y = 39
-sheet = "Misc/tilesets_outdoors.png"
-col = 13
-row = 4
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
 layer = "walls"
 
 [[zone.tile]]
 x = 79
 y = 39
-sheet = "Misc/tilesets_outdoors.png"
-col = 14
-row = 4
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 39
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -33516,17 +35156,17 @@ layer = "walls"
 [[zone.tile]]
 x = 133
 y = 39
-sheet = "Misc/tilesets_outdoors.png"
-col = 19
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 20
 row = 21
 layer = "walls"
 
 [[zone.tile]]
 x = 134
 y = 39
-sheet = "Misc/tilesets_outdoors.png"
-col = 34
-row = 25
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 21
+row = 21
 layer = "walls"
 
 [[zone.tile]]
@@ -33607,6 +35247,30 @@ y = 40
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 40
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 40
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 40
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -33727,6 +35391,30 @@ y = 41
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 41
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 41
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 80
+y = 41
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -34428,9 +36116,25 @@ layer = "walls"
 [[zone.tile]]
 x = 75
 y = 48
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 76
+y = 48
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 48
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -34476,9 +36180,25 @@ layer = "walls"
 [[zone.tile]]
 x = 75
 y = 49
-sheet = "Misc/tilesets_outdoors.png"
-col = 0
-row = 7
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 76
+y = 49
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 49
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -34546,6 +36266,30 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 75
+y = 50
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 76
+y = 50
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 50
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 111
 y = 50
 sheet = "Misc/tilesets_outdoors.png"
@@ -34978,6 +36722,38 @@ row = 12
 layer = "walls"
 
 [[zone.tile]]
+x = 136
+y = 54
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 6
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 137
+y = 54
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 7
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 138
+y = 54
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 8
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 139
+y = 54
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 9
+row = 0
+layer = "walls"
+
+[[zone.tile]]
 x = 144
 y = 54
 sheet = "Misc/tilesets_outdoors.png"
@@ -35034,6 +36810,38 @@ row = 13
 layer = "walls"
 
 [[zone.tile]]
+x = 136
+y = 55
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 6
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 137
+y = 55
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 7
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 138
+y = 55
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 8
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 139
+y = 55
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 9
+row = 1
+layer = "walls"
+
+[[zone.tile]]
 x = 144
 y = 55
 sheet = "Misc/tilesets_outdoors.png"
@@ -35050,6 +36858,38 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 136
+y = 56
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 6
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 137
+y = 56
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 7
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 138
+y = 56
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 8
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 139
+y = 56
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 9
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 144
 y = 56
 sheet = "Misc/tilesets_outdoors.png"
@@ -35063,6 +36903,30 @@ y = 57
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 76
+y = 57
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 57
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 57
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -35087,6 +36951,30 @@ y = 58
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 76
+y = 58
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 58
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 58
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -35127,6 +37015,30 @@ y = 59
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 76
+y = 59
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 59
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 59
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -35506,6 +37418,30 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 92
+y = 63
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 63
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 94
+y = 63
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
 x = 119
 y = 63
 sheet = "Farm/Environment/Fence's copiar.png"
@@ -35535,6 +37471,54 @@ y = 64
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 64
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 64
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 64
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 92
+y = 64
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 64
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 94
+y = 64
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -35567,6 +37551,54 @@ y = 65
 sheet = "Misc/tilesets_outdoors.png"
 col = 0
 row = 7
+layer = "walls"
+
+[[zone.tile]]
+x = 77
+y = 65
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 65
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 65
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 92
+y = 65
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 93
+y = 65
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 94
+y = 65
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -35674,6 +37706,30 @@ row = 7
 layer = "walls"
 
 [[zone.tile]]
+x = 77
+y = 66
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 78
+y = 66
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 79
+y = 66
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
+layer = "walls"
+
+[[zone.tile]]
 x = 92
 y = 66
 sheet = "Misc/tilesets_outdoors.png"
@@ -35695,6 +37751,30 @@ y = 66
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 3
+layer = "walls"
+
+[[zone.tile]]
+x = 115
+y = 66
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 116
+y = 66
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 0
+layer = "walls"
+
+[[zone.tile]]
+x = 117
+y = 66
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 0
 layer = "walls"
 
 [[zone.tile]]
@@ -35759,6 +37839,30 @@ y = 67
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 4
+layer = "walls"
+
+[[zone.tile]]
+x = 115
+y = 67
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 116
+y = 67
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 1
+layer = "walls"
+
+[[zone.tile]]
+x = 117
+y = 67
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 1
 layer = "walls"
 
 [[zone.tile]]
@@ -35831,6 +37935,30 @@ y = 68
 sheet = "Misc/tilesets_outdoors.png"
 col = 5
 row = 5
+layer = "walls"
+
+[[zone.tile]]
+x = 115
+y = 68
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 3
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 116
+y = 68
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 4
+row = 2
+layer = "walls"
+
+[[zone.tile]]
+x = 117
+y = 68
+sheet = "Market/World/Generic/tilesets_outdoors.png"
+col = 5
+row = 2
 layer = "walls"
 
 [[zone.tile]]
@@ -153640,6 +155768,11 @@ tile_h = 16
 
 [[sheet]]
 path = "Farm/Environment/Tilesets_Furniture.png"
+tile_w = 16
+tile_h = 16
+
+[[sheet]]
+path = "Market/World/Generic/tilesets_outdoors.png"
 tile_w = 16
 tile_h = 16
 

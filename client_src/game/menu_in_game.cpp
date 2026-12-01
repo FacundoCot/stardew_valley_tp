@@ -1,5 +1,6 @@
 #include "menu_in_game.h"
 #include "../../common_src/messages.h"
+#include "../common_src/paths.h"
 #include <SDL2pp/Texture.hh>
 
 MenuInGame::MenuInGame(Visual& visual, Loader& loader) : visual(visual), 
@@ -8,7 +9,7 @@ MenuInGame::MenuInGame(Visual& visual, Loader& loader) : visual(visual),
                                                          btn_enable_multiplayer(loader.get_texture("enable"), 0, 0, 0, 0),
                                                          btn_exit(loader.get_texture("exit"), 0, 0, 0, 0),
                                                          box_code_t(loader.get_texture("empty")),
-                                                         font("client_src/data/fonts/dayfont.ttf", 40) {
+                                                         font(DATA_DIR + "/fonts/dayfont.ttf", 40) {
 
     float scale = 0.5f;
     int dest_w = static_cast<int>(menu_t.GetWidth()* scale);
