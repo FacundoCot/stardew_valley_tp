@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "common_src/socket.h"
+#include "../common_src/paths.h"
 #include "server.h"
 #include "world_catalog.h"
 #include "game_config.h"
@@ -13,8 +14,8 @@ int main(int argc, char* argv[]) {
     }
     try {
         const char* servername = argv[1];
-        const GameConfig config = GameConfig::load("config/game.toml");
-        const EnemyConfig enemy_config = EnemyConfig::load("config/enemy.toml");
+        const GameConfig config = GameConfig::load(CONFIG_DIR + "/game.toml");
+        const EnemyConfig enemy_config = EnemyConfig::load(CONFIG_DIR + "/enemy.toml");
 
         WorldCatalog catalog;
         Server srv = Server(Socket(servername), catalog, config, enemy_config);

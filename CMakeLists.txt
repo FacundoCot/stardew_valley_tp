@@ -16,6 +16,9 @@ project(taller_tp
     LANGUAGES CXX
     )
 
+set(APP_NAME "stardew_valley_tp" CACHE STRING "Nombre del juego para las carpetas de instalacion")
+set(CMAKE_INSTALL_RPATH "$ORIGIN/../lib/${APP_NAME};$ORIGIN")
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(TALLER_TESTS "Enable / disable tests." ON)
@@ -131,6 +134,7 @@ if(GAME_CLIENT)
 
     # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(game_client)
+    set_target_properties(game_client PROPERTIES OUTPUT_NAME stardew_client)
 
     # Make them depend on game_common lib
     add_dependencies(game_client game_common SDL2pp::SDL2pp)
@@ -153,6 +157,7 @@ if(GAME_SERVER)
 
     # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(game_server)
+    set_target_properties(game_server PROPERTIES OUTPUT_NAME stardew_server)
 
     # Make them depend on game_common lib
     add_dependencies(game_server game_common)
@@ -180,6 +185,7 @@ if(MAP_EDITOR)
 
     # HEY!! TODO XXX: Change the name of the executable to the one you like!
     add_executable(map_editor)
+    set_target_properties(map_editor PROPERTIES OUTPUT_NAME stardew_editor)
     
     # Make them depend on game_common lib
     add_dependencies(map_editor game_common SDL2pp::SDL2pp)
@@ -250,13 +256,18 @@ if(TALLER_TESTS)
 endif()
 
 # Installation
-set(APP_NAME "stardew_valley_tp" CACHE STRING "Nombre del juego para las carpetas de instalacion")
-
 foreach(program game_client game_server map_editor)
     if(TARGET ${program})
         install(TARGETS ${program} RUNTIME DESTINATION bin)
     endif()
 endforeach()
+
+foreach(lib SDL2pp SDL2_image SDL2_ttf SDL2_mixer)
+    if(TARGET ${lib})
+        install(TARGETS ${lib} LIBRARY DESTINATION lib/${APP_NAME})
+    endif()
+endforeach()
+
 install(DIRECTORY client_src/data DESTINATION share/${APP_NAME})
 install(DIRECTORY editor/maps DESTINATION share/${APP_NAME})
 install(DIRECTORY config/ DESTINATION "$ENV{HOME}/.config/${APP_NAME}")

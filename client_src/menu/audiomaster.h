@@ -5,6 +5,7 @@
 #include <QMediaPlayer>
 #include <QAudioOutput>
 #include <QSoundEffect>
+#include "../common_src/paths.h"
 
 enum SoundEffectId {
     SOUND_ARROW_FRONT,
@@ -16,7 +17,7 @@ enum SoundEffectId {
     SOUND_COUNT
 };
 
-const std::string PATH = "client_src/data/menu/audio/";
+const std::string PATH = DATA_DIR + "/menu/audio/";
 
 class AudioMaster {
     private:

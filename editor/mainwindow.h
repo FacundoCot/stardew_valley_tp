@@ -9,6 +9,7 @@
 #include "map_definitions.h"
 #include "map_scene.h"
 #include "sheet_scene.h"
+#include "../common_src/paths.h"
 
 // para exterior
 const int MAP_COLUMNS = 180;
@@ -20,7 +21,7 @@ const int HOUSE_ROWS = 30;
 const int CENTER_COLUMNS = 70;
 const int CENTER_ROWS = 50;
 
-const std::string ASSETS_PATH = "client_src/data/assets";
+const std::string ASSETS_PATH = DATA_DIR + "/assets";
 
 namespace Ui {
  class MainWindow;

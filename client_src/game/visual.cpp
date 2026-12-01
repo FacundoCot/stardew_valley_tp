@@ -2,6 +2,7 @@
 #include <string>
 
 #include "visual.h"
+#include "../common_src/paths.h"
 #include <SDL2/SDL.h>
 
 using SDL2pp::Renderer;
@@ -12,7 +13,7 @@ Visual::Visual(const std::string &title, const int &width, const int &height)
       window(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width,
              height, SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_RESIZABLE),
       renderer(window, -1, SDL_RENDERER_ACCELERATED), ttf(),
-      font("client_src/data/fonts/dayfont.ttf", 18), is_fulscreen(true) {
+      font(DATA_DIR + "/fonts/dayfont.ttf", 18), is_fulscreen(true) {
 
   SDL_ShowCursor(SDL_ENABLE);
   SDL_Cursor *cursor = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_ARROW);

@@ -1,5 +1,6 @@
 #include "loader.h"
 #include "../../common_src/custom_error.h"
+#include "../common_src/paths.h"
 #include <SDL2pp/SDL2pp.hh>
 #include <SDL2pp/Surface.hh>
 #include <SDL2pp/Texture.hh>
@@ -32,64 +33,65 @@ SDL2pp::Texture &Loader::get_texture(const std::string &name) {
   return t->second;
 }
 
+
 void Loader::load_everything() {
-  load_texture("clock", "client_src/data/clock.png");
-  load_texture("Inventory", "client_src/data/InventorySlots.png");
-  load_texture("pickaxe", "client_src/data/pickaxe.png");
-  load_texture("shovel", "client_src/data/shovel.png");
-  load_texture("sword", "client_src/data/sword.png");
-  load_texture("watering_can", "client_src/data/assets/Misc/town.png");
-  load_texture("bed", "client_src/data/Single_Bed.png");
+  load_texture("clock", DATA_DIR + "/clock.png");
+  load_texture("Inventory", DATA_DIR + "/InventorySlots.png");
+  load_texture("pickaxe", DATA_DIR + "/pickaxe.png");
+  load_texture("shovel", DATA_DIR + "/shovel.png");
+  load_texture("sword", DATA_DIR + "/sword.png");
+  load_texture("watering_can", DATA_DIR + "/assets/Misc/town.png");
+  load_texture("bed", DATA_DIR + "/Single_Bed.png");
   load_texture("shirts",
-               "client_src/data/assets/Characters/StardewValley/shirts.png");
+               DATA_DIR + "/assets/Characters/StardewValley/shirts.png");
   load_texture("pants",
-               "client_src/data/assets/Characters/StardewValley/pants.png");
+               DATA_DIR + "/assets/Characters/StardewValley/pants.png");
   load_texture("hats",
-               "client_src/data/assets/Characters/StardewValley/hats.png");
+               DATA_DIR + "/assets/Characters/StardewValley/hats.png");
   load_texture(
-      "hair", "client_src/data/assets/Characters/StardewValley/hairstyles.png");
+      "hair", DATA_DIR + "/assets/Characters/StardewValley/hairstyles.png");
   load_texture("bodies",
-               "client_src/data/assets/Characters/StardewValley/bodies.png");
-  load_texture("ground", "client_src/data/assets/Farm/Environment/ground.png");
-  load_texture("grass", "client_src/data/grass.png");
-  load_texture("cabin", "client_src/data/cabin_final.png");
-  load_texture("tree1", "client_src/data/assets/Misc/tree2/tree1.png");
-  load_texture("rock", "client_src/data/assets/Misc/rock.png");
+               DATA_DIR + "/assets/Characters/StardewValley/bodies.png");
+  load_texture("ground", DATA_DIR + "/assets/Farm/Environment/ground.png");
+  load_texture("grass", DATA_DIR + "/grass.png");
+  load_texture("cabin", DATA_DIR + "/cabin_final.png");
+  load_texture("tree1", DATA_DIR + "/assets/Misc/tree2/tree1.png");
+  load_texture("rock", DATA_DIR + "/assets/Misc/rock.png");
   load_texture(
       "portal",
-      "client_src/data/assets/Farm/Environment/Tilesets_Furniture.png");
-  load_texture("menu_in_game", "client_src/data/menu/woodTemplate.png");
-  load_texture("exit", "client_src/data/menu/salir.png");
-  load_texture("btn_confirm_day", "client_src/data/next_day_button.jpg");
-  load_texture("enable", "client_src/data/menu/enable_button.jpg");
-  load_texture("empty", "client_src/data/menu/empty_button.jpg");
-  load_texture("btn_chat", "client_src/data/assets/Misc/expression_chat.png");
-  load_texture("clint", "client_src/data/assets/Market/NPCs/NPC_Clint.png");
-  load_texture("marnie", "client_src/data/assets/Market/NPCs/NPC_Marnie.png");
-  load_texture("pierre", "client_src/data/assets/Market/NPCs/NPC_Pierre.png");
-  load_texture("robin", "client_src/data/assets/Market/NPCs/NPC_Robin.png");
-  load_texture("crops", "client_src/data/assets/Farm/Crops/Spring Crops.png");
+      DATA_DIR + "/assets/Farm/Environment/Tilesets_Furniture.png");
+  load_texture("menu_in_game", DATA_DIR + "/menu/woodTemplate.png");
+  load_texture("exit", DATA_DIR + "/menu/salir.png");
+  load_texture("btn_confirm_day", DATA_DIR + "/next_day_button.jpg");
+  load_texture("enable", DATA_DIR + "/menu/enable_button.jpg");
+  load_texture("empty", DATA_DIR + "/menu/empty_button.jpg");
+  load_texture("btn_chat", DATA_DIR + "/assets/Misc/expression_chat.png");
+  load_texture("clint", DATA_DIR + "/assets/Market/NPCs/NPC_Clint.png");
+  load_texture("marnie", DATA_DIR + "/assets/Market/NPCs/NPC_Marnie.png");
+  load_texture("pierre", DATA_DIR + "/assets/Market/NPCs/NPC_Pierre.png");
+  load_texture("robin", DATA_DIR + "/assets/Market/NPCs/NPC_Robin.png");
+  load_texture("crops", DATA_DIR + "/assets/Farm/Crops/Spring Crops.png");
   load_texture("chicken",
-               "client_src/data/assets/Farm/Animals/Baby Chicken Yellow.png");
-  load_texture("cow_egg", "client_src/data/assets/Farm/Animals/egg.png");
+               DATA_DIR + "/assets/Farm/Animals/Baby Chicken Yellow.png");
+  load_texture("cow_egg", DATA_DIR + "/assets/Farm/Animals/egg.png");
   load_texture("cow",
-               "client_src/data/assets/Farm/Animals/Female Cow Brown.png");
-  load_texture("milk", "client_src/data/assets/Farm/Animals/milk.png");
+               DATA_DIR + "/assets/Farm/Animals/Female Cow Brown.png");
+  load_texture("milk", DATA_DIR + "/assets/Farm/Animals/milk.png");
   load_texture(
       "furnitures",
-      "client_src/data/assets/Farm/Environment/Tilesets_Furniture.png");
+      DATA_DIR + "/assets/Farm/Environment/Tilesets_Furniture.png");
 
   load_texture("barrel_water",
-               "client_src/data/assets/Misc/spr_deco_barrel_water.png");
+               DATA_DIR + "/assets/Misc/spr_deco_barrel_water.png");
   load_texture("barrel_swords",
-               "client_src/data/assets/Misc/spr_deco_barrel_swords.png");
+               DATA_DIR + "/assets/Misc/spr_deco_barrel_swords.png");
   load_texture("barrel_closed",
-               "client_src/data/assets/Misc/spr_deco_barrel_closed.png");
-  load_texture("well", "client_src/data/assets/Misc/spr_deco_well.png");
-  load_texture("crate_1", "client_src/data/assets/Misc/spr_deco_crate_01.png");
-  load_texture("crate_2", "client_src/data/assets/Misc/spr_deco_crate_02.png");
-  load_texture("beam", "client_src/data/assets/Misc/spr_deco_beam.png");
-  load_texture("community_center", "client_src/data/assets/Market/Community "
+               DATA_DIR + "/assets/Misc/spr_deco_barrel_closed.png");
+  load_texture("well", DATA_DIR + "/assets/Misc/spr_deco_well.png");
+  load_texture("crate_1", DATA_DIR + "/assets/Misc/spr_deco_crate_01.png");
+  load_texture("crate_2", DATA_DIR + "/assets/Misc/spr_deco_crate_02.png");
+  load_texture("beam", DATA_DIR + "/assets/Misc/spr_deco_beam.png");
+  load_texture("community_center", DATA_DIR + "/assets/Market/Community "
                                    "Center/ComunityCenter_Offerings.png");
 }
 
@@ -98,7 +100,7 @@ void Loader::load_map_textures(SerializedWorld &world) {
     for (const SerializedVisualTile &v_tile : z.visual_tiles) {
       const std::string &path = v_tile.sheet;
       if (assets.count(path) == 0) {
-        std::string relative_path = "client_src/data/assets/";
+        std::string relative_path = DATA_DIR + "/assets/";
         load_texture(path, relative_path + path);
       }
     }

@@ -2,6 +2,8 @@
 #include "ui_mainwindow.h"
 #include <QMessageBox>
 #include <iostream>
+#include "../common_src/paths.h"
+#include <QString>
 
 MainWindow::MainWindow(Queue<ServerMessage>& resp, Queue<ClientMessage>& comm, QWidget* parent) : QMainWindow(parent), responses(resp),
  commands(comm), ui(new Ui::MainWindow), timer(new QTimer(this))
@@ -9,7 +11,7 @@ MainWindow::MainWindow(Queue<ServerMessage>& resp, Queue<ClientMessage>& comm, Q
     ui->setupUi(this);
     
     ui->stackedWidget->setCurrentIndex(NAME);
-    ui->titleLabel->setPixmap(QPixmap("client_src/data/menu/upscaledMainTitle.png"));
+    ui->titleLabel->setPixmap(QPixmap(QString::fromStdString(DATA_DIR + "/menu/upscaledMainTitle.png")));
     set_mainwindow_connections();
     set_character_connections();
     audio_master.play_music();

@@ -3,8 +3,9 @@
 #include <filesystem>
 #include <stdexcept>
 #include "world_loader.h"
+#include "../common_src/paths.h"
 
-static const std::filesystem::path MAPS_DIRECTORY = "editor/maps";
+static const std::filesystem::path MAPS_DIRECTORY = MAPS_DIR;
 
 WorldCatalog::WorldCatalog():
         builders{} {}
