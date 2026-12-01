@@ -91,7 +91,7 @@ private:
        {"crops", SDL2pp::Rect(177, 113, CROPS_W, CROPS_H)}},
       {{ItemType::ONION, Quality::PERFECT},
        {"crops", SDL2pp::Rect(128, 113, CROPS_W, CROPS_H)}},
-      {{ItemType::ONION, Quality::BASE},
+      {{ItemType::ONION_SEED, Quality::BASE},
        {"crops", SDL2pp::Rect(4, 118, SEED_W, SEED_H)}},
 
       // pumpkin
@@ -137,6 +137,14 @@ private:
       {{ItemType::CRATE_2, Quality::BASE}, {"crate_2", SDL2pp::NullOpt}},
       {{ItemType::WELL, Quality::BASE}, {"well", SDL2pp::NullOpt}},
 
+      //other 
+      {{ItemType::CHEST, Quality::BASE}, {"chest", SDL2pp::NullOpt}},
+      {{ItemType::SILVER, Quality::BASE}, {"chest", SDL2pp::Rect(100, 17, 11, 11)}},
+      {{ItemType::COAL, Quality::BASE}, {"chest", SDL2pp::Rect(99, 48, 11, 11)}},
+      {{ItemType::LAPIS_LAZULI, Quality::BASE}, {"chest", SDL2pp::Rect(99, 80, 11, 11)}},
+      {{ItemType::GOLD, Quality::BASE}, {"chest", SDL2pp::Rect(99, 112, 11, 11)}},
+
+
   };
 
   SDL2pp::Texture &get_texture(Loader &loader, ItemType &type);
@@ -149,6 +157,10 @@ public:
   void update_from_server(const ServerMessage &msg);
   void draw_coins(Visual &visual);
   void draw_selected(Visual &visual, int &x, int &y, int &w, int &h);
+  void draw_item(Visual& visual, Loader& loader, ItemType& type, Quality quality,
+                const int& x, const int& y, const int& w, const int& h) const;
+
+  std::optional<uint8_t> get_slot(Visual& visual, const int& mouse_x, const int& mouse_y) const;
 };
 
 #endif

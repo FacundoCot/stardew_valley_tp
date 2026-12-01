@@ -33,7 +33,12 @@ void AudioManager::play_sfx(const std::string& id) {
 }
 
 void AudioManager::play_music(ZoneId::Kind& id, int fade_ms) {
-    std::string music_name = audio_zone.find(id)->second;
+    auto it = audio_zone.find(id);
+    if (it == audio_zone.end()) {
+        return;
+    }
+
+    std::string music_name = it->second;
 
     if (current_music == music_name) {return;}
 
@@ -43,6 +48,23 @@ void AudioManager::play_music(ZoneId::Kind& id, int fade_ms) {
         throw AssetNotFound("error at AudioManager, cannot find music with id: " + music_name);
     }
 
+    current_music = music_name;
+    if (fade_ms > 0) {
+        mixer.FadeInMusic(music_to_play->second, -1);
+    } else {
+        mixer.PlayMusic(music_to_play->second, -1);
+    }
+}
+
+void AudioManager::play_end_screen_music(int fade_ms) {
+    std::string music_name = "end_screen";
+
+    if(current_music == music_name) {return;}
+
+    auto music_to_play = music.find(music_name);
+    if (music_to_play == music.end()) {
+        throw AssetNotFound("error at AudioManager, cannot find music with name: " + music_name);
+    }
     current_music = music_name;
     if (fade_ms > 0) {
         mixer.FadeInMusic(music_to_play->second, -1);
