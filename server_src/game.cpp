@@ -3464,6 +3464,13 @@ InteractionResult Game::interact(int client_id, int x, int y) {
     return {true};
   }
 
+  // Minar piedras
+    if (type == ItemType::PICKAXE &&
+        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+        return mine_ore_unlocked(client_id, x, y);
+    }
+
+
   // Atacar
   if (type == ItemType::SWORD && player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
 
@@ -3716,38 +3723,5 @@ InteractionResult Game::loot_abandoned_chest_unlocked(Player& player, const Obje
 
     it->second = 0;
 
-        if (!place_object_unlocked(client_id, x, y)) {
-            return {false, std::nullopt, "You cannot place this object here"};
-        }
-
-        return {true};
-    }
-
-    // Minar piedras
-    if (type == ItemType::PICKAXE &&
-        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
-        return mine_ore_unlocked(client_id, x, y);
-    }
-
-    // Atacar
-    if (type == ItemType::SWORD &&
-        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
-
-        int target_x = static_cast<int>(std::floor(player.x));
-        int target_y = static_cast<int>(std::floor(player.y));
-
-        switch (player.facing) {
-            case Direction::UP:    --target_y; break;
-            case Direction::DOWN:  ++target_y; break;
-            case Direction::LEFT:  --target_x; break;
-            case Direction::RIGHT: ++target_x; break;
-            default: return {};
-        }
-
-        if (target_x == x && target_y == y) {
-            return {attack_unlocked(client_id)};
-        }
-    }
-
-    return {};
+    return {true};
 }
