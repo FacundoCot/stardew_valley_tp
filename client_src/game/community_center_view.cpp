@@ -159,7 +159,7 @@ CommunityCenterView::draw_bundle_fight(const BundleState &bundle,
     const int cell_x = 314 + static_cast<int>(i % 2) * 80;
     const int cell_y = 31 + static_cast<int>(i / 2) * 64;
     const int check_x =
-        layout.panel_x + static_cast<int>((cell_x + 3) * layout.scale);
+        layout.panel_x + static_cast<int>((cell_x + 10) * layout.scale);
     const int check_y =
         layout.panel_y + static_cast<int>((cell_y + 5) * layout.scale);
     const int check_size = static_cast<int>(12 * layout.scale);
@@ -180,10 +180,10 @@ CommunityCenterView::draw_bundle_fight(const BundleState &bundle,
 
     const std::string suffix = std::to_string(i);
     draw_bundle_text(layout, "bundle_fight_name_" + suffix, objectives[i].first,
-                     cell_x + 19, cell_y + 2,
+                     cell_x + 26, cell_y + 2,
                      done ? BUNDLE_DONE_COLOR : BUNDLE_TEXT_COLOR);
     draw_bundle_text(layout, "bundle_fight_state_" + suffix,
-                     done ? "Hecho" : "Pendiente", cell_x + 19, cell_y + 25,
+                     done ? "Hecho" : "Pendiente", cell_x + 26, cell_y + 25,
                      BUNDLE_TEXT_COLOR);
   }
 
@@ -301,6 +301,7 @@ void CommunityCenterView::draw() {
 void CommunityCenterView::update(const ServerMessage &response) {
   open_bundle = std::move(response.open_bundle);
   selected_slot = std::move(response.inventory.selected_slot);
+  player_coins = response.inventory.coins;
 
   selected_item.reset();
   for (const auto &slot : response.inventory.slot_vector) {
@@ -346,8 +347,9 @@ void CommunityCenterView::draw_donate_section(const BundleState &bundle,
   const bool is_item_bundle =
       (bundle.type == BundleType::CROPS || bundle.type == BundleType::METALS ||
        bundle.type == BundleType::ANIMALS);
+  const bool is_money = (bundle.type == BundleType::MONEY);
 
-  if (!is_item_bundle || bundle.completed) {
+  if ((!is_item_bundle && !is_money) || bundle.completed) {
     donate_btn.set_rect(0, 0, 0, 0);
     return;
   }
@@ -362,33 +364,46 @@ void CommunityCenterView::draw_donate_section(const BundleState &bundle,
   const int center_y =
       layout.panel_y + static_cast<int>((TREE_Y + TREE_H / 2.0) * layout.scale);
 
-  const int slot_size = static_cast<int>(28 * layout.scale);
-
-  const int slot_x = center_x - slot_size / 2;
-  const int slot_y = center_y - slot_size - static_cast<int>(4 * layout.scale);
-
   SDL2pp::Texture &texture = loader.get_texture("community_center");
-  visual.get_renderer().Copy(
-      texture, ITEM_SLOT_SRC,
-      SDL2pp::Rect(slot_x, slot_y, slot_size, slot_size));
 
-  if (selected_item.has_value() &&
-      bundle_item_sprites.find(*selected_item) != bundle_item_sprites.end()) {
+  if (is_item_bundle) {
+    const int slot_size = static_cast<int>(28 * layout.scale);
+    const int slot_x = center_x - slot_size / 2;
+    const int slot_y = center_y - slot_size - static_cast<int>(4 * layout.scale);
 
-    const int icon_size = static_cast<int>(18 * layout.scale);
-    const int icon_x = center_x - icon_size / 2;
-    const int icon_y = slot_y + (slot_size - icon_size) / 2;
-    draw_bundle_item_icon(*selected_item, icon_x, icon_y, icon_size, icon_size);
+    visual.get_renderer().Copy(
+        texture, ITEM_SLOT_SRC,
+        SDL2pp::Rect(slot_x, slot_y, slot_size, slot_size));
 
-    const std::string item_name = get_bundle_item_name(*selected_item);
-    CachedText &name_txt = visual.get_cached_text(
-        "bundle_selected_item_name", item_name, BUNDLE_TEXT_COLOR.r,
+    if (selected_item.has_value() &&
+        bundle_item_sprites.find(*selected_item) != bundle_item_sprites.end()) {
+      const int icon_size = static_cast<int>(18 * layout.scale);
+      const int icon_x = center_x - icon_size / 2;
+      const int icon_y = slot_y + (slot_size - icon_size) / 2;
+      draw_bundle_item_icon(*selected_item, icon_x, icon_y, icon_size, icon_size);
+
+      const std::string item_name = get_bundle_item_name(*selected_item);
+      CachedText &name_txt = visual.get_cached_text(
+          "bundle_selected_item_name", item_name, BUNDLE_TEXT_COLOR.r,
+          BUNDLE_TEXT_COLOR.g, BUNDLE_TEXT_COLOR.b);
+
+      visual.draw_text_cached("bundle_selected_item_name", item_name,
+                              center_x - name_txt.width / 2,
+                              slot_y - name_txt.height / 2, BUNDLE_TEXT_COLOR.r,
+                              BUNDLE_TEXT_COLOR.g, BUNDLE_TEXT_COLOR.b);
+    }
+  } else {
+    const std::string coins_str = "Tu oro: " + std::to_string(player_coins);
+    CachedText &coins_txt = visual.get_cached_text(
+        "bundle_player_coins", coins_str, BUNDLE_TEXT_COLOR.r,
         BUNDLE_TEXT_COLOR.g, BUNDLE_TEXT_COLOR.b);
 
-    visual.draw_text_cached("bundle_selected_item_name", item_name,
-                            center_x - name_txt.width / 2,
-                            slot_y - name_txt.height / 2, BUNDLE_TEXT_COLOR.r,
-                            BUNDLE_TEXT_COLOR.g, BUNDLE_TEXT_COLOR.b);
+    visual.draw_text_cached("bundle_player_coins", coins_str,
+                            center_x - coins_txt.width / 2,
+                            center_y - coins_txt.height -
+                                static_cast<int>(8 * layout.scale),
+                            BUNDLE_TEXT_COLOR.r, BUNDLE_TEXT_COLOR.g,
+                            BUNDLE_TEXT_COLOR.b);
   }
 
   const int btn_w = static_cast<int>(84 * layout.scale);
@@ -398,7 +413,6 @@ void CommunityCenterView::draw_donate_section(const BundleState &bundle,
 
   donate_btn.set_rect(btn_x, btn_y, btn_w, btn_h);
   donate_btn.draw(visual);
-
   texture.SetColorMod(255, 255, 255);
 
   CachedText &btn_txt = visual.get_cached_text(
@@ -410,3 +424,13 @@ void CommunityCenterView::draw_donate_section(const BundleState &bundle,
       btn_y + (btn_h - btn_txt.height) / 2, BUNDLE_TEXT_COLOR.r,
       BUNDLE_TEXT_COLOR.g, BUNDLE_TEXT_COLOR.b);
 }
+
+
+bool CommunityCenterView::is_money_bundle() const {
+  return open_bundle.has_value() && open_bundle->type == BundleType::MONEY;
+} 
+
+uint32_t CommunityCenterView::get_player_coins() const {
+  return player_coins;
+}
+

@@ -46,10 +46,11 @@ private:
   static constexpr int VAMPIRE_DAMAGE_FRAMES = 5;
   static constexpr int VAMPIRE_DEAD_FRAMES = 14;
 
-  //static constexpr int SKELETON_MOVE_FRAMES = 10;
-  //static constexpr int SKELETON_ATTACK_FRAMES = 9;
-  //static constexpr int SKELETON_DAMAGE_FRAMES = 5;
-  //static constexpr int SKELETON_DEAD_FRAMES = 16;
+
+  static constexpr const char *SKULL_FRAMES[4] = {
+    "skull_1", "skull_2", "skull_3", "skull_4"};
+
+
 
   EnemyAnimState update_anim_state(const EnemyState &enemy, EnemyAnim &anim,
                                    const PlayerState &self, int it);
@@ -79,12 +80,18 @@ private:
 
   void draw_vampite(const EnemyState &enemy, const EnemyAnim &anim,
                     Camera &camera, int it);
+  void draw_skull(const EnemyState &enemy, const EnemyAnim &anim,
+                Camera &camera, int it);
+
 
 public:
   EnemyView(SDL2pp::Renderer &renderer, Loader &loader);
 
   void draw(const std::vector<EnemyState> &enemies, const PlayerState &self,
             Camera &camera, int &it);
+
+  void draw_projectiles(const std::vector<ProjectileState> &projectiles, 
+                       Camera& camera);
 };
 
 #endif

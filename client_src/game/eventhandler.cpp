@@ -93,6 +93,7 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
 
     if (m_visual.has_open_bundle()) {
       msg.type = ActionType::NULL_ACTION;
+
       if (e.type == SDL_KEYDOWN) {
         if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
           m_visual.close_bundle();
@@ -105,7 +106,16 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
         return msg;
       }
       if (m_visual.handle_bundle_mouse_event(e)) {
-        msg.type = ActionType::DONATE_ITEM;
+        if (m_visual.is_money_bundle()) {
+          uint32_t coins = m_visual.get_player_coins();
+          if (coins > 0) {
+            msg.type = ActionType::DONATE_MONEY;
+            msg.quantity = coins;
+          } else {
+            msg.type = ActionType::DONATE_ITEM;
+            msg.slot_index = m_visual.get_selected_slot();
+          }
+        }
         msg.slot_index = m_visual.get_selected_slot();
       }
 

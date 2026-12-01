@@ -116,6 +116,8 @@ public:
                      Camera &camera);
   void draw_map(ZoneId &zone);
   void draw_bundle_interface();
+  bool is_money_bundle() const;
+  uint32_t get_player_coins() const;
   std::optional<std::pair<uint16_t, uint16_t>>
   get_mouse_event(const SDL_Event &e);
   void update(const ServerMessage &msg);

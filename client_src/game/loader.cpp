@@ -131,8 +131,19 @@ void Loader::load_everything() {
   load_texture("orc_movement", 
               DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Walk.png");
 
+  //4. skull
+  load_texture("skull_1", DATA_DIR + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png");
+  load_texture("skull_2", DATA_DIR  + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_2.png");
+  load_texture("skull_3", DATA_DIR  + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_3.png");
+  load_texture("skull_4", DATA_DIR  + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_4.png");
+  load_texture("fire_skull", DATA_DIR  + "/assets/Caverns/Enemies/Skull/fire/fire_skull.png");
+
+
   load_texture("abandoned_chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_open_3.png");
-  
+  load_texture("trap_flame_down", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png");
+  load_texture("trap_flame_up", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_1.png");
+  load_texture("trap_flame_right", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png");
+  load_texture("trap_spikes", DATA_DIR + "/assets/Caverns/items and trap_animation/peaks/peaks_1.png");
     
 }
 

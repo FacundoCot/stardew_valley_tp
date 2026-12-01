@@ -71,7 +71,12 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
         element.type != StaticElementType::ORE_COAL &&
         element.type != StaticElementType::ORE_GOLD && 
         element.type != StaticElementType::ORE_LAPIS &&
-        element.type != StaticElementType::ORE_SILVER) {
+        element.type != StaticElementType::ORE_SILVER &&
+        element.type != StaticElementType::TRAP_FLAME_DOWN &&
+        element.type != StaticElementType::TRAP_FLAME_LEFT &&
+        element.type != StaticElementType::TRAP_FLAME_RIGHT &&
+        element.type != StaticElementType::TRAP_FLAME_UP &&
+        element.type != StaticElementType::TRAP_SPIKES) {
           continue;
     }
 
@@ -82,6 +87,12 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
 
     int dest_w = item.first.has_value() ? item.first->w : item.second.GetWidth();
     int dest_h = item.first.has_value() ? item.first->h : item.second.GetHeight();
+
+    if (element.type == StaticElementType::TRAP_FLAME_LEFT) {
+      visual.get_renderer().Copy(item.second, item.first, 
+                                SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h), 0.0, 
+                                SDL2pp::NullOpt, SDL_FLIP_HORIZONTAL);
+    }
 
     visual.get_renderer().Copy(item.second, item.first, SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h));
 
@@ -101,6 +112,17 @@ std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> MapVisual::get_item_rec
     return {SDL2pp::Rect(5, 65, 25, 25), loader.get_texture("ore")};
   case StaticElementType::ORE_SILVER:
     return {SDL2pp::Rect(2,2, 27, 23), loader.get_texture("ore")};
+  case StaticElementType::TRAP_FLAME_DOWN:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_down")};
+  case StaticElementType::TRAP_FLAME_UP:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_up")};
+  case StaticElementType::TRAP_FLAME_RIGHT:
+  case StaticElementType::TRAP_FLAME_LEFT:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_right")};
+
+  case StaticElementType::TRAP_SPIKES:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_spikes")};
+
   
   default:
     throw std::runtime_error("error at MapVisual, there is no StaticElementType with code: " + 
@@ -436,4 +458,12 @@ bool MapVisual::handle_bundle_mouse_event(const SDL_Event &e) {
 
 uint8_t MapVisual::get_selected_slot() const {
   return community_center.get_selected_slot();
+}
+
+bool MapVisual::is_money_bundle() const {
+  return community_center.is_money_bundle();
+}
+
+uint32_t MapVisual::get_player_coins() const {
+  return community_center.get_player_coins();
 }

@@ -33,6 +33,12 @@ void EnemyView::draw(const std::vector<EnemyState> &enemies,
     case EnemyKind::ORC:
         draw_orc(enemy, anim, camera, it);
         break;
+    case EnemyKind::VAMPIRE:
+        draw_vampite(enemy, anim, camera, it);
+        break;
+    case EnemyKind::SKULL:
+        draw_skull(enemy, anim, camera, it);
+        break;
     default:
       break;
     }
@@ -127,6 +133,52 @@ void EnemyView::draw_orc(const EnemyState &enemy, const EnemyAnim &anim,
         break;
     }
 }
+
+void EnemyView::draw_skull(const EnemyState &enemy, const EnemyAnim &anim,
+                           Camera &camera, int it) {
+  int frame_idx = (it / FRAME_TICKS) % 4;
+  SDL2pp::Texture &tex = loader.get_texture(SKULL_FRAMES[frame_idx]);
+
+  int w = tex.GetWidth();
+  int h = tex.GetHeight();
+
+  const SDL2pp::Rect &cam = camera.get_rect();
+  int dest_x = static_cast<int>(enemy.x * TILE_SIZE) - cam.x - w / 2;
+  int dest_y = static_cast<int>(enemy.y * TILE_SIZE) - cam.y - h;
+
+  SDL2pp::Rect dest(dest_x, dest_y, w, h);
+  SDL_RendererFlip flip =
+      anim.flip_left ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+
+  renderer.Copy(tex, SDL2pp::NullOpt, dest, 0.0, SDL2pp::NullOpt, flip);
+}
+
+void EnemyView::draw_projectiles(const std::vector<ProjectileState> &projectiles, 
+                                 Camera &camera) {
+  SDL2pp::Texture &tex = loader.get_texture("fire_skull");
+  int w = tex.GetWidth();
+  int h = tex.GetHeight();
+  const SDL2pp::Rect &cam = camera.get_rect();
+
+  for (const ProjectileState &proj : projectiles) {
+    if (proj.variant == EnemyVariant::GREEN_FLAME) {
+      tex.SetColorMod(100, 255, 100);
+    } else {
+      tex.SetColorMod(255, 255, 255);
+    }
+
+    int dest_x = static_cast<int>(proj.x * TILE_SIZE) - cam.x - w / 2;
+    int dest_y = static_cast<int>(proj.y * TILE_SIZE) - cam.y - h / 2;
+
+    float scale = 0.3f;
+    SDL2pp::Rect dest(dest_x, dest_y, w*scale, h*scale);
+    renderer.Copy(tex, SDL2pp::NullOpt, dest);
+  }
+
+  tex.SetColorMod(255, 255, 255);
+}
+
+
 
 void EnemyView::draw_vampite(const EnemyState &enemy, const EnemyAnim &anim,
                             Camera &camera, int it) {

@@ -171,6 +171,7 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
 
   p_visual.draw(self, camera, it);
   enemy_visual.draw(enemies, self, camera, it);
+  enemy_visual.draw_projectiles(projectiles, camera);
 
   float zoom_back = 1.0f;
   visual.set_scale(zoom_back);
@@ -194,6 +195,8 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   menu_game.display_menu();
   chat.draw_button();
   chat.display_chat();
+  gift_receiver.draw();
+
   visual.present();
 }
 
@@ -210,6 +213,7 @@ void Client::update(ServerMessage &response, MapVisual &m_visual) {
   m_visual.update(response);
   players = std::move(response.players);
   enemies = std::move(response.enemies);
+  projectiles = std::move(response.projectiles);
 
   self = response.self_player;
   camera.update_pos(self, BODY_WIDTH * 2, BODY_HEIGHT * 2);
@@ -217,6 +221,7 @@ void Client::update(ServerMessage &response, MapVisual &m_visual) {
   clock.update_from_server(response.time);
   inventory.update_from_server(response);
   h_and_e.update(response);
+  gift_receiver.update(response);
   chest_view.update_from_server(response);
 
   if (current_state == ClientState::PLAYING) {

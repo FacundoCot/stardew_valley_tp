@@ -54,6 +54,7 @@ private:
   GiftReceiver gift_receiver;
   EnemyView enemy_visual;
   std::vector<EnemyState> enemies;
+  std::vector<ProjectileState> projectiles;
 
   ZoneId zone_player = ZoneId::HOUSE_ZONE;
 
