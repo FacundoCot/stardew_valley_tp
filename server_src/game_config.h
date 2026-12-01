@@ -10,6 +10,7 @@ struct GameConfig {
     int initial_health;
     int initial_energy;
     int sword_damage;
+    int max_players;
     int day_duration_seconds;
 
     std::map<std::string, int> buy_prices;
@@ -33,6 +34,7 @@ struct GameConfig {
     int harvest_energy_cost;
     int milk_energy_cost;
     int collect_egg_energy_cost;
+    int merchant_energy_cost;
 
     int quality_watering_minutes_per_point;
     int quality_missed_watering_penalty;

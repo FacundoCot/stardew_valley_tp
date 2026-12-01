@@ -45,47 +45,51 @@ uint32_t Game::get_initial_coins() const {
 }
 
 Game::Game(std::shared_ptr<const World> world_param,
-           const GameConfig &config_param,
-           const EnemyConfig &enemy_config_param)
-    : world(std::move(world_param)), config(config_param),
-      enemy_config(enemy_config_param), item_catalog(config),
-      clock(1, config.day_duration_seconds), rng(std::random_device{}()),
-      drop_table(enemy_config), spawner(rng, enemy_config),
-      max_health(config_param.initial_health),
-      max_energy(config_param.initial_energy) {
-  if (world == nullptr) {
-    throw std::invalid_argument("el mundo no puede ser nulo");
-  }
-  farm =
-      std::dynamic_pointer_cast<const FarmZone>(world->zone(ZoneId::FARM_ZONE));
-  if (farm == nullptr) {
-    throw std::invalid_argument("el mundo tiene que tener granja");
-  }
+           const GameConfig& config_param,
+           const EnemyConfig& enemy_config_param):
+        world(std::move(world_param)),
+        config(config_param),
+        enemy_config(enemy_config_param),
+        item_catalog(config),
+        clock(1, config.day_duration_seconds),
+        rng(std::random_device{}()),
+        drop_table(enemy_config),
+        spawner(rng, enemy_config),
+        max_health(config_param.initial_health),
+        max_energy(config_param.initial_energy) {
+    if (world == nullptr) {
+        throw std::invalid_argument("el mundo no puede ser nulo");
+    }
+    farm = std::dynamic_pointer_cast<const FarmZone>(
+        world->zone(ZoneId::FARM_ZONE));
+    if (farm == nullptr) {
+        throw std::invalid_argument("el mundo tiene que tener granja");
+    }
 
-  create_traps();
-  house = std::dynamic_pointer_cast<const InteriorZone>(
-      world->zone(ZoneId::HOUSE_ZONE));
-  if (house == nullptr) {
-    throw std::invalid_argument("el mundo tiene que tener casa");
-  }
-  if (house->beds().size() != 1) {
-    throw std::invalid_argument("la casa debe tener exactamente una cama");
-  }
-  const auto [bed_x, bed_y] = house->bed_position(0);
-  shared_bed_position = {std::floor(bed_x) + 0.5f, std::floor(bed_y) + 0.5f};
-  if (!house->is_walkable(shared_bed_position.first,
-                          shared_bed_position.second)) {
-    throw std::invalid_argument("la cama debe estar sobre un tile caminable");
-  }
+    create_traps();
+    create_abandoned_chests();
+    house = std::dynamic_pointer_cast<const InteriorZone>(
+        world->zone(ZoneId::HOUSE_ZONE));
+    if (house == nullptr) {
+        throw std::invalid_argument("el mundo tiene que tener casa");
+    }
+    if (house->beds().size() != 1) {
+        throw std::invalid_argument("la casa debe tener exactamente una cama");
+    }
+    const auto [bed_x, bed_y] = house->bed_position(0);
+    shared_bed_position = {
+        std::floor(bed_x) + 0.5f,
+        std::floor(bed_y) + 0.5f
+    };
+    if (!house->is_walkable(shared_bed_position.first, shared_bed_position.second)) {
+        throw std::invalid_argument("la cama debe estar sobre un tile caminable");
+    }
 
-  // inicializo los comerciantes
-  merchants.emplace(MerchantType::PIERRE,
-                    std::make_unique<Pierre>(item_catalog));
-  merchants.emplace(MerchantType::CLINT, std::make_unique<Clint>(item_catalog));
-  merchants.emplace(MerchantType::ROBIN,
-                    std::make_unique<Robin>(item_catalog, clock.get_day()));
-  merchants.emplace(MerchantType::MARNIE,
-                    std::make_unique<Marnie>(item_catalog));
+    //inicializo los comerciantes
+    merchants.emplace(MerchantType::PIERRE, std::make_unique<Pierre>(item_catalog));
+    merchants.emplace(MerchantType::CLINT, std::make_unique<Clint>(item_catalog));
+    merchants.emplace(MerchantType::ROBIN, std::make_unique<Robin>(item_catalog, clock.get_day()));
+    merchants.emplace(MerchantType::MARNIE, std::make_unique<Marnie>(item_catalog));
 }
 
 bool Game::add_player_unlocked(int client_id, const std::string &player_name,
@@ -105,7 +109,12 @@ bool Game::add_player_unlocked(int client_id, const std::string &player_name,
     if (!world->is_walkable(zone, x, y)) {
       return false;
     }
-
+    
+    // Verifico que haya lugar para un nuevo jugador.
+    if (players.size() >= static_cast<std::size_t>(config.max_players)) {
+        return false;
+    } 
+    
     Player player(x, y, max_health, max_energy, get_initial_coins(), zone,
                   appearance);
 
@@ -955,9 +964,10 @@ bool Game::start_next_day_game() {
     animal->advance_day();
   }
 
-  clock.start_next_day();
-  update_robin_catalog_unlocked();
-  ready_clients.clear();
+    clock.start_next_day();
+    update_robin_catalog_unlocked();
+    create_abandoned_chests();
+    ready_clients.clear();
 
   return true;
 }
@@ -1255,6 +1265,7 @@ void Game::restore_save_data(const GameSaveData &data) {
   clock = GameClock(data.day, config.day_duration_seconds);
 
   update_robin_catalog_unlocked();
+  create_abandoned_chests();
 
   multiplayer_enabled = data.multiplayer;
 
@@ -1582,13 +1593,21 @@ bool Game::interact_with_merchant_unlocked(int client_id,
 
   Player &player = player_it->second;
 
-  if (player.unconscious || !near_merchant_unlocked(player, merchant)) {
-    return false;
+  if (player.unconscious || !near_merchant_unlocked(player, merchant)
+      || player.energy < config.merchant_energy_cost) {
+       return false;
   }
 
   player.active_merchant = merchant;
 
-  return true;
+    player.energy -= config.merchant_energy_cost;
+
+    if (player.energy == 0) {
+        player.unconscious = true;
+        check_day_end_unlocked();
+    }
+
+    return true;
 }
 
 // Busca si hay otro jugador conectado en la misma zona y en la
@@ -1755,20 +1774,10 @@ bool Game::till_soil_unlocked(int client_id, int x, int y) {
     return false;
   }
 
-    const size_t index = static_cast<size_t>(y) * farm->width() + x;
-    const Tile tile = farm->grid()[index];
-
-    // Solo se puede arar en las celdas marcadas como zona cultivable en el editor
-    if (!farm->is_farmland(x, y)) {
+  if (!farm->is_farmland(x, y) ||
+        farm->cabin().contains_cell(x, y) ||
+        farm->portal_at(x + 0.5f, y + 0.5f).has_value()) {
         return false;
-    }
-
-  // Verificamos que el terreno sea apto para cultivar
-  // y que no este dentro de la cabaña ni de un portal.
-  if ((tile != Tile::GRASS && tile != Tile::FLOOR) ||
-      farm->cabin().contains_cell(x, y) ||
-      farm->portal_at(x + 0.5f, y + 0.5f).has_value()) {
-    return false;
   }
 
   CellPos pos{x, y};
@@ -3160,6 +3169,11 @@ InteractionResult Game::interact(int client_id, int x, int y) {
 
     return {true};
   }
+  
+  // Interaccion con cofres abandonados
+  if (abandoned_chests.find(pos) != abandoned_chests.end()) {
+      return loot_abandoned_chest_unlocked(player, pos);
+  }
 
   // Interaccion con comerciantes
   if (player.zone == ZoneId::VILLAGE_ZONE) {
@@ -3474,4 +3488,51 @@ void Game::close_unavailable_gifts_unlocked() {
             player.pending_gift.reset();
         }
     }
+}
+
+void Game::create_abandoned_chests() {
+    abandoned_chests.clear();
+
+    for (const auto& [id, zone] : world->zones_data()) {
+
+        if (id.kind != ZoneId::Kind::CAVE_LEVEL) {
+            continue;
+        }
+
+        for (const auto& element : zone->get_static_elements()) {
+
+            if (element.type == StaticElementType::ABANDONED_CHEST) {
+
+                const ObjectPos pos{
+                    id,
+                    element.cell.first,
+                    element.cell.second
+                };
+
+                abandoned_chests.emplace(pos, rng.range(100, 200));
+            }
+        }
+    }
+}
+
+InteractionResult Game::loot_abandoned_chest_unlocked(Player& player, const ObjectPos& pos) {
+    auto it = abandoned_chests.find(pos);
+
+    if (it == abandoned_chests.end()) {
+        return {};
+    }
+
+    if (!near_object_unlocked(player, pos)) {
+        return {false, std::nullopt, "Chest is too far"};
+    }
+
+    if (it->second == 0) {
+        return {false, std::nullopt, "Chest is empty"};
+    }
+
+    player.coins += it->second;
+
+    it->second = 0;
+
+    return {true};
 }

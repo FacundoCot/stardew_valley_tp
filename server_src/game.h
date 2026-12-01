@@ -146,6 +146,7 @@ private:
     int max_health;
     int max_energy;
     int next_gift_id = 1;
+    std::map<ObjectPos, int> abandoned_chests;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -265,6 +266,10 @@ private:
     bool gift_available_unlocked(const Gift& gift, const std::string& receiver_name) const;
     void close_unavailable_gifts_unlocked();
     bool offer_gift_unlocked(int client_id, const std::string& receiver_name);
+
+    //cofres abandonados
+    void create_abandoned_chests();
+    InteractionResult loot_abandoned_chest_unlocked(Player& player, const ObjectPos& pos);
 
 public:
     explicit Game(std::shared_ptr<const World> world, const GameConfig& config,

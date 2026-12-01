@@ -94,6 +94,9 @@ GameConfig GameConfig::load(const std::string& path) {
 
     config.sword_damage =
         read_positive_int(data, "jugador", "dano_espada");
+    
+    config.max_players =
+        read_positive_int(data, "jugador", "max_jugadores");
 
     config.day_duration_seconds =
         read_positive_int(data, "tiempo", "duracion_dia_segundos");
@@ -190,6 +193,9 @@ GameConfig GameConfig::load(const std::string& path) {
 
     config.collect_egg_energy_cost =
         read_positive_int(data, "energia_acciones", "recoger_huevo");
+    
+    config.merchant_energy_cost =
+        read_positive_int(data, "energia_acciones", "hablar_comerciante");
 
     config.quality_watering_minutes_per_point =
         read_positive_int(data, "calidad_cultivos", "minutos_riego_por_punto");

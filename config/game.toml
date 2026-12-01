@@ -2,6 +2,7 @@
 vida_inicial = 1000
 energia_inicial = 1000
 dano_espada = 25
+max_jugadores = 4
 
 [tiempo]
 duracion_dia_segundos = 220
@@ -73,6 +74,7 @@ regar = 1
 cosechar = 1
 ordenar_vaca = 1
 recoger_huevo = 1
+hablar_comerciante = 1
 
 [calidad_cultivos]
 minutos_riego_por_punto = 60
