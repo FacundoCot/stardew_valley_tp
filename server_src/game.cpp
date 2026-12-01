@@ -1289,26 +1289,26 @@ void Game::restore_save_data(const GameSaveData &data) {
 }
 
 bool Game::select_slot(int client_id, int slot_index) {
-  std::lock_guard<std::mutex> lock(mtx);
+    std::lock_guard<std::mutex> lock(mtx);
 
-  auto client_it = connected_clients.find(client_id);
-  if (client_it == connected_clients.end()) {
-    return false;
-  }
+    auto client_it = connected_clients.find(client_id);
+    if (client_it == connected_clients.end()) {
+        return false;
+    }
 
-  Player &player = players.at(client_it->second);
-  const auto &slots = player.inventory.get_stacks();
+    Player &player = players.at(client_it->second);
+    const auto &slots = player.inventory.get_stacks();
 
-  if (slot_index < 1 || static_cast<size_t>(slot_index) > slots.size()) {
-    return false;
-  }
+    if (slot_index < 1 || static_cast<size_t>(slot_index) > slots.size()) {
+        return false;
+    }
 
-  if (player.selected_slot == slot_index) {
-    return false;
-  }
+    if (player.selected_slot == slot_index - 1) {
+        return false;
+    }
 
-  player.selected_slot = slot_index - 1;
-  return true;
+    player.selected_slot = slot_index - 1;
+    return true;
 }
 
 int Game::get_selected_slot(int client_id) const {
