@@ -80,32 +80,37 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
             "spawn.calaveras_por_nivel no puede superar 1");
     }
     const auto& points = level.enemy_spawns();
-    std::vector<SpawnCategory> categories{
-        SpawnCategory::ORC
-    };
+    if (points.empty()) {
+        return {};
+    }
+
+    // Exactamente un grupo de orcos por nivel. El resto de los puntos
+    // se reparte entre los demas tipos; si sobran puntos quedan vacios.
+    std::vector<SpawnCategory> others;
     const int vampire_pairs = rng.range(config.vampire_pairs_min,
                                         config.vampire_pairs_max);
     for (int i = 0; i < vampire_pairs; ++i) {
-        categories.push_back(SpawnCategory::VAMPIRE_PAIR);
+        others.push_back(SpawnCategory::VAMPIRE_PAIR);
     }
     const int skeleton_count = rng.range(config.skeletons_min,
                                          config.skeletons_max);
     const size_t skeleton_sites =
         std::min(static_cast<size_t>(skeleton_count), points.size());
     for (size_t i = 0; i < skeleton_sites; ++i) {
-        categories.push_back(SpawnCategory::SKELETON);
+        others.push_back(SpawnCategory::SKELETON);
     }
     if (config.skulls_per_level == 1) {
-        categories.push_back(SpawnCategory::SKULL);
+        others.push_back(SpawnCategory::SKULL);
     }
 
-    rng.shuffle(categories.begin(), categories.end());
-    if (categories.size() > points.size()) {
-        categories.resize(points.size());
+    rng.shuffle(others.begin(), others.end());
+    const size_t other_slots = points.size() - 1;
+    if (others.size() > other_slots) {
+        others.resize(other_slots);
     }
-    while (categories.size() < points.size()) {
-        categories.push_back(SpawnCategory::ORC);
-    }
+
+    std::vector<SpawnCategory> categories{SpawnCategory::ORC};
+    categories.insert(categories.end(), others.begin(), others.end());
     rng.shuffle(categories.begin(), categories.end());
 
     std::vector<size_t> point_order(points.size());
@@ -115,7 +120,7 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
     rng.shuffle(point_order.begin(), point_order.end());
 
     std::vector<std::unique_ptr<Enemy>> result;
-    for (size_t i = 0; i < point_order.size(); ++i) {
+    for (size_t i = 0; i < categories.size(); ++i) {
         const auto& anchor = points[point_order[i]];
         switch (categories[i]) {
             case SpawnCategory::ORC: {

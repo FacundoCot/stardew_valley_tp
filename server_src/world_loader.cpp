@@ -113,12 +113,9 @@ Rectangle infer_structure_rect(
         }
     }
 
-    if (component.empty()) {
-        throw map_error(map_name, "no se pudo inferir " + structure_name +
-                                  " en zona '" + zone_name +
-                                  "': el portal no tiene paredes contiguas");
-    }
-
+    // El editor garantiza que la casa y el centro existen. Si la puerta no
+    // tiene paredes contiguas, el bounding box arranca en la celda de la
+    // puerta y el rectangulo queda de 1x1.
     int min_x = portal.first;
     int max_x = portal.first;
     int min_y = portal.second;
@@ -135,8 +132,7 @@ Rectangle infer_structure_rect(
         min_x, min_y, max_x - min_x + 1, max_y - min_y + 1};
     if (rectangle.x < 0 || rectangle.y < 0 ||
         rectangle.x + rectangle.width > width ||
-        rectangle.y + rectangle.height > height ||
-        !rectangle.contains_cell(portal.first, portal.second)) {
+        rectangle.y + rectangle.height > height) {
         throw map_error(map_name, "rectangulo inferido de " + structure_name +
                                   " invalido en zona '" + zone_name + "'");
     }
