@@ -3,7 +3,6 @@
 
 #include "../common_src/item_types.h"
 #include "save_data_structs.h"
-#include <optional>
 
 const int DAY_MINUTES = 1200;
 

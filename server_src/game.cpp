@@ -578,11 +578,6 @@ private:
   const Enemy &self;
 };
 
-bool Game::damage_player(const std::string &player_name, int amount) {
-  std::lock_guard<std::mutex> lock(mtx);
-  return damage_player_unlocked(player_name, amount);
-}
-
 bool Game::update(float dt) {
   std::lock_guard<std::mutex> lock(mtx);
 
@@ -906,11 +901,6 @@ InteractionResult Game::mine_ore_unlocked(int client_id, int x, int y) {
     return {true, std::nullopt, nullptr, message};
 }
 
-void Game::add_enemy(std::unique_ptr<Enemy> enemy) {
-  std::lock_guard<std::mutex> lock(mtx);
-  enemies.push_back(std::move(enemy));
-}
-
 void Game::handle_enemy_killed_unlocked(Enemy &enemy,
                                         const std::string &killer) {
   auto player = players.find(killer);
@@ -1102,11 +1092,6 @@ bool Game::all_players_ready_no_mutex() const {
   }
 
   return ready_clients.size() == connected_clients.size();
-}
-
-bool Game::all_players_ready() const {
-  std::lock_guard<std::mutex> lock(mtx);
-  return all_players_ready_no_mutex();
 }
 
 bool Game::start_next_day_game() {
@@ -1490,17 +1475,6 @@ bool Game::select_slot(int client_id, int slot_index) {
 
   player.selected_slot = slot_index;
   return true;
-}
-
-int Game::get_selected_slot(int client_id) const {
-  std::lock_guard<std::mutex> lock(mtx);
-
-  auto client_it = connected_clients.find(client_id);
-  if (client_it == connected_clients.end()) {
-    return -1;
-  }
-
-  return players.at(client_it->second).selected_slot;
 }
 
 void Game::check_day_end_unlocked() {
@@ -2303,24 +2277,6 @@ bool Game::has_placed_object_unlocked(const ObjectPos &pos) const {
 
 bool Game::is_live_ore_unlocked(const ObjectPos& pos) const {
     return ore_index.count(pos) > 0 && depleted_ores.count(pos) == 0;
-}
-
-void Game::reset_cave_ores_unlocked(int level) {
-    const ZoneId zone{ZoneId::Kind::CAVE_LEVEL, level};
-    for (auto it = ore_hits.begin(); it != ore_hits.end();) {
-        if (it->first.zone == zone) {
-            it = ore_hits.erase(it);
-        } else {
-            ++it;
-        }
-    }
-    for (auto it = depleted_ores.begin(); it != depleted_ores.end();) {
-        if (it->zone == zone) {
-            it = depleted_ores.erase(it);
-        } else {
-            ++it;
-        }
-    }
 }
 
 // Celdas donde no puede aparecer un enemigo: minerales, cerca de un jugador

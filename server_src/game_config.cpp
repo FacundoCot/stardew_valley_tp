@@ -1,7 +1,6 @@
 
 #include "game_config.h"
 
-#include <cstdint>
 #include <stdexcept>
 #include <toml++/toml.hpp>
 

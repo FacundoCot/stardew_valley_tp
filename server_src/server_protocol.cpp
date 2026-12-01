@@ -448,14 +448,6 @@ void ServerProtocol::send_message(const ServerMessage& message) {
 
           break;
         }
-        /*
-        case MessageType::INVENTORY_STATE:
-          send_inventory_state(message.inventory);
-          break;
-        case MessageType::TIME_STATE:
-          send_time_state(message.time);
-          break;
-        */
         case MessageType::CHAT_MESSAGE:
           send_chat_message(message.chat);
           break;
@@ -514,18 +506,6 @@ MenuRequest ServerProtocol::recv_menu_request() {
     }
 }
 
-
-/*std::string ClientProtocol::serialize_username(const ClientMessage &msg_to_server) {
-  size_t len_msg = sizeof(uint8_t) + sizeof(uint16_t) + msg_to_server.player_name.length();
-  std::string buffer;
-  buffer.reserve(len_msg);
-
-  buffer += static_cast<uint8_t>(msg_to_server.type);
-  buffer += msg_to_server.player_name.length();
-  buffer += msg_to_server.player_name;
-
-  return buffer;
-}*/
 
 CharacterAppearance ServerProtocol::recv_appearance(){
   uint16_t parts[7] = {};

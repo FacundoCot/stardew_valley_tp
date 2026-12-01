@@ -229,11 +229,8 @@ std::shared_ptr<const World> WorldLoader::load(
     }
 
     const std::string root_name = read_string(root, "name", map_name, "raiz");
-    if (map_name != "por_defecto" && root_name != map_name) {
+    if (root_name != map_name) {
         throw map_error(map_name, "campo raiz 'name' no coincide con el nombre del archivo");
-    }
-    if (map_name == "por_defecto" && root_name != "map_1") {
-        throw map_error(map_name, "alias por_defecto requiere name = \"map_1\"");
     }
 
     const int tile_size = read_int(root, "tile_size", map_name, "raiz");
@@ -335,7 +332,7 @@ std::shared_ptr<const World> WorldLoader::load(
         } else {
             throw map_error(map_name, "zona desconocida '" + kind + "'");
         }
-        if (zones.count(id) != 0) {
+        if (logical_grids.count(id) != 0) {
             throw map_error(map_name, "zona duplicada '" + kind +
                                       (kind == "cave" ? " nivel " + std::to_string(level) : ""));
         }

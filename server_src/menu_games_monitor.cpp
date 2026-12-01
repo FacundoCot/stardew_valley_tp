@@ -42,13 +42,12 @@ GameRuntime& MenuGamesMonitor::load_game_unlocked(const std::string& game_code) 
     }
     const GameSaveData& data = saved->second;
 
-    // TODO: el guardado debe persistir el nombre del mundo.
     auto game = std::make_shared<Game>(catalog.get(data.world_name), config, enemy_config);
     game->restore_save_data(data);
 
         auto runtime = std::make_unique<GameRuntime>(
         registry, save_disc, game_code, game,
-        data.game_name, data.owner_name, data.world_name, data.multiplayer);
+        data.game_name, data.owner_name, data.world_name);
         GameRuntime& ref = *runtime;
     games[game_code] = std::move(runtime);
     saved_games.erase(game_code);
@@ -61,16 +60,14 @@ GameRuntime::GameRuntime(ClientRegistry& registry,
                          std::shared_ptr<Game> game_param,
                          std::string game_name_param,
                          std::string owner_name_param,
-                         std::string world_name_param,
-                         bool multiplayer_param):
+                         std::string world_name_param):
         game(std::move(game_param)),
         game_code(std::move(game_code_param)),
         game_name(std::move(game_name_param)),
         owner_name(std::move(owner_name_param)),
         world_name(std::move(world_name_param)),
-        multiplayer(multiplayer_param),
         manager(registry, game, save_disc, game_code,
-                game_name, owner_name, world_name, multiplayer),
+                game_name, owner_name, world_name),
         loop(manager, game->get_actions_queue()) {
 
     loop.start();
@@ -99,7 +96,7 @@ MenuResult MenuGamesMonitor::create_game(int client_id,
     std::string code = std::to_string(next_game_code++);
 
     games[code] = std::make_unique<GameRuntime>(registry, save_disc, code, game,
-            game_name, player_name, world_name, false);
+            game_name, player_name, world_name);
 
     auto join = std::make_shared<JoinAction>();
     join->set_client_id(client_id);

@@ -52,10 +52,8 @@ public:
     bool register_hit(const std::string& player_name);
 
     ZoneId get_zone() const { return zone; }
-    TrapKind get_kind() const { return kind; }
     int get_x() const { return x; }
     int get_y() const { return y; }
-    const std::vector<TrapCell>& get_hazard() const { return hazard; }
     int get_damage() const { return timings.damage; }
 };
 
