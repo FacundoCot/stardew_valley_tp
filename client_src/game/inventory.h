@@ -143,10 +143,10 @@ private:
 
       //other 
       {{ItemType::CHEST, Quality::BASE}, {"chest", SDL2pp::NullOpt}},
-      {{ItemType::SILVER, Quality::BASE}, {"chest", SDL2pp::Rect(100, 17, 11, 11)}},
-      {{ItemType::COAL, Quality::BASE}, {"chest", SDL2pp::Rect(99, 48, 11, 11)}},
-      {{ItemType::LAPIS_LAZULI, Quality::BASE}, {"chest", SDL2pp::Rect(99, 80, 11, 11)}},
-      {{ItemType::GOLD, Quality::BASE}, {"chest", SDL2pp::Rect(99, 112, 11, 11)}},
+      {{ItemType::SILVER, Quality::BASE}, {"ore", SDL2pp::Rect(100, 17, 11, 11)}},
+      {{ItemType::COAL, Quality::BASE}, {"ore", SDL2pp::Rect(99, 48, 11, 11)}},
+      {{ItemType::LAPIS_LAZULI, Quality::BASE}, {"ore", SDL2pp::Rect(99, 80, 11, 11)}},
+      {{ItemType::GOLD, Quality::BASE}, {"ore", SDL2pp::Rect(99, 112, 11, 11)}},
 
 
   };
