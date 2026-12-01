@@ -91,6 +91,10 @@ void Loader::load_everything() {
   load_texture("beam", "client_src/data/assets/Misc/spr_deco_beam.png");
   load_texture("community_center", "client_src/data/assets/Market/Community "
                                    "Center/ComunityCenter_Offerings.png");
+
+  load_texture("end_screen", "client_src/data/end_screen.jpeg");
+  load_texture("chest", "client_src/data/assets/Caverns/items and trap_animation/chest/chest_4.png");
+  load_texture("ore", "client_src/data/assets/Caverns/Mining/ore.png");
 }
 
 void Loader::load_map_textures(SerializedWorld &world) {

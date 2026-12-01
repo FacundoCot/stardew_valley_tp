@@ -170,3 +170,52 @@ SDL2pp::Texture &Inventory::get_texture(Loader &loader, ItemType &type) {
     throw ItemNotFound("Error at inventory. There is no item with that code!");
   }
 }
+
+void Inventory::draw_item(Visual& visual, Loader& loader, ItemType& type, Quality quality,
+                            const int& x, const int& y, const int& w, const int& h) const 
+{
+
+    auto it = item_sprites.find({type, quality});
+    if (it == item_sprites.end()) {
+        throw ItemNotFound("error at Inventory. There is no item with code:" +
+                            std::to_string(static_cast<uint8_t>(type)));
+    }
+
+    const ItemSprite &sprite = it->second;
+    SDL2pp::Texture& tex = loader.get_texture(sprite.sheet);
+
+    SDL2pp::Rect dest(x, y, w, h);
+
+    visual.get_renderer().Copy(tex, sprite.src, dest);
+
+    if (quality == Quality::PERFECT) {
+        auto &renderer = visual.get_renderer();
+        renderer.SetDrawColor(255, 255, 255);
+        renderer.DrawRect(dest);
+    }
+}
+
+
+std::optional<uint8_t> Inventory::get_slot(Visual& visual, const int& mouse_x, const int& mouse_y) const {
+
+
+    int dest_w = w_inv_slot * scale;
+    int dest_h = h_inv_slot * scale;
+
+    int total_width = dest_w * static_cast<int>(slots.size());
+    int start_x = (visual.get_window().GetWidth() - total_width) / 2;
+    int start_y = visual.get_window().GetHeight() - dest_h - margin;
+
+    if (mouse_x < start_x || mouse_x >= start_x + total_width ||
+        mouse_y < start_y || mouse_y >= start_y + dest_h ) {
+        
+        return std::nullopt;
+    }
+
+    uint8_t index = static_cast<uint8_t>((mouse_x - start_x) / dest_w);
+
+    if (index >= slots.size() || slots[index].is_empty) {
+        return std::nullopt;
+    }
+    return index;
+}

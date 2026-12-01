@@ -246,6 +246,8 @@ SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
     return loader.get_texture("crate_2");
   case ItemType::WELL:
     return loader.get_texture("well");
+  case ItemType::CHEST:
+    return loader.get_texture("chest");
 
   default:
     throw std::runtime_error(

@@ -46,7 +46,8 @@ ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
 
 ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
                                            Camera &camera, ClientState &state,
-                                           Button &btn, MapVisual &m_visual) {
+                                           Button &btn, MapVisual &m_visual, GameEnder& g_ender,
+                                           ChestView& chest_v) {
   ClientMessage msg;
   if (e.type == SDL_QUIT) {
     msg.type = ActionType::DISCONNECT;
@@ -65,8 +66,27 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
       change_window_dimension(e, visual, camera);
     }
 
-    // El bundle es una interfaz modal: mientras esta abierto no se procesan
-    // movimientos ni interacciones con el mapa. ESC solicita cerrarlo.
+    if (g_ender.has_game_end()) {
+      msg.type = ActionType::NULL_ACTION;
+
+      if (chat.is_chat_open()) {
+        chat.toggle();
+      }
+      
+      if (e.type == SDL_KEYDOWN) {
+        if (e.key.keysym.sym == SDLK_ESCAPE && e.key.repeat == 0) {
+          msg.type = ActionType::DISCONNECT;
+          return msg;
+        }
+      }
+
+      return msg;
+    }
+
+    if (chest_v.is_open()) {
+      return chest_v.handle_event(e);
+    }
+
     if (m_visual.has_open_bundle()) {
       msg.type = ActionType::NULL_ACTION;
       if (e.type == SDL_KEYDOWN) {
@@ -227,7 +247,7 @@ bool EventHandler::is_select_slot(const SDL_Event &e) {
 ClientMessage EventHandler::select_slot(const SDL_Event &e,
                                         ClientMessage &msg) {
   msg.type = ActionType::SELECT_SLOT;
-  msg.slot_index = e.key.keysym.sym - SDLK_0;
+  msg.slot_index = e.key.keysym.sym - SDLK_1;
   return msg;
 }
 
