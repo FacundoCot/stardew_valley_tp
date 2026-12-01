@@ -172,6 +172,11 @@ struct BundleItemState {
     int donated;
 };
 
+struct OreState {
+    uint16_t cell_x;
+    uint16_t cell_y;
+};
+
 struct FightBundleState {
     bool skeletons_done = false;
     bool vampires_done = false;
@@ -270,6 +275,7 @@ struct ServerMessage {
   std::optional<ChestState> open_chest;
   std::optional<BundleState> open_bundle;
   std::optional<GiftState> pending_gift;
+  std::vector<OreState> depleted_ores;
   bool game_completed = false;
   bool multiplayer_enabled = false;
 };
