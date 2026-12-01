@@ -21,6 +21,7 @@ namespace {
 const float PLAYER_STEP = 1.0f;
 const int HITBOX_WIDTH = 1;
 const int HITBOX_HEIGHT = 2;
+const float PLAYER_ATTACK_RANGE = 2.0f;
 
 bool apply_health(Player &player, int health, int max_health) {
   int new_life = health;
@@ -677,80 +678,68 @@ void Game::apply_trap_damage_unlocked() {
 }
 
 bool Game::attack_unlocked(int client_id) {
-
-  // si el dia termino no hay que moverse
-  if (clock.is_finished()) {
-    return false;
-  }
-
-  auto client_it = connected_clients.find(client_id);
-  if (client_it == connected_clients.end()) {
-    return false;
-  }
-  auto player_it = players.find(client_it->second);
-  if (player_it == players.end()) {
-    return false;
-  }
-
-  Player &player = player_it->second;
-  if (player.unconscious || player.attack_cooldown_left > 0.0f) {
-    return false;
-  }
-
-  float target_x = player.x;
-  float target_y = player.y;
-  switch (player.facing) {
-  case Direction::UP:
-    target_y -= 1.0f;
-    break;
-  case Direction::DOWN:
-    target_y += 1.0f;
-    break;
-  case Direction::LEFT:
-    target_x -= 1.0f;
-    break;
-  case Direction::RIGHT:
-    target_x += 1.0f;
-    break;
-  case Direction::DEFAULT:
-    return false;
-  }
-
-  player.attack_cooldown_left = PLAYER_ATTACK_COOLDOWN;
-
-  const int damage = is_weakened(player.health, max_health)
-                         ? config.sword_damage / 2
-                         : config.sword_damage;
-  const int target_cell_x = static_cast<int>(std::floor(target_x));
-  const int target_cell_y = static_cast<int>(std::floor(target_y));
-
-  for (auto &enemy : enemies) {
-    if (!enemy->is_visible() || enemy->get_zone() != player.zone) {
-      continue;
+    if (clock.is_finished()) {
+        return false;
     }
-    const int enemy_cell_x = static_cast<int>(std::floor(enemy->get_x()));
-    const int enemy_cell_y = static_cast<int>(std::floor(enemy->get_y()));
-    if (enemy_cell_x == target_cell_x && enemy_cell_y == target_cell_y) {
-      const bool was_alive = !enemy->is_dead();
-      enemy->take_damage(damage);
-      if (was_alive && enemy->is_dead()) {
-        handle_enemy_killed_unlocked(*enemy, client_it->second);
-      }
-      break;
+
+    auto client_it = connected_clients.find(client_id);
+    if (client_it == connected_clients.end()) {
+        return false;
     }
-  }
 
-  remove_dead_enemies_unlocked();
+    auto player_it = players.find(client_it->second);
+    if (player_it == players.end()) {
+        return false;
+    }
 
-  player.energy = std::max(0, player.energy - ATTACK_ENERGY_COST);
+    Player& player = player_it->second;
 
-  if (player.energy == 0) {
-    player.unconscious = true;
-  }
+    if (player.unconscious ||
+        player.attack_cooldown_left > 0.0f) {
+        return false;
+    }
 
-  check_day_end_unlocked();
+    player.attack_cooldown_left = PLAYER_ATTACK_COOLDOWN;
 
-  return true;
+    const int damage = is_weakened(player.health, max_health)
+                           ? config.sword_damage / 2
+                           : config.sword_damage;
+
+    for (auto& enemy : enemies) {
+        if (!enemy->is_visible() ||
+            enemy->is_dead() ||
+            enemy->get_zone() != player.zone ||
+            enemy->kind() == EnemyKind::SKULL) {
+            continue;
+        }
+
+        const float distance = std::max(
+            std::abs(enemy->get_x() - player.x),
+            std::abs(enemy->get_y() - player.y)
+        );
+
+        if (distance <= PLAYER_ATTACK_RANGE) {
+            enemy->take_damage(damage);
+
+            if (enemy->is_dead()) {
+                handle_enemy_killed_unlocked(*enemy, client_it->second);
+            }
+
+            break;
+        }
+    }
+
+    remove_dead_enemies_unlocked();
+
+    player.energy = std::max(0, player.energy - ATTACK_ENERGY_COST);
+
+    if (player.energy == 0) {
+        player.unconscious = true;
+    }
+
+    check_day_end_unlocked();
+
+    return true;
 }
 
 InteractionResult Game::mine_ore_unlocked(int client_id, int x, int y) {
@@ -3477,31 +3466,9 @@ InteractionResult Game::interact(int client_id, int x, int y) {
 
 
   // Atacar
-  if (type == ItemType::SWORD && player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
-
-    int target_x = static_cast<int>(std::floor(player.x));
-    int target_y = static_cast<int>(std::floor(player.y));
-
-    switch (player.facing) {
-    case Direction::UP:
-      --target_y;
-      break;
-    case Direction::DOWN:
-      ++target_y;
-      break;
-    case Direction::LEFT:
-      --target_x;
-      break;
-    case Direction::RIGHT:
-      ++target_x;
-      break;
-    default:
-      return {};
-    }
-
-    if (target_x == x && target_y == y) {
+  if (type == ItemType::SWORD &&
+      player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
       return {attack_unlocked(client_id)};
-    }
   }
 
   return {};
