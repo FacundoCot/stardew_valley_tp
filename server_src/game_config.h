@@ -6,12 +6,20 @@
 
 #include "../common_src/item_types.h"
 
+struct MiningConfig {
+    int energy_per_hit;
+    std::map<ItemType, int> hits_required;
+    int lapis_break_percent;
+    int silver_herd_percent;
+};
+
 struct GameConfig {
     int initial_health;
     int initial_energy;
     int sword_damage;
     int max_players;
     int day_duration_seconds;
+    MiningConfig mining;
 
     std::map<std::string, int> buy_prices;
     std::map<std::string, int> sell_prices;

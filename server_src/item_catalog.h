@@ -18,6 +18,7 @@ struct CatalogEntry {
 class ItemCatalog {
 private:
     std::map<ItemType, CatalogEntry> entries;
+    std::map<std::string, ItemType> aliases;
 
     void add_entry(ItemType type, const std::string& name, const GameConfig& config);
 

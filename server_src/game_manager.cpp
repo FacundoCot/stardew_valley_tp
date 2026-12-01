@@ -481,6 +481,10 @@ void GameManager::interact(int client_id, int x, int y) {
         return;
     }
 
+    if (result.message) {
+        send_system_message(client_id, *result.message);
+    }
+
     send_state();
 }
 

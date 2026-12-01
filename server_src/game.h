@@ -32,6 +32,7 @@
 #include "drop_table.h"
 #include "community_center.h"
 #include "enemy_spawner.h"
+#include "mining_rules.h"
 #include "projectile.h"
 #include "chest.h"
 #include "trap.h"
@@ -72,6 +73,7 @@ struct InteractionResult {
     bool success = false;
     std::optional<MerchantType> merchant = std::nullopt;
     const char* error = nullptr;
+    std::optional<std::string> message = std::nullopt;
 };
 
 struct Player {
@@ -114,6 +116,10 @@ private:
     std::shared_ptr<const InteriorZone> house;
     std::pair<float, float> shared_bed_position;
     GameConfig config;
+    MiningRules mining;
+    std::map<ObjectPos, StaticElementType> ore_index;
+    std::map<ObjectPos, int> ore_hits;
+    std::set<ObjectPos> depleted_ores;
     EnemyConfig enemy_config;
     ItemCatalog item_catalog;
     std::map<MerchantType, std::unique_ptr<Merchant>> merchants;
@@ -193,6 +199,10 @@ private:
     //interacciones con objetos
     bool has_placed_object_unlocked(const ObjectPos& pos) const;
     bool can_place_object_unlocked(const ObjectPos& pos) const;
+    bool is_live_ore_unlocked(const ObjectPos& pos) const;
+    InteractionResult mine_ore_unlocked(int client_id, int x, int y);
+    void spawn_orc_herd_unlocked(const ObjectPos& stone);
+    void reset_cave_ores_unlocked(int level);
     bool is_decoration(ItemType type);
     std::vector<PlacedObjectState> placed_objects_state(ZoneId zone) const;
     bool place_object_unlocked(int client_id, int x, int y);

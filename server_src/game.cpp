@@ -49,6 +49,7 @@ Game::Game(std::shared_ptr<const World> world_param,
            const EnemyConfig& enemy_config_param):
         world(std::move(world_param)),
         config(config_param),
+        mining(config.mining),
         enemy_config(enemy_config_param),
         item_catalog(config),
         clock(1, config.day_duration_seconds),
@@ -60,6 +61,21 @@ Game::Game(std::shared_ptr<const World> world_param,
     if (world == nullptr) {
         throw std::invalid_argument("el mundo no puede ser nulo");
     }
+    for (int level = 1; level <= 10; ++level) {
+        const ZoneId zone_id{ZoneId::Kind::CAVE_LEVEL, level};
+        const auto cave = world->zone(zone_id);
+        if (!cave) {
+            continue;
+        }
+        for (const StaticElement& element : cave->get_static_elements()) {
+            if (MiningRules::is_ore_element(element.type)) {
+                ore_index.emplace(
+                    ObjectPos{zone_id, element.cell.first, element.cell.second},
+                    element.type);
+            }
+        }
+    }
+
     farm = std::dynamic_pointer_cast<const FarmZone>(
         world->zone(ZoneId::FARM_ZONE));
     if (farm == nullptr) {
@@ -182,17 +198,16 @@ Game::MovementResult Game::move_player_unlocked(const std::string &name,
       player.y = portal->arrival.second;
       if (portal->destination.kind == ZoneId::Kind::CAVE_LEVEL) {
         const ZoneId room = portal->destination;
-        const bool occupied =
-            std::any_of(connected_clients.begin(), connected_clients.end(),
-                        [&](const auto &client) {
-                          if (client.second == name) {
-                            return false;
-                          }
-                          const auto connected_player =
-                              players.find(client.second);
-                          return connected_player != players.end() &&
-                                 connected_player->second.zone == room;
-                        });
+        const bool occupied = std::any_of(
+            connected_clients.begin(), connected_clients.end(),
+            [&](const auto &client) {
+              if (client.second == name) {
+                return false;
+              }
+              const auto connected_player = players.find(client.second);
+              return connected_player != players.end() &&
+                     connected_player->second.zone == room;
+            });
         if (!occupied) {
           enemies.erase(
               std::remove_if(enemies.begin(), enemies.end(),
@@ -207,6 +222,7 @@ Game::MovementResult Game::move_player_unlocked(const std::string &name,
                     return projectile->get_spec().zone == room;
                   }),
               projectiles.end());
+          reset_cave_ores_unlocked(room.level);
           auto cave =
               std::dynamic_pointer_cast<const CaveLevel>(world->zone(room));
           if (cave) {
@@ -235,6 +251,10 @@ Game::MovementResult Game::move_player_unlocked(const std::string &name,
                         static_cast<int>(step_y)};
 
     if (has_placed_object_unlocked(pos)) {
+      return moved_any ? MovementResult::MOVED : MovementResult::BLOCKED;
+    }
+
+    if (is_live_ore_unlocked(pos)) {
       return moved_any ? MovementResult::MOVED : MovementResult::BLOCKED;
     }
 
@@ -444,7 +464,12 @@ public:
   explicit EnemyView(Game &g) : game(g) {}
 
   bool can_walk(ZoneId requested_zone, float x, float y) override {
-    return game.world->is_walkable(requested_zone, x, y);
+    if (!game.world->is_walkable(requested_zone, x, y)) {
+      return false;
+    }
+    const ObjectPos pos{requested_zone, static_cast<int>(std::floor(x)),
+                        static_cast<int>(std::floor(y))};
+    return !game.is_live_ore_unlocked(pos);
   }
 
   bool nearest_player(ZoneId requested_zone, float x, float y,
@@ -724,6 +749,89 @@ bool Game::attack_unlocked(int client_id) {
   check_day_end_unlocked();
 
   return true;
+}
+
+InteractionResult Game::mine_ore_unlocked(int client_id, int x, int y) {
+    const auto client_it = connected_clients.find(client_id);
+    if (client_it == connected_clients.end()) {
+        return {};
+    }
+
+    const auto player_it = players.find(client_it->second);
+    if (player_it == players.end()) {
+        return {};
+    }
+    Player& player = player_it->second;
+
+    if (clock.is_finished() || player.unconscious ||
+        player.zone.kind != ZoneId::Kind::CAVE_LEVEL) {
+        return {};
+    }
+
+    int target_x = static_cast<int>(std::floor(player.x));
+    int target_y = static_cast<int>(std::floor(player.y));
+    switch (player.facing) {
+        case Direction::UP:    --target_y; break;
+        case Direction::DOWN:  ++target_y; break;
+        case Direction::LEFT:  --target_x; break;
+        case Direction::RIGHT: ++target_x; break;
+        case Direction::DEFAULT: return {};
+    }
+    if (target_x != x || target_y != y) {
+        return {};
+    }
+
+    const ObjectPos pos{player.zone, x, y};
+    if (!is_live_ore_unlocked(pos)) {
+        return {};
+    }
+
+    const auto item = MiningRules::item_for_element(ore_index.at(pos));
+    if (!item) {
+        throw std::logic_error("Tipo de mineral invalido");
+    }
+
+    const int energy_cost = mining.energy_per_hit();
+    if (player.energy < energy_cost) {
+        return {false, std::nullopt, "Energia insuficiente"};
+    }
+
+    const Item mined_item(*item, Quality::BASE);
+    if (!player.inventory.can_add_item(mined_item, 1)) {
+        return {false, std::nullopt, "Inventario lleno"};
+    }
+
+    player.energy = std::max(0, player.energy - energy_cost);
+    const int hits = ++ore_hits[pos];
+    if (hits < mining.hits_required(*item)) {
+        if (player.energy == 0) {
+            player.unconscious = true;
+            check_day_end_unlocked();
+        }
+        return {true};
+    }
+
+    depleted_ores.insert(pos);
+    ore_hits.erase(pos);
+
+    std::string message;
+    if (*item == ItemType::LAPIS_LAZULI &&
+        mining.roll_lapis_break(rng)) {
+        message = "La piedra de lapislazuli se rompio";
+    } else {
+        player.inventory.add_item(mined_item, 1);
+        message = "Obtuviste " + item_catalog.get_item_name(*item);
+        if (*item == ItemType::SILVER && mining.roll_silver_herd(rng)) {
+            spawn_orc_herd_unlocked(pos);
+            message = "Obtuviste plata. Se avecina una manada de orcos!";
+        }
+    }
+
+    if (player.energy == 0) {
+        player.unconscious = true;
+    }
+    check_day_end_unlocked();
+    return {true, std::nullopt, nullptr, message};
 }
 
 void Game::add_enemy(std::unique_ptr<Enemy> enemy) {
@@ -1259,6 +1367,8 @@ void Game::restore_save_data(const GameSaveData &data) {
   animals.clear();
   open_bundles.clear();
   completed_bundle_events.clear();
+  ore_hits.clear();
+  depleted_ores.clear();
 
   next_animal_id = 0;
 
@@ -1362,6 +1472,8 @@ void Game::request_world_cleanup_unlocked() {
 void Game::clear_world_unlocked() {
     enemies.clear();
     projectiles.clear();
+    ore_hits.clear();
+    depleted_ores.clear();
     world_cleanup_pending = false;
 }
 
@@ -2116,6 +2228,76 @@ bool Game::is_decoration(ItemType type) {
 bool Game::has_placed_object_unlocked(const ObjectPos &pos) const {
   return decorations.find(pos) != decorations.end() ||
          chests.find(pos) != chests.end();
+}
+
+bool Game::is_live_ore_unlocked(const ObjectPos& pos) const {
+    return ore_index.count(pos) > 0 && depleted_ores.count(pos) == 0;
+}
+
+void Game::reset_cave_ores_unlocked(int level) {
+    const ZoneId zone{ZoneId::Kind::CAVE_LEVEL, level};
+    for (auto it = ore_hits.begin(); it != ore_hits.end();) {
+        if (it->first.zone == zone) {
+            it = ore_hits.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    for (auto it = depleted_ores.begin(); it != depleted_ores.end();) {
+        if (it->zone == zone) {
+            it = depleted_ores.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void Game::spawn_orc_herd_unlocked(const ObjectPos& stone) {
+    const auto cave = std::dynamic_pointer_cast<const CaveLevel>(
+        world->zone(stone.zone));
+    if (!cave) {
+        return;
+    }
+
+    const auto is_blocked = [this, zone = stone.zone](int x, int y) {
+        if (is_live_ore_unlocked({zone, x, y})) {
+            return true;
+        }
+
+        for (const auto& client : connected_clients) {
+            const auto player_it = players.find(client.second);
+            if (player_it == players.end() ||
+                player_it->second.zone != zone) {
+                continue;
+            }
+            const Player& player = player_it->second;
+            const int player_x = static_cast<int>(std::floor(player.x));
+            const int player_y = static_cast<int>(std::floor(player.y));
+            if (std::max(std::abs(x - player_x),
+                         std::abs(y - player_y)) <= 1) {
+                return true;
+            }
+        }
+
+        for (const auto& enemy : enemies) {
+            if (enemy->get_zone() == zone && !enemy->is_dead() &&
+                static_cast<int>(std::floor(enemy->get_x())) == x &&
+                static_cast<int>(std::floor(enemy->get_y())) == y) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    const std::pair<float, float> anchor{
+        static_cast<float>(stone.x) + 0.5f,
+        static_cast<float>(stone.y) + 0.5f
+    };
+    auto spawned = spawner.spawn_orc_herd(
+        stone.zone, *cave, anchor, is_blocked);
+    for (auto& enemy : spawned) {
+        enemies.push_back(std::move(enemy));
+    }
 }
 
 bool Game::can_place_object_unlocked(const ObjectPos &pos) const {
@@ -3534,5 +3716,38 @@ InteractionResult Game::loot_abandoned_chest_unlocked(Player& player, const Obje
 
     it->second = 0;
 
-    return {true};
+        if (!place_object_unlocked(client_id, x, y)) {
+            return {false, std::nullopt, "You cannot place this object here"};
+        }
+
+        return {true};
+    }
+
+    // Minar piedras
+    if (type == ItemType::PICKAXE &&
+        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+        return mine_ore_unlocked(client_id, x, y);
+    }
+
+    // Atacar
+    if (type == ItemType::SWORD &&
+        player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+
+        int target_x = static_cast<int>(std::floor(player.x));
+        int target_y = static_cast<int>(std::floor(player.y));
+
+        switch (player.facing) {
+            case Direction::UP:    --target_y; break;
+            case Direction::DOWN:  ++target_y; break;
+            case Direction::LEFT:  --target_x; break;
+            case Direction::RIGHT: ++target_x; break;
+            default: return {};
+        }
+
+        if (target_x == x && target_y == y) {
+            return {attack_unlocked(client_id)};
+        }
+    }
+
+    return {};
 }

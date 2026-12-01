@@ -97,6 +97,20 @@ flame_period = 6
 flame_active_time = 2
 flame_damage = 20
 flame_max_length = 6
+
+[mineria]
+energia_por_golpe = 2
+
+[mineria.golpes]
+carbon = 1
+lapislazuli = 2
+plata = 3
+oro = 4
+
+[mineria.probabilidades]
+rotura_lapislazuli_pct = 15
+manada_plata_pct = 10
+
 [animales.vaca]
 dias_produccion = 2
 max_por_granja = 5
