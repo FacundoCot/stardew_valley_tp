@@ -10,6 +10,8 @@
 #include "map_visual.h"
 #include "menu_in_game.h"
 #include "visual.h"
+#include "game_ender.h"
+#include "chest_view.h"
 
 class EventHandler {
 private:
@@ -29,7 +31,7 @@ public:
   explicit EventHandler(MenuInGame &menu, ChatView &chat);
   ClientMessage get_next_event(const SDL_Event &e, Visual &visual,
                                Camera &camera, ClientState &state, Button &btn,
-                               MapVisual &m_visual);
+                               MapVisual &m_visual, GameEnder& g_ender, ChestView& chest_v);
   bool is_disconnect(const SDL_Event &e);
   void change_window_dimension(const SDL_Event &e, Visual &visual,
                                Camera &camera);

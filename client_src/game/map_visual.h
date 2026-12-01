@@ -83,6 +83,7 @@ private:
       {ItemType::CRATE_1, SDL2pp::NullOpt},
       {ItemType::CRATE_2, SDL2pp::NullOpt},
       {ItemType::WELL, SDL2pp::NullOpt},
+      {ItemType::CHEST, SDL2pp::NullOpt},
 
       {ItemType::STRAWBERRY, SDL2pp::Rect(113, 17, 14, 14)},
       {ItemType::PUMPKIN, SDL2pp::Rect(113, 49, 14, 14)},
