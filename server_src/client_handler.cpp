@@ -36,6 +36,9 @@ void ClientHandler::send_menu_result(const MenuResult& result, ActionType action
 }
 
 void ClientHandler::run() {
+    // cada client handler tiene su propia cola outgoing, 
+    // que es la que se le pasa al sender para que envie los mensajes al cliente
+    // cuando necestites enviarle algo al cliente con este id, pone el mensaje en esta cola
     registry.add(client_id, &outgoing);
 
     ServerProtocol protocol(skt);
@@ -48,6 +51,9 @@ void ClientHandler::run() {
             res.success = false;
             res.error = "invalid menu request";
 
+            //en esta parte se envian los mensajes directamente por protocolo ya que
+            //ni receiver ni sender estan corriendo todavia
+            
             if (menu_request.type == ActionType::USERNAME) {
                 ServerMessage response{};
 
