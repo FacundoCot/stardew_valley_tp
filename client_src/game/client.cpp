@@ -5,6 +5,7 @@
 #include "../../common_src/messages.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_serialization.h"
+#include "../common_src/paths.h"
 #include "appearance_translator.h"
 #include "camera.h"
 #include "clock.h"
@@ -73,17 +74,17 @@ void Client::run() {
   int btn_y = (visual.get_window().GetHeight() - btn_h) / 2;
   Button btn_confirm_day(btn_confirm_day_t, btn_x, btn_y, btn_w, btn_h);
   audio.load_music(
-      "farm", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+      "farm", DATA_DIR + "/audio/07. Spring (Wild Horseradish Jam).mp3");
   audio.load_music(
-      "house", "client_src/data/audio/07. Spring (Wild Horseradish Jam).mp3");
+      "house", DATA_DIR + "/audio/07. Spring (Wild Horseradish Jam).mp3");
   audio.load_music("village",
-                   "client_src/data/audio/22. Fall (Raven's Descent).mp3");
+                   DATA_DIR + "/audio/22. Fall (Raven's Descent).mp3");
   audio.load_music("community_center",
-                   "client_src/data/audio/31. A Golden Star Is Born.mp3");
+                   DATA_DIR + "/audio/31. A Golden Star Is Born.mp3");
   audio.load_music("cave_level",
-                   "client_src/data/audio/65. Mines (Danger!).mp3");
+                   DATA_DIR + "/audio/65. Mines (Danger!).mp3");
   audio.load_music("end_screen",
-                   "client_src/data/audio/39. A Stillness In The Rain (Abigail's Melody).mp3");
+                   DATA_DIR + "/audio/39. A Stillness In The Rain (Abigail's Melody).mp3");
 
   audio.set_volume_music(volume_music);
 
