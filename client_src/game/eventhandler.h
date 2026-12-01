@@ -18,6 +18,7 @@ class EventHandler {
 private:
   MenuInGame &menu;
   ChatView &chat;
+  AudioManager& audio;
 
   ClientMessage get_event_to_protocol(const SDL_Event &e, ClientMessage &msg);
   ClientMessage select_slot(const SDL_Event &e, ClientMessage &msg);
@@ -29,7 +30,7 @@ private:
   bool is_select_slot(const SDL_Event &e);
 
 public:
-  explicit EventHandler(MenuInGame &menu, ChatView &chat);
+  explicit EventHandler(MenuInGame &menu, ChatView &chat, AudioManager& audio);
   ClientMessage get_next_event(const SDL_Event &e, Visual &visual,
                                Camera &camera, ClientState &state, Button &btn,
                                MapVisual &m_visual, GameEnder& g_ender, ChestView& chest_v, GiftReceiver& g_receiver);

@@ -11,3 +11,10 @@ AudioMaster::AudioMaster() {
 void AudioMaster::play_music(){
     music_player.play();
 }
+
+
+AudioMaster::~AudioMaster() {
+    music_player.stop();
+    music_player.setAudioOutput(nullptr);
+}
+

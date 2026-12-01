@@ -2,8 +2,8 @@
 
 #include <algorithm>
 
-CommunityCenterView::CommunityCenterView(Visual &visual, Loader &loader)
-    : visual(visual), loader(loader),
+CommunityCenterView::CommunityCenterView(Visual &visual, Loader &loader, AudioManager& audio)
+    : visual(visual), loader(loader), audio(audio),
       donate_btn(loader.get_texture("community_center"),
                  SDL2pp::Rect(0, 0, 0, 0), DONATE_BTN_SRC) {}
 
@@ -299,6 +299,11 @@ void CommunityCenterView::draw() {
 }
 
 void CommunityCenterView::update(const ServerMessage &response) {
+  if (open_bundle.has_value() && response.open_bundle.has_value() &&
+      !open_bundle->completed && response.open_bundle->completed) {
+    audio.play_sfx("complete_bundle");
+  }
+
   open_bundle = std::move(response.open_bundle);
   selected_slot = std::move(response.inventory.selected_slot);
   player_coins = response.inventory.coins;

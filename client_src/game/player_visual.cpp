@@ -13,10 +13,10 @@
 
 using SDL2pp::Renderer;
 
-PlayerVisual::PlayerVisual(SDL2pp::Renderer &renderer, Loader &loader)
-    : renderer(renderer), loader(loader) {}
+PlayerVisual::PlayerVisual(SDL2pp::Renderer &renderer, Loader &loader, AudioManager& audio)
+    : renderer(renderer), loader(loader), audio(audio) {}
 
-void PlayerVisual::draw(const PlayerState &state, Camera &camera, int &it) {
+void PlayerVisual::draw(const PlayerState &state, Camera &camera, int &it, bool is_self) {
 
   SDL2pp::Texture &player = loader.get_texture("bodies");
 
@@ -51,6 +51,13 @@ void PlayerVisual::draw(const PlayerState &state, Camera &camera, int &it) {
   if (is_moving) {
     pos_animation = (it / 8) % COUNT_ANIMATIONS;
     step_dx = STEPS[pos_animation];
+
+    if (is_self && pos_animation != last_step_frame && (pos_animation == 1 || pos_animation == 3)) {
+      audio.play_sfx("step");
+    } 
+    if (is_self) { last_step_frame = pos_animation; }
+  } else if (is_self) {
+    last_step_frame = -1;
   }
 
   Translator::Rect body = translator.body_rect();

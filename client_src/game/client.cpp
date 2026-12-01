@@ -27,13 +27,14 @@ using SDL2pp::Window;
 
 Client::Client(Queue<ServerMessage> &responses, ClientProtocol &protocol_rcv)
     : responses(responses), protocol(protocol_rcv), sender(commands, protocol),
-      camera(), visual("Stardew Valley", SCREEN_WIDTH, SCREEN_HEIGHT),
-      loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader),
+      audio(), camera(), visual("Stardew Valley", SCREEN_WIDTH, SCREEN_HEIGHT),
+      loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader, audio),
       h_and_e(loader), clock(loader), inventory(loader),
       menu_game(visual, loader), chat(visual, loader),
-      e_handler(menu_game, chat), audio(), game_ender(visual, loader), 
+      e_handler(menu_game, chat), game_ender(visual, loader), 
       chest_view(visual, loader, inventory), gift_receiver(visual, loader, inventory),
       enemy_visual(visual.get_renderer(), loader) {}
+      
 
 void Client::run() {
   sender.start();
@@ -67,25 +68,13 @@ void Client::run() {
   }
 
   loader.load_map_textures(world);
-  MapVisual map_visual(visual, loader, std::move(world), camera);
+  MapVisual map_visual(visual, loader, std::move(world), camera, audio);
   SDL2pp::Texture &btn_confirm_day_t = loader.get_texture("btn_confirm_day");
   int btn_w = static_cast<int>(btn_confirm_day_t.GetWidth() * 0.1f);
   int btn_h = static_cast<int>(btn_confirm_day_t.GetHeight() * 0.1f);
   int btn_x = (visual.get_window().GetWidth() - btn_w) / 2;
   int btn_y = (visual.get_window().GetHeight() - btn_h) / 2;
   Button btn_confirm_day(btn_confirm_day_t, btn_x, btn_y, btn_w, btn_h);
-  audio.load_music(
-      "farm", DATA_DIR + "/audio/07. Spring (Wild Horseradish Jam).mp3");
-  audio.load_music(
-      "house", DATA_DIR + "/audio/07. Spring (Wild Horseradish Jam).mp3");
-  audio.load_music("village",
-                   DATA_DIR + "/audio/22. Fall (Raven's Descent).mp3");
-  audio.load_music("community_center",
-                   DATA_DIR + "/audio/31. A Golden Star Is Born.mp3");
-  audio.load_music("cave_level",
-                   DATA_DIR + "/audio/65. Mines (Danger!).mp3");
-  audio.load_music("end_screen",
-                   DATA_DIR + "/audio/39. A Stillness In The Rain (Abigail's Melody).mp3");
 
   audio.set_volume_music(volume_music);
 
@@ -169,7 +158,7 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
     p_visual.draw(p, camera, it);
   }
 
-  p_visual.draw(self, camera, it);
+  p_visual.draw(self, camera, it, true);
   enemy_visual.draw(enemies, self, camera, it);
   enemy_visual.draw_projectiles(projectiles, camera);
 
@@ -201,8 +190,6 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
 }
 
 void Client::update(ServerMessage &response, MapVisual &m_visual) {
-  zone_player = response.zone;
-
   game_ender.update(response);
   if (game_ender.has_game_end()) {
     audio.play_end_screen_music();
@@ -217,12 +204,33 @@ void Client::update(ServerMessage &response, MapVisual &m_visual) {
 
   self = response.self_player;
   camera.update_pos(self, BODY_WIDTH * 2, BODY_HEIGHT * 2);
-  
+
+  if (!first_update) {
+    if (zone_player.kind != response.zone.kind) {
+      audio.play_sfx("portal");
+    }
+    if (response.inventory.coins != prev_coins) {
+      audio.play_sfx("buy-sell");
+    }
+    if (prev_health > 0 && response.self_player.health == 0) {
+      audio.play_sfx("death");
+    }
+  }
+  first_update = false;
+  prev_coins = response.inventory.coins;
+  prev_health = response.self_player.health;
+  zone_player = response.zone;
+
   clock.update_from_server(response.time);
   inventory.update_from_server(response);
   h_and_e.update(response);
   gift_receiver.update(response);
+  
+  bool was_chest_open = chest_view.is_open();
   chest_view.update_from_server(response);
+  if (!was_chest_open && chest_view.is_open()) {
+    audio.play_sfx("open_chest");
+  }
 
   if (current_state == ClientState::PLAYING) {
     if (clock.is_finished(response.time)) {
