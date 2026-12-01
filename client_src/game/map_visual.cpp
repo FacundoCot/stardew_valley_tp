@@ -12,8 +12,8 @@
 #include <string>
 
 MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
-                     Camera &camera)
-    : visual(visual), loader(loader), world(std::move(world)), camera(camera),
+                     Camera &camera, AudioManager& audio)
+    : visual(visual), loader(loader), world(std::move(world)), camera(camera), audio(audio),
       btn_clint(loader.get_texture("clint"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
                 SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
       btn_marnie(loader.get_texture("marnie"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
@@ -22,7 +22,7 @@ MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
                  SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
       btn_robin(loader.get_texture("robin"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
                 SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
-      community_center(visual, loader) {}
+      community_center(visual, loader, audio) {}
 
 void MapVisual::draw_map(ZoneId &zone) {
   const SerializedZone &zone_ser = get_zone(zone);
@@ -372,6 +372,31 @@ MapVisual::get_mouse_event(const SDL_Event &e) {
 }
 
 void MapVisual::update(const ServerMessage &response) {
+  if (response.placed_objects.size() > objects_placed.size()) {
+    audio.play_sfx("place_element");
+  }
+
+  if (response.farm_plots.size() > plots.size()) {
+    audio.play_sfx("plant"); // arar tierra
+  }
+
+  for (size_t i = 0; i < plots.size(); ++i) {
+    if (plots[i].has_crop != response.farm_plots[i].has_crop) {
+      audio.play_sfx("plant");
+    } else if (plots[i].needs_water && !response.farm_plots[i].needs_water) {
+      audio.play_sfx("water_plants");
+    }
+  }
+
+  if (animals.size() == response.animals.size()) {
+    for (size_t i = 0; i < animals.size(); ++i) {
+      if (animals[i].has_product && !response.animals[i].has_product) {
+        audio.play_sfx("pick_egg_milk");
+      }
+    }
+  }
+
+
   animals = response.animals;
   plots = response.farm_plots;
   objects_placed = response.placed_objects;

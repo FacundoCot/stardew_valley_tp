@@ -4,12 +4,13 @@
 #include "camera.h"
 #include "menu_in_game.h"
 #include "visual.h"
+#include "audio_manager.h"
 
 #include <SDL2/SDL.h>
 #include <stdexcept>
 
-EventHandler::EventHandler(MenuInGame &menu, ChatView &chat)
-    : menu(menu), chat(chat) {}
+EventHandler::EventHandler(MenuInGame &menu, ChatView &chat, AudioManager& audio)
+    : menu(menu), chat(chat), audio(audio) {}
 
 ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
                                                   ClientMessage &msg) {
@@ -199,6 +200,7 @@ ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
     }
     if (e.key.keysym.sym == SDLK_RETURN && e.key.repeat == 0) {
       chat.toggle();
+      audio.play_sfx("open_chat");
       return msg;
     }
     return get_event_to_protocol(e, msg);
@@ -206,6 +208,7 @@ ClientMessage EventHandler::handle_gameplay_event(const SDL_Event &e,
 
   if (chat.handle_click(e)) {
     chat.toggle();
+    audio.play_sfx("open_chat");
     return msg;
   }
 
@@ -248,6 +251,7 @@ ClientMessage EventHandler::select_slot(const SDL_Event &e,
                                         ClientMessage &msg) {
   msg.type = ActionType::SELECT_SLOT;
   msg.slot_index = e.key.keysym.sym - SDLK_1;
+  audio.play_sfx("change_slot");
   return msg;
 }
 

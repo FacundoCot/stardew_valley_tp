@@ -9,6 +9,7 @@
 #include "camera.h"
 #include "loader.h"
 #include "../appearance_translator.h"
+#include "audio_manager.h"
 
 
 struct PlayerAnim {
@@ -22,6 +23,7 @@ class PlayerVisual {
 private:
 SDL2pp::Renderer& renderer;
 Loader& loader;
+AudioManager& audio;
 
 std::unordered_map<std::string, PlayerAnim> last_pos;
 
@@ -75,12 +77,13 @@ const std::unordered_map<Direction, int> HAT_FACING = {
     {Direction::LEFT, 2}
 };
 
-const uint8_t scale = 1; 
+const uint8_t scale = 1;
+int last_step_frame = -1;
 
 public:
-PlayerVisual(SDL2pp::Renderer& renderer, Loader& loader);
+PlayerVisual(SDL2pp::Renderer& renderer, Loader& loader, AudioManager& audio);
 
-void draw( const PlayerState& state, Camera& camera, int& it);
+void draw( const PlayerState& state, Camera& camera, int& it, bool is_self = false);
 
 };
 
