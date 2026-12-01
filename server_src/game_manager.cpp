@@ -44,34 +44,6 @@ void GameManager::disconnect_client(int client_id) {
   }
 }
 
-/*
-void GameManager::send_inventory(int client_id) {
-    ServerMessage msg{};
-    msg.type = MessageType::INVENTORY_STATE;
-    msg.inventory = game->inventory_state(client_id);
-
-    registry.send(client_id, msg);
-}
-
-void GameManager::send_time(int client_id) {
-    ServerMessage msg{};
-    msg.type = MessageType::TIME_STATE;
-    msg.time = game->time_state();
-
-    registry.send(client_id, msg);
-}
-
-void GameManager::send_time_global() {
-    ServerMessage msg{};
-    msg.type = MessageType::TIME_STATE;
-    msg.time = game->time_state();
-
-    for (int id : game->player_ids()) {
-        registry.send(id, msg);
-    }
-}
-*/
-
 void GameManager::send_chat_global(const std::string &name,
                                    const std::string &text) {
 
