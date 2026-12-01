@@ -5,7 +5,7 @@ dano_espada = 25
 max_jugadores = 4
 
 [tiempo]
-duracion_dia_segundos = 220
+duracion_dia_segundos = 40
 
 [precios_compra]
 semilla_frutilla = 10

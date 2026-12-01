@@ -2,9 +2,12 @@
 #include <iostream>
 
 #include "../../common_src/custom_error.h"
+#include "../../common_src/paths.h"
 
 
-AudioManager::AudioManager() : mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 2048) {}
+AudioManager::AudioManager() : mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 2048) {
+    load_everything();
+}
 
 
 void AudioManager::load_sfx(const std::string& id, const std::string& path) {
@@ -22,6 +25,28 @@ void AudioManager::load_music(const std::string& id, const std::string& path) {
     } catch (const std::exception& e) {
         std::cerr << e.what() << "\n";
     }
+}
+
+void AudioManager::load_everything() {
+    load_music("farm", DATA_DIR + "/audio/07. Spring (Wild Horseradish Jam).mp3");
+    load_music("house", DATA_DIR + "/audio/07. Spring (Wild Horseradish Jam).mp3");
+    load_music("village", DATA_DIR + "/audio/22. Fall (Raven's Descent).mp3");
+    load_music("community_center", DATA_DIR + "/audio/31. A Golden Star Is Born.mp3");
+    load_music("cave_level", DATA_DIR + "/audio/65. Mines (Danger!).mp3");
+    load_music("end_screen", DATA_DIR + "/audio/39. A Stillness In The Rain (Abigail's Melody).mp3");
+
+    load_sfx("portal", DATA_DIR + "/audio/portal.wav");
+    load_sfx("step", DATA_DIR + "/audio/snowyStep.wav");
+    load_sfx("buy-sell", DATA_DIR + "/audio/buy-sell.wav");
+    load_sfx("death", DATA_DIR + "/audio/death.wav");
+    load_sfx("place_element", DATA_DIR + "/audio/placeElement.wav");
+    load_sfx("open_chest", DATA_DIR + "/audio/openChest.wav");
+    load_sfx("plant", DATA_DIR + "/audio/seeds.wav");
+    load_sfx("complete_bundle", DATA_DIR + "/audio/achievement.wav");
+    load_sfx("open_chat", DATA_DIR + "/audio/open_chat.wav");
+    load_sfx("water_plants", DATA_DIR + "/audio/water_plants.wav");
+    load_sfx("change_slot", DATA_DIR + "/audio/change_slot.wav");
+    load_sfx("pick_egg_milk", DATA_DIR + "/audio/pick_egg_milk.wav");
 }
 
 void AudioManager::play_sfx(const std::string& id) {

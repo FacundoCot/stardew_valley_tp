@@ -341,6 +341,7 @@ ServerMessage ClientProtocol::rcv_from_server() {
       rcv_animals(response);
       rcv_bundle_state(response);
       rcv_gift_state(response);
+      rcv_depleted_ores(response);
 
       uint8_t game_completed;
       recv_or_throw(&game_completed, sizeof(game_completed));
@@ -817,6 +818,27 @@ void ClientProtocol::rcv_money_bundle(BundleState& bundle) {
 
     bundle.required_money = ntohs(required);
     bundle.donated_money = ntohs(donated);
+}
+
+void ClientProtocol::rcv_depleted_ores(ServerMessage& response) {
+    uint16_t count;
+
+    recv_or_throw(&count, sizeof(count));
+    count = ntohs(count);
+
+    response.depleted_ores.reserve(count);
+
+    for (uint16_t i = 0; i < count; i++) {
+        uint16_t x, y;
+
+        recv_or_throw(&x, sizeof(x));
+        recv_or_throw(&y, sizeof(y));
+
+        response.depleted_ores.push_back({
+            ntohs(x),
+            ntohs(y)
+        });
+    }
 }
 
 std::string ClientProtocol::serialize_respond_gift(const ClientMessage& msg) {

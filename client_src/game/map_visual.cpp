@@ -12,8 +12,8 @@
 #include <string>
 
 MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
-                     Camera &camera)
-    : visual(visual), loader(loader), world(std::move(world)), camera(camera),
+                     Camera &camera, AudioManager& audio)
+    : visual(visual), loader(loader), world(std::move(world)), camera(camera), audio(audio),
       btn_clint(loader.get_texture("clint"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
                 SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
       btn_marnie(loader.get_texture("marnie"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
@@ -22,7 +22,7 @@ MapVisual::MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,
                  SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
       btn_robin(loader.get_texture("robin"), SDL2pp::Rect(0, 0, NPC_W, NPC_H),
                 SDL2pp::Rect(NPC_X, NPC_Y, NPC_W, NPC_H)),
-      community_center(visual, loader) {}
+      community_center(visual, loader, audio) {}
 
 void MapVisual::draw_map(ZoneId &zone) {
   const SerializedZone &zone_ser = get_zone(zone);
@@ -49,6 +49,7 @@ void MapVisual::draw_map(ZoneId &zone) {
 
 void MapVisual::draw_cave_level(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    
     int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
     int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
 
@@ -64,7 +65,86 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
 
     visual.get_renderer().Copy(txt, src, dest);
   }
+
+  for (auto& element : zone.static_elements) {
+    const bool is_ore = 
+        (element.type == StaticElementType::ORE_COAL ||
+        element.type == StaticElementType::ORE_GOLD ||
+        element.type == StaticElementType::ORE_SILVER ||
+        element.type == StaticElementType::ORE_LAPIS);
+
+    if ( !is_ore &&
+        element.type != StaticElementType::ABANDONED_CHEST && 
+        element.type != StaticElementType::TRAP_FLAME_DOWN &&
+        element.type != StaticElementType::TRAP_FLAME_LEFT &&
+        element.type != StaticElementType::TRAP_FLAME_RIGHT &&
+        element.type != StaticElementType::TRAP_FLAME_UP &&
+        element.type != StaticElementType::TRAP_SPIKES) {
+          continue;
+    }
+    if (is_ore && is_ore_depleted(element.cell.first, element.cell.second)) {
+      continue;
+    }
+
+    auto item = get_item_rect(element.type);
+    
+    int dest_x = element.cell.first * TILE_SIZE - camera.get_rect().x;
+    int dest_y = element.cell.second * TILE_SIZE - camera.get_rect().y;
+
+    int dest_w = item.first.has_value() ? item.first->w : item.second.GetWidth();
+    int dest_h = item.first.has_value() ? item.first->h : item.second.GetHeight();
+
+    if (element.type == StaticElementType::TRAP_FLAME_LEFT) {
+      visual.get_renderer().Copy(item.second, item.first, 
+                                SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h), 0.0, 
+                                SDL2pp::NullOpt, SDL_FLIP_HORIZONTAL);
+    }
+
+    visual.get_renderer().Copy(item.second, item.first, SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h));
+
+  }
 }
+
+bool MapVisual::is_ore_depleted(const int& x, const int& y) {
+  for (const auto& ore: depleted_ores) {
+    if (ore.cell_x == x && ore.cell_y == y) {
+      return true;
+    }
+  }
+  return false;
+}
+
+std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> MapVisual::get_item_rect(const StaticElementType& type) {
+  switch (type)
+  {
+  case StaticElementType::ABANDONED_CHEST:
+    return {SDL2pp::NullOpt, loader.get_texture("abandoned_chest")};
+  case StaticElementType::ORE_COAL:
+    return {SDL2pp::Rect(4, 33, 25, 26), loader.get_texture("ore")};
+  case StaticElementType::ORE_GOLD:
+    return {SDL2pp::Rect(4, 97, 26, 26), loader.get_texture("ore")};
+  case StaticElementType::ORE_LAPIS:
+    return {SDL2pp::Rect(5, 65, 25, 25), loader.get_texture("ore")};
+  case StaticElementType::ORE_SILVER:
+    return {SDL2pp::Rect(2,2, 27, 23), loader.get_texture("ore")};
+  case StaticElementType::TRAP_FLAME_DOWN:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_down")};
+  case StaticElementType::TRAP_FLAME_UP:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_up")};
+  case StaticElementType::TRAP_FLAME_RIGHT:
+  case StaticElementType::TRAP_FLAME_LEFT:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_flame_right")};
+
+  case StaticElementType::TRAP_SPIKES:
+    return {SDL2pp::NullOpt, loader.get_texture("trap_spikes")};
+
+  
+  default:
+    throw std::runtime_error("error at MapVisual, there is no StaticElementType with code: " + 
+                              std::to_string(static_cast<uint8_t>(type)));
+  }
+}
+
 
 void MapVisual::draw_community_center(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {
@@ -230,6 +310,8 @@ SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
   case ItemType::FLOWERS_1:
   case ItemType::FLOWERS_2:
   case ItemType::STATUE:
+  case ItemType::POTTED_PLANT:
+  case ItemType::ARMCHAIR:
     return loader.get_texture("furnitures");
 
   case ItemType::BEAM:
@@ -248,6 +330,7 @@ SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
     return loader.get_texture("well");
   case ItemType::CHEST:
     return loader.get_texture("chest");
+    
 
   default:
     throw std::runtime_error(
@@ -343,7 +426,7 @@ void MapVisual::draw_village(const SerializedZone &zone) {
 
 const SerializedZone &MapVisual::get_zone(ZoneId &kind) {
   for (const auto &z : world.zones) {
-    if (z.id.kind == kind.kind) {
+    if (z.id == kind) {
       return z;
     }
   }
@@ -372,9 +455,35 @@ MapVisual::get_mouse_event(const SDL_Event &e) {
 }
 
 void MapVisual::update(const ServerMessage &response) {
+  if (response.placed_objects.size() > objects_placed.size()) {
+    audio.play_sfx("place_element");
+  }
+
+  if (response.farm_plots.size() > plots.size()) {
+    audio.play_sfx("plant"); // arar tierra
+  }
+
+  for (size_t i = 0; i < plots.size(); ++i) {
+    if (plots[i].has_crop != response.farm_plots[i].has_crop) {
+      audio.play_sfx("plant");
+    } else if (plots[i].needs_water && !response.farm_plots[i].needs_water) {
+      audio.play_sfx("water_plants");
+    }
+  }
+
+  if (animals.size() == response.animals.size()) {
+    for (size_t i = 0; i < animals.size(); ++i) {
+      if (animals[i].has_product && !response.animals[i].has_product) {
+        audio.play_sfx("pick_egg_milk");
+      }
+    }
+  }
+
+
   animals = response.animals;
   plots = response.farm_plots;
   objects_placed = response.placed_objects;
+  depleted_ores = response.depleted_ores;
   community_center.update(response);
 }
 
@@ -390,4 +499,12 @@ bool MapVisual::handle_bundle_mouse_event(const SDL_Event &e) {
 
 uint8_t MapVisual::get_selected_slot() const {
   return community_center.get_selected_slot();
+}
+
+bool MapVisual::is_money_bundle() const {
+  return community_center.is_money_bundle();
+}
+
+uint32_t MapVisual::get_player_coins() const {
+  return community_center.get_player_coins();
 }

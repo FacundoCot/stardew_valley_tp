@@ -1,6 +1,6 @@
 #include "loader.h"
 #include "../../common_src/custom_error.h"
-#include "../common_src/paths.h"
+#include "../../common_src/paths.h"
 #include <SDL2pp/SDL2pp.hh>
 #include <SDL2pp/Surface.hh>
 #include <SDL2pp/Texture.hh>
@@ -97,6 +97,54 @@ void Loader::load_everything() {
   load_texture("end_screen", DATA_DIR + "/end_screen.jpeg");
   load_texture("chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_4.png");
   load_texture("ore", DATA_DIR + "/assets/Caverns/Mining/ore.png");
+  load_texture("end_screen", DATA_DIR + "/end_screen.jpeg");
+  load_texture("chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_4.png");
+  load_texture("ore", DATA_DIR + "/assets/Caverns/Mining/ore.png");
+
+  //1. skeleton
+  load_texture("skeleton_attack", 
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_attack.png");
+  load_texture("skeleton_movement", 
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_movement.png");
+  load_texture("skeleton_death", 
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_death.png");
+  load_texture("skeleton_take_damage", 
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_take_damage.png");
+
+  //2. vampire
+  load_texture("vampire_attack", 
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_attack.png");
+  load_texture("vampire_death", 
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_death.png");
+  load_texture("vampire_movement", 
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_movement.png");
+  load_texture("vampire_take_damage", 
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_take_damage.png");
+  
+  //3. orc
+  load_texture("orc_attack", 
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Attack01.png");
+  load_texture("orc_death", 
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Death.png");
+  load_texture("orc_take_damage", 
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Hurt.png");
+  load_texture("orc_movement", 
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Walk.png");
+
+  //4. skull
+  load_texture("skull_1", DATA_DIR + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png");
+  load_texture("skull_2", DATA_DIR  + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_2.png");
+  load_texture("skull_3", DATA_DIR  + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_3.png");
+  load_texture("skull_4", DATA_DIR  + "/assets/Caverns/Enemies/Skull/Idle/v1/skull_v1_4.png");
+  load_texture("fire_skull", DATA_DIR  + "/assets/Caverns/Enemies/Skull/fire/fire_skull.png");
+
+
+  load_texture("abandoned_chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_open_3.png");
+  load_texture("trap_flame_down", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png");
+  load_texture("trap_flame_up", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_1_1.png");
+  load_texture("trap_flame_right", DATA_DIR + "/assets/Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png");
+  load_texture("trap_spikes", DATA_DIR + "/assets/Caverns/items and trap_animation/peaks/peaks_1.png");
+    
 }
 
 void Loader::load_map_textures(SerializedWorld &world) {
