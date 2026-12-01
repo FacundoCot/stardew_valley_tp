@@ -205,7 +205,7 @@ std::vector<uint8_t> encode_world(const World& world) {
         }
         for (Tile tile : tiles) {
             append_u8(data, static_cast<uint8_t>(tile));
-        }
+        } 
 
         append_u16(data, checked_count_u16(zone->get_visual_tiles().size(),
                                            "cantidad de tiles visuales"));

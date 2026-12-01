@@ -2,6 +2,7 @@
 vida_inicial = 1000
 energia_inicial = 1000
 dano_espada = 25
+max_jugadores = 4
 
 [tiempo]
 duracion_dia_segundos = 220
@@ -73,6 +74,7 @@ regar = 1
 cosechar = 1
 ordenar_vaca = 1
 recoger_huevo = 1
+hablar_comerciante = 1
 
 [calidad_cultivos]
 minutos_riego_por_punto = 60
@@ -95,6 +97,20 @@ flame_period = 6
 flame_active_time = 2
 flame_damage = 20
 flame_max_length = 6
+
+[mineria]
+energia_por_golpe = 2
+
+[mineria.golpes]
+carbon = 1
+lapislazuli = 2
+plata = 3
+oro = 4
+
+[mineria.probabilidades]
+rotura_lapislazuli_pct = 15
+manada_plata_pct = 10
+
 [animales.vaca]
 dias_produccion = 2
 max_por_granja = 5

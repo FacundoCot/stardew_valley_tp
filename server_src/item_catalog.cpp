@@ -84,6 +84,10 @@ ItemCatalog::ItemCatalog(const GameConfig& config) {
     add_entry(ItemType::LAPIS_LAZULI, "lapislazuli", config);
     add_entry(ItemType::SILVER, "plata", config);
     add_entry(ItemType::GOLD, "oro", config);
+    aliases.emplace("orbe_carbon", ItemType::COAL);
+    aliases.emplace("orbe_lapislazuli", ItemType::LAPIS_LAZULI);
+    aliases.emplace("orbe_plata", ItemType::SILVER);
+    aliases.emplace("orbe_oro", ItemType::GOLD);
 
     // Generadores de animales
     add_entry(ItemType::COW_SPAWN_EGG, "vacas", config);
@@ -113,12 +117,17 @@ ItemCatalog::ItemCatalog(const GameConfig& config) {
 }
 
 std::optional<ItemType> ItemCatalog::get_item_type(const std::string& name) const {
-
     for (const auto& [type, entry] : entries) {
         if (entry.name == name) {
             return type;
         }
     }
+
+    const auto alias = aliases.find(name);
+    if (alias != aliases.end()) {
+        return alias->second;
+    }
+
     return std::nullopt;
 }
 
