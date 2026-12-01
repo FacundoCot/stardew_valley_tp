@@ -39,7 +39,8 @@ enum class ActionType : uint8_t {
     DONATE_ITEM = 25,
     DONATE_MONEY = 26,
     INTERACT = 27,
-    LIST_MAPS = 28
+    LIST_MAPS = 28,
+    RESPOND_GIFT = 29
 };
 
 enum class EnemyKind : uint8_t {
@@ -190,6 +191,14 @@ struct BundleState {
     int donated_money = 0;
 };
 
+struct GiftState {
+    int id;
+    std::string sender;
+    ItemType type;
+    Quality quality;
+    uint8_t quantity;
+};
+
 struct InventoryState {
     uint32_t coins = 0;
     uint8_t selected_slot = 0;
@@ -260,6 +269,7 @@ struct ServerMessage {
   std::vector<AnimalState> animals;
   std::optional<ChestState> open_chest;
   std::optional<BundleState> open_bundle;
+  std::optional<GiftState> pending_gift;
   bool game_completed = false;
   bool multiplayer_enabled = false;
 };
@@ -289,6 +299,8 @@ struct ClientMessage {
   uint16_t target_cell_y = 0; //quiere realizar la accion
   RemoveMode remove_mode = RemoveMode::ONE;
   uint32_t quantity = 0;
+  int gift_id = 0;
+  bool accepted = false;
 };
 
 #endif

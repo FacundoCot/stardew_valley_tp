@@ -36,6 +36,9 @@ std::string ClientProtocol::serialize_create_game(const ClientMessage& msg_to_se
     append_u16_t(buffer, static_cast<uint16_t>(msg_to_server.game_name.size()));
     buffer += msg_to_server.game_name;
 
+    append_u16_t(buffer, static_cast<uint16_t>(msg_to_server.world_name.size()));
+    buffer += msg_to_server.world_name;
+
     serialize_appearance(msg_to_server, buffer);
 
     return buffer;
@@ -213,6 +216,12 @@ std::string ClientProtocol::serialize(const ClientMessage &msg_to_server) {
   
   case ActionType::DONATE_MONEY:
     return serialize_donate_money(msg_to_server);
+
+  case ActionType::RESPOND_GIFT:
+    return serialize_respond_gift(msg_to_server);
+    
+  case ActionType::LIST_MAPS:
+    return std::string(1, static_cast<char>(ActionType::LIST_MAPS));
   
   default:
     throw std::runtime_error("Error at: client_protocol: action not exists!");
@@ -238,147 +247,137 @@ ServerMessage ClientProtocol::rcv_from_server() {
   recv_or_throw(&response.type, sizeof(uint8_t));
 
   switch (response.type) {
-  case MessageType::GAME_CREATED:
-    response.game_code = rcv_string();
-    break;
-  case MessageType::GAME_JOINED:
-    response.game_code = rcv_string();
-    break;
+    case MessageType::GAME_CREATED:
+      response.game_code = rcv_string();
+      break;
+    case MessageType::GAME_JOINED:
+      response.game_code = rcv_string();
+      break;
 
-  case MessageType::MULTIPLAYER_ENABLED:
-    response.game_code = rcv_string();
-    break;
+    case MessageType::MULTIPLAYER_ENABLED:
+      response.game_code = rcv_string();
+      break;
 
-  case MessageType::GAME_STATE: {
+    case MessageType::GAME_STATE: {
+      response.zone = rcv_zone_id();
+      response.self_player = rcv_player_state();
 
+      uint16_t count_player;
+      recv_or_throw(&count_player, sizeof(uint16_t));
+      count_player = ntohs(count_player);
 
-    response.zone = rcv_zone_id();
-    response.self_player = rcv_player_state();
+      response.players.reserve(count_player);
 
-    uint16_t count_player;
-    recv_or_throw(&count_player, sizeof(uint16_t));
-    count_player = ntohs(count_player);
+      for(uint16_t i = 0; i < count_player; i++) {
+        response.players.push_back(rcv_player_state());
+      }
 
-    response.players.reserve(count_player);
+      uint16_t map_count;
+      recv_or_throw(&map_count, sizeof(uint16_t));
+      map_count = ntohs(map_count);
 
-    for(uint16_t i = 0; i < count_player; i++) {
-      response.players.push_back(rcv_player_state());
+      response.map_players.reserve(map_count);
+
+      for (uint16_t i = 0; i < map_count; i++) {
+        MapPlayerState player;
+
+        player.player_name = rcv_string();
+
+        uint32_t coordinate;
+
+        recv_or_throw(&coordinate, sizeof(uint32_t));
+        player.x = ntohl(coordinate) / 100.0f;
+
+        recv_or_throw(&coordinate, sizeof(uint32_t));
+        player.y = ntohl(coordinate) / 100.0f;
+
+        player.zone = rcv_zone_id();
+        response.map_players.push_back(player);
+      }
+
+      uint16_t enemy_count;
+      recv_or_throw(&enemy_count, sizeof(uint16_t));
+      enemy_count = ntohs(enemy_count);
+
+      for (uint16_t i = 0; i < enemy_count; i++) {
+        EnemyState enemy;
+        
+        uint8_t kind;
+        recv_or_throw(&kind, sizeof(uint8_t));
+        enemy.kind = static_cast<EnemyKind>(kind);
+
+        uint32_t coordinate;
+        recv_or_throw(&coordinate, sizeof(uint32_t));
+        enemy.x = ntohl(coordinate) / 100.0f;
+        
+        recv_or_throw(&coordinate, sizeof(uint32_t));
+        enemy.y = ntohl(coordinate) / 100.0f;
+
+        uint16_t health;
+        recv_or_throw(&health, sizeof(uint16_t));
+        enemy.health = ntohs(health);
+
+        uint16_t max_health;
+        recv_or_throw(&max_health, sizeof(uint16_t));
+        enemy.max_health = ntohs(max_health);
+
+        uint8_t variant, frenzy;
+
+        recv_or_throw(&variant, sizeof(uint8_t));
+        recv_or_throw(&frenzy, sizeof(uint8_t));
+
+        enemy.variant = static_cast<EnemyVariant>(variant);
+        enemy.frenzy = frenzy != 0;
+
+        response.enemies.push_back(enemy);
+      }
+
+      rcv_projectiles(response);
+      rcv_inventory(response);
+      rcv_time_state(response);
+      rcv_plot(response);
+      rcv_placed_objects(response);
+      rcv_chest_state(response);
+      rcv_animals(response);
+      rcv_bundle_state(response);
+      rcv_gift_state(response);
+
+      uint8_t game_completed;
+      recv_or_throw(&game_completed, sizeof(game_completed));
+      response.game_completed = game_completed != 0;
+
+      uint8_t multiplayer_enabled;
+      recv_or_throw(&multiplayer_enabled, sizeof(uint8_t));
+      response.multiplayer_enabled = multiplayer_enabled != 0;
+
+      break;
+    }
+    
+    case MessageType::GAMES_LIST: {
+      rcv_games_list(response);
+      break;
     }
 
-    uint16_t map_count;
-    recv_or_throw(&map_count, sizeof(uint16_t));
-    map_count = ntohs(map_count);
+    case MessageType::WORLD_INFO:
+      rcv_world_info(response);
+      break;
 
-    response.map_players.reserve(map_count);
+    case MessageType::CHAT_MESSAGE:
+      rcv_chat_message(response);
+      break;
 
-    for (uint16_t i = 0; i < map_count; i++) {
-      MapPlayerState player;
+    case MessageType::USERNAME:
+      break;
 
-      player.player_name = rcv_string();
+    case MessageType::MAPS_LIST: 
+      rcv_maps_list(response);
+      break;  
 
-      uint32_t coordinate;
+    case MessageType::ERROR:
+      break;
 
-      recv_or_throw(&coordinate, sizeof(uint32_t));
-      player.x = ntohl(coordinate) / 100.0f;
-
-      recv_or_throw(&coordinate, sizeof(uint32_t));
-      player.y = ntohl(coordinate) / 100.0f;
-
-      player.zone = rcv_zone_id();
-      response.map_players.push_back(player);
-    }
-
-    uint16_t enemy_count;
-    recv_or_throw(&enemy_count, sizeof(uint16_t));
-    enemy_count = ntohs(enemy_count);
-
-    for (uint16_t i = 0; i < enemy_count; i++) {
-      EnemyState enemy;
-      
-      uint8_t kind;
-      recv_or_throw(&kind, sizeof(uint8_t));
-      enemy.kind = static_cast<EnemyKind>(kind);
-
-      uint32_t coordinate;
-      recv_or_throw(&coordinate, sizeof(uint32_t));
-      enemy.x = ntohl(coordinate) / 100.0f;
-      
-      recv_or_throw(&coordinate, sizeof(uint32_t));
-      enemy.y = ntohl(coordinate) / 100.0f;
-
-      uint16_t health;
-      recv_or_throw(&health, sizeof(uint16_t));
-      enemy.health = ntohs(health);
-
-      uint16_t max_health;
-      recv_or_throw(&max_health, sizeof(uint16_t));
-      enemy.max_health = ntohs(max_health);
-
-      uint8_t variant, frenzy;
-
-      recv_or_throw(&variant, sizeof(uint8_t));
-      recv_or_throw(&frenzy, sizeof(uint8_t));
-
-      enemy.variant = static_cast<EnemyVariant>(variant);
-      enemy.frenzy = frenzy != 0;
-
-      response.enemies.push_back(enemy);
-    }
-    rcv_projectiles(response);
-    rcv_inventory(response);
-    rcv_time_state(response);
-    rcv_plot(response);
-    rcv_placed_objects(response);
-    rcv_chest_state(response);
-    rcv_animals(response);
-    rcv_bundle_state(response);
-
-    uint8_t game_completed;
-    recv_or_throw(&game_completed, sizeof(game_completed));
-    response.game_completed = game_completed != 0;
-
-    uint8_t multiplayer_enabled;
-    recv_or_throw(&multiplayer_enabled, sizeof(uint8_t));
-    response.multiplayer_enabled = multiplayer_enabled != 0;
-
-    break;
-  }
-  case MessageType::GAMES_LIST: {
-    uint16_t count;
-    recv_or_throw(&count, sizeof(count));
-    count = ntohs(count);
-
-    for (uint16_t i = 0; i < count; i++) {
-        GameInfoForMenu game{};
-
-        game.game_code = rcv_string();
-        game.game_name = rcv_string();
-        game.owner_name = rcv_string();
-
-        uint8_t multiplayer;
-        recv_or_throw(&multiplayer, sizeof(multiplayer));
-        game.multiplayer = multiplayer != 0;
-
-        game.player_name = rcv_string();
-        game.appearance = rcv_appearance();
-
-        response.games.push_back(game);
-    }
-    break;
-  }
-  case MessageType::WORLD_INFO:
-    rcv_world_info(response);
-    break;
-
-  case MessageType::CHAT_MESSAGE:
-    rcv_chat_message(response);
-    break;
-  case MessageType::USERNAME:
-    break;
-  case MessageType::ERROR:
-    break;
-  default:
-    throw std::runtime_error("Invalid server message.");
+    default:
+      throw std::runtime_error("Invalid server message.");
   }
 
   return response;
@@ -819,4 +818,88 @@ void ClientProtocol::rcv_money_bundle(BundleState& bundle) {
 
     bundle.required_money = ntohs(required);
     bundle.donated_money = ntohs(donated);
+}
+
+std::string ClientProtocol::serialize_respond_gift(const ClientMessage& msg) {
+    std::string buffer;
+
+    buffer += static_cast<uint8_t>(msg.type);
+
+    const int id= htonl(msg.gift_id);
+
+    buffer.append(reinterpret_cast<const char*>(&id), sizeof(id));
+
+    buffer += static_cast<uint8_t>(msg.accepted ? 1 : 0);
+
+    return buffer;
+}
+
+void ClientProtocol::rcv_gift_state(ServerMessage& response) {
+    uint8_t exists;
+
+    recv_or_throw(&exists, sizeof(exists));
+
+    if (exists == 0) {
+        response.pending_gift.reset();
+        return;
+    }
+
+    if (exists != 1) {
+        throw std::runtime_error("Invalid gift state");
+    }
+
+    int network_id;
+    uint8_t type;
+    uint8_t quality;
+    uint8_t quantity;
+
+    recv_or_throw(&network_id, sizeof(network_id));
+
+    std::string sender = rcv_string();
+
+    recv_or_throw(&type, sizeof(type));
+    recv_or_throw(&quality, sizeof(quality));
+    recv_or_throw(&quantity, sizeof(quantity));
+
+    response.pending_gift = GiftState{
+        static_cast<int>(ntohl(network_id)),
+        std::move(sender),
+        static_cast<ItemType>(type),
+        static_cast<Quality>(quality),
+        quantity
+    };
+}
+
+void ClientProtocol::rcv_games_list(ServerMessage& response) {
+    uint16_t count;
+    recv_or_throw(&count, sizeof(count));
+    count = ntohs(count);
+
+    for (uint16_t i = 0; i < count; i++) {
+        GameInfoForMenu game{};
+
+        game.game_code = rcv_string();
+        game.game_name = rcv_string();
+        game.owner_name = rcv_string();
+
+        uint8_t multiplayer;
+        recv_or_throw(&multiplayer, sizeof(multiplayer));
+        game.multiplayer = multiplayer != 0;
+
+        game.player_name = rcv_string();
+        game.appearance = rcv_appearance();
+
+        response.games.push_back(game);
+    }
+}
+
+void ClientProtocol::rcv_maps_list(ServerMessage& response) {
+  uint16_t count;
+  recv_or_throw(&count, sizeof(count));
+  count = ntohs(count);
+
+  response.maps.reserve(count);
+  for (uint16_t i = 0; i < count; ++i) {
+    response.maps.push_back(rcv_string());
+  }
 }

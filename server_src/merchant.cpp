@@ -78,7 +78,7 @@ Robin::Robin(const ItemCatalog& catalog, int day) :
         add_item_for_sale(ItemType::BARREL_CLOSED);
         add_item_for_sale(ItemType::CRATE_1);
         add_item_for_sale(ItemType::FLOWERS_1);
-        add_item_for_sale(ItemType::PICTURE_1);
+        add_item_for_sale(ItemType::ARMCHAIR);
         add_item_for_sale(ItemType::WELL);
     } else {
         add_item_for_sale(ItemType::STATUE);
@@ -86,7 +86,7 @@ Robin::Robin(const ItemCatalog& catalog, int day) :
         add_item_for_sale(ItemType::BARREL_WATER);
         add_item_for_sale(ItemType::CRATE_2);
         add_item_for_sale(ItemType::FLOWERS_2);
-        add_item_for_sale(ItemType::PICTURE_2);
+        add_item_for_sale(ItemType::POTTED_PLANT);
         add_item_for_sale(ItemType::BEAM);
     }
 }

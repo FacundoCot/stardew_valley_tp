@@ -38,7 +38,7 @@ void Loader::load_everything() {
   load_texture("pickaxe", "client_src/data/pickaxe.png");
   load_texture("shovel", "client_src/data/shovel.png");
   load_texture("sword", "client_src/data/sword.png");
-  load_texture("watering_can", "client_src/data/water.png");
+  load_texture("watering_can", "client_src/data/assets/Misc/town.png");
   load_texture("bed", "client_src/data/Single_Bed.png");
   load_texture("shirts",
                "client_src/data/assets/Characters/StardewValley/shirts.png");
@@ -68,6 +68,29 @@ void Loader::load_everything() {
   load_texture("marnie", "client_src/data/assets/Market/NPCs/NPC_Marnie.png");
   load_texture("pierre", "client_src/data/assets/Market/NPCs/NPC_Pierre.png");
   load_texture("robin", "client_src/data/assets/Market/NPCs/NPC_Robin.png");
+  load_texture("crops", "client_src/data/assets/Farm/Crops/Spring Crops.png");
+  load_texture("chicken",
+               "client_src/data/assets/Farm/Animals/Baby Chicken Yellow.png");
+  load_texture("cow_egg", "client_src/data/assets/Farm/Animals/egg.png");
+  load_texture("cow",
+               "client_src/data/assets/Farm/Animals/Female Cow Brown.png");
+  load_texture("milk", "client_src/data/assets/Farm/Animals/milk.png");
+  load_texture(
+      "furnitures",
+      "client_src/data/assets/Farm/Environment/Tilesets_Furniture.png");
+
+  load_texture("barrel_water",
+               "client_src/data/assets/Misc/spr_deco_barrel_water.png");
+  load_texture("barrel_swords",
+               "client_src/data/assets/Misc/spr_deco_barrel_swords.png");
+  load_texture("barrel_closed",
+               "client_src/data/assets/Misc/spr_deco_barrel_closed.png");
+  load_texture("well", "client_src/data/assets/Misc/spr_deco_well.png");
+  load_texture("crate_1", "client_src/data/assets/Misc/spr_deco_crate_01.png");
+  load_texture("crate_2", "client_src/data/assets/Misc/spr_deco_crate_02.png");
+  load_texture("beam", "client_src/data/assets/Misc/spr_deco_beam.png");
+  load_texture("community_center", "client_src/data/assets/Market/Community "
+                                   "Center/ComunityCenter_Offerings.png");
 }
 
 void Loader::load_map_textures(SerializedWorld &world) {

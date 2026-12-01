@@ -93,7 +93,7 @@ QWidget {
        </sizepolicy>
       </property>
       <property name="currentIndex">
-       <number>2</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="mainPage">
        <property name="sizePolicy">
@@ -818,6 +818,11 @@ border: 2px solid #F1B86F;</string>
                            <height>16777215</height>
                           </size>
                          </property>
+                         <property name="font">
+                          <font>
+                           <family>Sans Serif</family>
+                          </font>
+                         </property>
                          <property name="styleSheet">
                           <string notr="true">color: #CB4D51;
 </string>
@@ -1335,6 +1340,41 @@ border: 2px solid #F1B86F;</string>
                       </layout>
                      </widget>
                     </item>
+                    <item>
+                     <widget class="QWidget" name="mapSelectionWidget" native="true">
+                      <layout class="QVBoxLayout" name="verticalLayout_9">
+                       <item>
+                        <widget class="QLabel" name="mapSelectionLabel">
+                         <property name="font">
+                          <font>
+                           <family>Sans Serif</family>
+                           <italic>false</italic>
+                           <bold>false</bold>
+                          </font>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">color: #CB4D51;</string>
+                         </property>
+                         <property name="text">
+                          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;SELECCIONE UN MAPA:&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QComboBox" name="mapSelectionBox">
+                         <property name="styleSheet">
+                          <string notr="true">background-color: #FADDA1;
+color: #CB4D51;
+border: 2px solid #F1B86F;</string>
+                         </property>
+                         <property name="placeholderText">
+                          <string>Nombre del Mapa</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
                    </layout>
                   </widget>
                  </item>
@@ -1583,22 +1623,41 @@ border: 2px solid #F1B86F;</string>
                    <height>519</height>
                   </rect>
                  </property>
+                 <property name="styleSheet">
+                  <string notr="true">QLabel {
+	font-family: &quot;Ubuntu Mono&quot;;
+	font-size: 14px;
+	font-weight: bold;
+	color: #CB4D51;
+}
+
+QPushButton {
+    border-image: url(&quot;client_src/data/menu/continuar.png&quot;);
+}
+
+QPushButton:hover {
+    border-image: url(&quot;client_src/data/menu/continuarHover.png&quot;);
+}
+
+QPushButton:pressed {
+    border-image: url(&quot;client_src/data/menu/continuarPress.png&quot;);
+}
+
+CharacterPreview {
+	background-color: #FADDA1;
+	color: #CB4D51;
+	border: 2px solid #F1B86F;
+}
+
+</string>
+                 </property>
                  <layout class="QGridLayout" name="gridLayout_14">
                   <item row="0" column="0">
-                   <layout class="QVBoxLayout" name="continueVLayout"/>
-                  </item>
-                  <item row="1" column="0">
-                   <spacer name="continueVSpacer">
-                    <property name="orientation">
-                     <enum>Qt::Vertical</enum>
+                   <layout class="QVBoxLayout" name="continueVLayout">
+                    <property name="topMargin">
+                     <number>0</number>
                     </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>20</width>
-                      <height>40</height>
-                     </size>
-                    </property>
-                   </spacer>
+                   </layout>
                   </item>
                  </layout>
                 </widget>

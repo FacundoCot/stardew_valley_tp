@@ -528,3 +528,25 @@ void GameManager::notify_completed_bundles() {
         );
     }
 }
+
+// Delega en Game la resolucion del regalo pendiente.
+// Notifica al receptor mediante un mensaje del sistema si el regalo
+// fue aceptado, rechazado o si no pudo completarse.
+// Finalmente envia el estado actualizado a todos los jugadores
+// conectados a la partida.
+void GameManager::respond_gift(int client_id, int gift_id, bool accepted) {
+    if (!game->respond_gift(client_id, gift_id, accepted)) {
+
+        send_system_message(client_id, "Cannot complete gift");
+
+    } else if (accepted) {
+
+        send_system_message(client_id, "Gift received");
+
+    } else {
+
+        send_system_message(client_id, "Gift rejected");
+    }
+
+    send_state();
+}

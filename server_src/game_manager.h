@@ -85,6 +85,8 @@ public:
     void donate_money(int client_id, int quantity) override;
 
     void interact(int client_id, int x, int y) override;
+
+    void respond_gift( int client_id, int gift_id, bool accepted) override;
 };
 
 #endif

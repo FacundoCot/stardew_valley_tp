@@ -28,6 +28,9 @@ void AudioMaster::set_effect(SoundEffectId index, const std::string& path){
 void AudioMaster::play_effect(SoundEffectId effect_id){
     QSoundEffect* effect = sound_effects.at(static_cast<size_t>(effect_id));
     if(effect != nullptr) {
+        if (effect->isPlaying()) {
+            effect->stop();
+        }
         effect->play();
     }
 }

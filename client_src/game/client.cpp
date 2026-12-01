@@ -108,8 +108,8 @@ void Client::simulate_it(Button &btn, int &it, MapVisual &m_visual) {
   SDL_Event event;
   while (SDL_PollEvent(&event)) {
 
-    ClientMessage msg = e_handler.get_next_event(
-        event, visual, camera, current_state, btn, m_visual, zone_player);
+    ClientMessage msg = e_handler.get_next_event(event, visual, camera,
+                                                 current_state, btn, m_visual);
 
     if (e_handler.is_disconnect(event) || msg.type == ActionType::DISCONNECT) {
       was_intentional = true;
@@ -126,7 +126,7 @@ void Client::simulate_it(Button &btn, int &it, MapVisual &m_visual) {
   while (responses.try_pop(response)) {
 
     if (response.type == MessageType::GAME_STATE) {
-      update(response);
+      update(response, m_visual);
     }
 
     if (response.type == MessageType::MULTIPLAYER_ENABLED) {
@@ -154,7 +154,7 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   float z = camera.get_zoom();
   visual.set_scale(z);
 
-  m_visual.draw_map(zone_player, camera);
+  m_visual.draw_map(zone_player);
 
   for (const PlayerState &p : players) {
     p_visual.draw(p, camera, it);
@@ -168,6 +168,7 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   clock.draw(visual);
   inventory.draw_inventory(visual, loader);
   h_and_e.draw(visual);
+  m_visual.draw_bundle_interface();
 
   if (current_state == ClientState::DAY_ENDED) {
     visual.draw_black_overlay();
@@ -183,8 +184,9 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   visual.present();
 }
 
-void Client::update(ServerMessage &response) {
+void Client::update(ServerMessage &response, MapVisual &m_visual) {
 
+  m_visual.update(response);
   players = std::move(response.players);
 
   self = response.self_player;
