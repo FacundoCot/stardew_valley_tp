@@ -19,6 +19,7 @@
 
 namespace {
 const float PLAYER_STEP = 1.0f;
+const float PLAYER_ATTACK_RANGE = 2.0f;
 
 bool apply_health(Player &player, int health, int max_health) {
   int new_life = health;
@@ -221,7 +222,10 @@ void Game::traverse_portal_unlocked(const std::string& name, Player& player,
                 std::dynamic_pointer_cast<const CaveLevel>(world->zone(room));
 
             if (cave) {
-                auto spawned = spawner.populate(room, *cave, *world);
+                auto spawned = spawner.populate(
+                    room, *cave, [this, room](int x, int y) {
+                        return spawn_blocked_unlocked(room, x, y);
+                    });
 
                 for (auto& enemy : spawned) {
                     enemies.push_back(std::move(enemy));
@@ -454,25 +458,69 @@ bool Game::damage_player_unlocked(const std::string& player_name, int amount) {
   return changed;
 }
 
-bool Game::nearest_player_unlocked(ZoneId zone, float x, float y,
+// Busca al jugador mas cercano que se pueda ver desde (x, y): dentro de
+// max_distance y sin paredes en el medio.
+bool Game::visible_player_unlocked(ZoneId zone, float x, float y,
+                                   float max_distance,
                                    EnemyWorld::Target &target) const {
   bool found = false;
-  float best_distance = 0.0f;
+  float best_distance = max_distance;
 
   for (const auto &[client_id, name] : connected_clients) {
     const Player &player = players.at(name);
     if (player.unconscious || player.zone != zone) {
       continue;
     }
-    // Distancia de Chebyshev: la misma que usa el esqueleto para atacar
-    float distance = std::max(std::abs(player.x - x), std::abs(player.y - y));
-    if (!found || distance < best_distance) {
+    const float distance = std::hypot(player.x - x, player.y - y);
+    if (distance <= best_distance &&
+        line_of_sight_unlocked(zone, x, y, player.x, player.y)) {
       found = true;
       best_distance = distance;
       target = EnemyWorld::Target{name, player.x, player.y};
     }
   }
   return found;
+}
+
+bool Game::line_of_sight_unlocked(ZoneId zone, float x1, float y1, float x2,
+                                  float y2) const {
+  const float SAMPLE_STEP = 0.1f;
+  const float distance = std::hypot(x2 - x1, y2 - y1);
+  const int samples = static_cast<int>(std::ceil(distance / SAMPLE_STEP));
+  for (int i = 1; i < samples; ++i) {
+    const float t = static_cast<float>(i) / static_cast<float>(samples);
+    if (!world->is_walkable(zone, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Los enemigos muertos a la espera de revivir no ocupan su celda.
+bool Game::enemy_at_unlocked(ZoneId zone, float x, float y,
+                             const Enemy *ignored) const {
+  return std::any_of(
+      enemies.begin(), enemies.end(), [&](const std::unique_ptr<Enemy> &enemy) {
+        return enemy.get() != ignored && enemy->get_zone() == zone &&
+               enemy->is_visible() && !enemy->is_dead() &&
+               static_cast<int>(std::floor(enemy->get_x())) ==
+                   static_cast<int>(std::floor(x)) &&
+               static_cast<int>(std::floor(enemy->get_y())) ==
+                   static_cast<int>(std::floor(y));
+      });
+}
+
+bool Game::player_at_unlocked(ZoneId zone, float x, float y) const {
+  return std::any_of(
+      connected_clients.begin(), connected_clients.end(),
+      [&](const auto &client) {
+        const Player &player = players.at(client.second);
+        return player.zone == zone &&
+               static_cast<int>(std::floor(player.x)) ==
+                   static_cast<int>(std::floor(x)) &&
+               static_cast<int>(std::floor(player.y)) ==
+                   static_cast<int>(std::floor(y));
+      });
 }
 
 bool Game::remove_dead_enemies_unlocked() {
@@ -487,7 +535,7 @@ bool Game::remove_dead_enemies_unlocked() {
 
 class Game::EnemyView : public EnemyWorld {
 public:
-  explicit EnemyView(Game &g) : game(g) {}
+  EnemyView(Game &g, const Enemy &e) : game(g), self(e) {}
 
   bool can_walk(ZoneId requested_zone, float x, float y) override {
     if (!game.world->is_walkable(requested_zone, x, y)) {
@@ -495,12 +543,26 @@ public:
     }
     const ObjectPos pos{requested_zone, static_cast<int>(std::floor(x)),
                         static_cast<int>(std::floor(y))};
-    return !game.is_live_ore_unlocked(pos);
+    if (game.is_live_ore_unlocked(pos)) {
+      return false;
+    }
+    // Moverse dentro de la propia celda siempre es valido.
+    if (pos.x == static_cast<int>(std::floor(self.get_x())) &&
+        pos.y == static_cast<int>(std::floor(self.get_y()))) {
+      return true;
+    }
+    return !game.enemy_at_unlocked(requested_zone, x, y, &self) &&
+           !game.player_at_unlocked(requested_zone, x, y);
   }
 
-  bool nearest_player(ZoneId requested_zone, float x, float y,
-                      Target &target) override {
-    return game.nearest_player_unlocked(requested_zone, x, y, target);
+  bool visible_player(ZoneId requested_zone, float x, float y,
+                      float max_distance, Target &target) override {
+    return game.visible_player_unlocked(requested_zone, x, y, max_distance,
+                                        target);
+  }
+
+  bool enemy_at(ZoneId requested_zone, float x, float y) override {
+    return game.enemy_at_unlocked(requested_zone, x, y, &self);
   }
 
   bool damage_player(const std::string &player_name, int damage) override {
@@ -513,6 +575,7 @@ public:
 
 private:
   Game &game;
+  const Enemy &self;
 };
 
 bool Game::damage_player(const std::string &player_name, int amount) {
@@ -564,7 +627,7 @@ bool Game::update_world_unlocked(float dt) {
 
   bool changed = false;
   for (auto &enemy : enemies) {
-    EnemyView view(*this);
+    EnemyView view(*this, *enemy);
     if (enemy->act(view, dt)) {
       changed = true;
     }
@@ -701,8 +764,6 @@ void Game::apply_trap_damage_unlocked() {
 }
 
 bool Game::attack_unlocked(int client_id) {
-
-  // si el dia termino no hay que moverse
   if (clock.is_finished()) {
     return false;
   }
@@ -711,32 +772,15 @@ bool Game::attack_unlocked(int client_id) {
   if (client_it == connected_clients.end()) {
     return false;
   }
+
   auto player_it = players.find(client_it->second);
   if (player_it == players.end()) {
     return false;
   }
 
   Player &player = player_it->second;
-  if (player.unconscious || player.attack_cooldown_left > 0.0f) {
-    return false;
-  }
 
-  float target_x = player.x;
-  float target_y = player.y;
-  switch (player.facing) {
-  case Direction::UP:
-    target_y -= 1.0f;
-    break;
-  case Direction::DOWN:
-    target_y += 1.0f;
-    break;
-  case Direction::LEFT:
-    target_x -= 1.0f;
-    break;
-  case Direction::RIGHT:
-    target_x += 1.0f;
-    break;
-  case Direction::DEFAULT:
+  if (player.unconscious || player.attack_cooldown_left > 0.0f) {
     return false;
   }
 
@@ -745,21 +789,23 @@ bool Game::attack_unlocked(int client_id) {
   const int damage = is_weakened(player.health, max_health)
                          ? config.sword_damage / 2
                          : config.sword_damage;
-  const int target_cell_x = static_cast<int>(std::floor(target_x));
-  const int target_cell_y = static_cast<int>(std::floor(target_y));
 
   for (auto &enemy : enemies) {
-    if (!enemy->is_visible() || enemy->get_zone() != player.zone) {
+    if (!enemy->is_visible() || enemy->is_dead() ||
+        enemy->get_zone() != player.zone || enemy->kind() == EnemyKind::SKULL) {
       continue;
     }
-    const int enemy_cell_x = static_cast<int>(std::floor(enemy->get_x()));
-    const int enemy_cell_y = static_cast<int>(std::floor(enemy->get_y()));
-    if (enemy_cell_x == target_cell_x && enemy_cell_y == target_cell_y) {
-      const bool was_alive = !enemy->is_dead();
+
+    const float distance = std::max(std::abs(enemy->get_x() - player.x),
+                                    std::abs(enemy->get_y() - player.y));
+
+    if (distance <= PLAYER_ATTACK_RANGE) {
       enemy->take_damage(damage);
-      if (was_alive && enemy->is_dead()) {
+
+      if (enemy->is_dead()) {
         handle_enemy_killed_unlocked(*enemy, client_it->second);
       }
+
       break;
     }
   }
@@ -2277,6 +2323,38 @@ void Game::reset_cave_ores_unlocked(int level) {
     }
 }
 
+// Celdas donde no puede aparecer un enemigo: minerales, cerca de un jugador
+// o ya ocupadas por otro enemigo.
+bool Game::spawn_blocked_unlocked(ZoneId zone, int x, int y) const {
+    if (is_live_ore_unlocked({zone, x, y})) {
+        return true;
+    }
+
+    for (const auto& client : connected_clients) {
+        const auto player_it = players.find(client.second);
+        if (player_it == players.end() ||
+            player_it->second.zone != zone) {
+            continue;
+        }
+        const Player& player = player_it->second;
+        const int player_x = static_cast<int>(std::floor(player.x));
+        const int player_y = static_cast<int>(std::floor(player.y));
+        if (std::max(std::abs(x - player_x),
+                     std::abs(y - player_y)) <= 1) {
+            return true;
+        }
+    }
+
+    for (const auto& enemy : enemies) {
+        if (enemy->get_zone() == zone && !enemy->is_dead() &&
+            static_cast<int>(std::floor(enemy->get_x())) == x &&
+            static_cast<int>(std::floor(enemy->get_y())) == y) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void Game::spawn_orc_herd_unlocked(const ObjectPos& stone) {
     const auto cave = std::dynamic_pointer_cast<const CaveLevel>(
         world->zone(stone.zone));
@@ -2285,33 +2363,7 @@ void Game::spawn_orc_herd_unlocked(const ObjectPos& stone) {
     }
 
     const auto is_blocked = [this, zone = stone.zone](int x, int y) {
-        if (is_live_ore_unlocked({zone, x, y})) {
-            return true;
-        }
-
-        for (const auto& client : connected_clients) {
-            const auto player_it = players.find(client.second);
-            if (player_it == players.end() ||
-                player_it->second.zone != zone) {
-                continue;
-            }
-            const Player& player = player_it->second;
-            const int player_x = static_cast<int>(std::floor(player.x));
-            const int player_y = static_cast<int>(std::floor(player.y));
-            if (std::max(std::abs(x - player_x),
-                         std::abs(y - player_y)) <= 1) {
-                return true;
-            }
-        }
-
-        for (const auto& enemy : enemies) {
-            if (enemy->get_zone() == zone && !enemy->is_dead() &&
-                static_cast<int>(std::floor(enemy->get_x())) == x &&
-                static_cast<int>(std::floor(enemy->get_y())) == y) {
-                return true;
-            }
-        }
-        return false;
+        return spawn_blocked_unlocked(zone, x, y);
     };
 
     const std::pair<float, float> anchor{
@@ -3529,35 +3581,12 @@ InteractionResult Game::interact(int client_id, int x, int y) {
         return mine_ore_unlocked(client_id, x, y);
     }
 
-    // Atacar
-    if (type == ItemType::SWORD && player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+  // Atacar
+  if (type == ItemType::SWORD && player.zone.kind == ZoneId::Kind::CAVE_LEVEL) {
+    return {attack_unlocked(client_id)};
+  }
 
-        int target_x = static_cast<int>(std::floor(player.x));
-        int target_y = static_cast<int>(std::floor(player.y));
-
-        switch (player.facing) {
-        case Direction::UP:
-        --target_y;
-        break;
-        case Direction::DOWN:
-        ++target_y;
-        break;
-        case Direction::LEFT:
-        --target_x;
-        break;
-        case Direction::RIGHT:
-        ++target_x;
-        break;
-        default:
-        return {};
-        }
-
-        if (target_x == x && target_y == y) {
-        return {attack_unlocked(client_id)};
-        }
-    }
-
-    return {};
+  return {};
 }
 
 // Determina si un objeto puede ser regalado segun su tipo.

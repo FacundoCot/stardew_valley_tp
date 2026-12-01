@@ -162,7 +162,12 @@ private:
     // Versiones SIN lock: solo se llaman con mtx ya tomado
     
     bool damage_player_unlocked(const std::string& player_name, int amount);
-    bool nearest_player_unlocked(ZoneId zone, float x, float y, EnemyWorld::Target& target) const;
+    bool visible_player_unlocked(ZoneId zone, float x, float y, float max_distance,
+                                 EnemyWorld::Target& target) const;
+    bool line_of_sight_unlocked(ZoneId zone, float x1, float y1, float x2, float y2) const;
+    bool enemy_at_unlocked(ZoneId zone, float x, float y, const Enemy* ignored) const;
+    bool player_at_unlocked(ZoneId zone, float x, float y) const;
+    bool spawn_blocked_unlocked(ZoneId zone, int x, int y) const;
     bool remove_dead_enemies_unlocked();
     uint32_t get_initial_coins() const;
     bool add_player_unlocked(int client_id, const std::string& player_name,

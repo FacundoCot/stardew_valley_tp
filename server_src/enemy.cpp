@@ -16,10 +16,10 @@ void Enemy::start_revive(float seconds) {
     revive_left = seconds;
 }
 
-bool Enemy::tick_revive(float dt) {
+bool Enemy::tick_revive(float dt, bool place_free) {
     if (!waiting_revive) return false;
     revive_left -= dt;
-    if (revive_left > 0.0f) return false;
+    if (revive_left > 0.0f || !place_free) return false;
     waiting_revive = false;
     health = max_health;
     return true;

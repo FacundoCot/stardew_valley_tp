@@ -65,6 +65,8 @@ EnemyTypeConfig enemy_type(const toml::table& data, const std::string& section) 
     result.speed = positive_float(data, section, "velocidad");
     result.attack_cooldown = positive_float(data, section, "cooldown_ataque");
     result.attack_range = positive_float(data, section, "rango_ataque");
+    result.vision_range = positive_float(data, section, "radio_vision");
+    result.attack_windup = positive_float(data, section, "espera_ataque");
     result.drops = drops(data, section);
     return result;
 }
@@ -91,6 +93,13 @@ EnemyConfig EnemyConfig::load(const std::string& path) {
     if (result.orc_group_max < result.orc_group_min) {
         throw std::runtime_error("Valor invalido en configuracion: orco.grupo_max");
     }
+    const auto orc_chance = data["orco"]["probabilidad_grupo"].value<double>();
+    if (!orc_chance || *orc_chance < 0.0 || *orc_chance > 1.0) {
+        throw std::runtime_error(
+            "Valor invalido en configuracion: orco.probabilidad_grupo "
+            "debe estar entre 0 y 1");
+    }
+    result.orc_group_probability = static_cast<float>(*orc_chance);
     result.female_vampire = enemy_type(data, "vampira");
     result.male_vampire = enemy_type(data, "vampiro");
     result.blood_incident_radius = nested_positive_float(data, "vampiro", "sangre", "radio_incidente");

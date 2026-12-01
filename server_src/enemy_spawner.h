@@ -11,7 +11,6 @@
 #include "random.h"
 
 class CaveLevel;
-class World;
 
 class EnemySpawner {
 private:
@@ -22,7 +21,7 @@ private:
 public:
     EnemySpawner(Random& rng, const EnemyConfig& config): rng(rng), config(config) {}
     std::vector<std::unique_ptr<Enemy>> populate(ZoneId zone, const CaveLevel& level,
-                                                  const World& world);
+                                                  const std::function<bool(int, int)>& is_blocked);
     std::vector<std::unique_ptr<Enemy>> spawn_orc_herd(
         ZoneId zone, const CaveLevel& level,
         std::pair<float, float> anchor,
