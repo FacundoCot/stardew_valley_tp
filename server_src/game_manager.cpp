@@ -270,6 +270,8 @@ void GameManager::handle_cheat(int client_id, std::istringstream& stream) {
             success = game->cheat_crops(client_id);
         } else if (cheat == "animales") {
             success = game->cheat_animals(client_id);
+        } else if (cheat == "nivel") {
+            success = game->cheat_next_level(client_id);
         } else {
             success = game->cheat_bundles(client_id);
         }
