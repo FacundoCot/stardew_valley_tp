@@ -19,6 +19,8 @@
 
 namespace {
 const float PLAYER_STEP = 1.0f;
+const int HITBOX_WIDTH = 1;
+const int HITBOX_HEIGHT = 2;
 
 bool apply_health(Player &player, int health, int max_health) {
   int new_life = health;
@@ -1724,17 +1726,21 @@ bool Game::interact_with_merchant_unlocked(int client_id,
 // Busca si hay otro jugador conectado en la misma zona y en la
 // celda cliqueada. Excluye al jugador que realiza la interaccion.
 // Devuelve el nombre del jugador encontrado o nullopt si no hay ninguno.
-std::optional<std::string> Game::player_interact_unlocked(int client_id, 
-                            const Player& player, int x, int y) const {
+std::optional<std::string> Game::player_interact_unlocked(
+        int client_id, const Player& player, int x, int y) const {
 
     for (const auto& [id, name] : connected_clients) {
 
         if (id != client_id) {
             const Player& other = players.at(name);
 
+            const int other_x = static_cast<int>(other.x);
+            const int other_y = static_cast<int>(other.y);
+
             if (other.zone == player.zone &&
-                static_cast<int>(other.x) == x &&
-                static_cast<int>(other.y) == y) {
+                std::abs(other_x - x) <= HITBOX_WIDTH &&
+                y >= other_y - HITBOX_HEIGHT &&
+                y <= other_y) {
 
                 return name;
             }
