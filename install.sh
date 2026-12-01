@@ -16,14 +16,14 @@ sudo apt-get install -y \
     libgl1-mesa-dev libegl1-mesa-dev libdrm-dev libgbm-dev libudev-dev libdbus-1-dev
 
 echo "Compilando..."
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j"$(nproc)"
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release
 
 echo "Corriendo tests..."
-./build/taller_tests
+./build-release/taller_tests
 
 echo "Copiando datos y configuracion..."
-cmake --install build --prefix "$HOME/.local"
+cmake --install build-release --prefix "$HOME/.local"
 
 echo "Instalado. Binarios en ~/.local/bin."
 echo "¡Que disfrutes tu aventura!"

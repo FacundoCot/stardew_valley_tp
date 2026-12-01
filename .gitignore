@@ -1,4 +1,5 @@
 build/
+build-release/
 /build-verificacion/
 agente_taller/
 saves/
