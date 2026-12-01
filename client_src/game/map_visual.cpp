@@ -78,7 +78,7 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
     auto item = get_item_rect(element.type);
     
     int dest_x = element.cell.first * TILE_SIZE - camera.get_rect().x;
-    int dest_y = element.cell.first * TILE_SIZE - camera.get_rect().y;
+    int dest_y = element.cell.second * TILE_SIZE - camera.get_rect().y;
 
     int dest_w = item.first.has_value() ? item.first->w : item.second.GetWidth();
     int dest_h = item.first.has_value() ? item.first->h : item.second.GetHeight();

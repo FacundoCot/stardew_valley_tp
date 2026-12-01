@@ -97,41 +97,41 @@ void Loader::load_everything() {
   load_texture("end_screen", DATA_DIR + "/end_screen.jpeg");
   load_texture("chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_4.png");
   load_texture("ore", DATA_DIR + "/assets/Caverns/Mining/ore.png");
-  load_texture("end_screen", DATA_DIR + "client_src/data/end_screen.jpeg");
-  load_texture("chest", DATA_DIR + "client_src/data/assets/Caverns/items and trap_animation/chest/chest_4.png");
-  load_texture("ore", DATA_DIR + "client_src/data/assets/Caverns/Mining/ore.png");
+  load_texture("end_screen", DATA_DIR + "/end_screen.jpeg");
+  load_texture("chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_4.png");
+  load_texture("ore", DATA_DIR + "/assets/Caverns/Mining/ore.png");
 
   //1. skeleton
   load_texture("skeleton_attack", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_attack.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_attack.png");
   load_texture("skeleton_movement", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_movement.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_movement.png");
   load_texture("skeleton_death", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_death.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_death.png");
   load_texture("skeleton_take_damage", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_take_damage.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_take_damage.png");
 
   //2. vampire
   load_texture("vampire_attack", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Vampire/enemies-vampire_attack.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_attack.png");
   load_texture("vampire_death", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Vampire/enemies-vampire_death.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_death.png");
   load_texture("vampire_movement", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Vampire/enemies-vampire_movement.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_movement.png");
   load_texture("vampire_take_damage", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Vampire/enemies-vampire_take_damage.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Vampire/enemies-vampire_take_damage.png");
   
   //3. orc
   load_texture("orc_attack", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Orcs/Orc_Attack01.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Attack01.png");
   load_texture("orc_death", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Orcs/Orc_Death.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Death.png");
   load_texture("orc_take_damage", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Orcs/Orc_Hurt.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Hurt.png");
   load_texture("orc_movement", 
-              DATA_DIR + "client_src/data/assets/Caverns/Enemies/Orcs/Orc_Walk.png");
+              DATA_DIR + "/assets/Caverns/Enemies/Orcs/Orc_Walk.png");
 
-  load_texture("abandoned_chest", "client_src/data/assets/Caverns/items and trap_animation/chest/chest_open_3.png");
+  load_texture("abandoned_chest", DATA_DIR + "/assets/Caverns/items and trap_animation/chest/chest_open_3.png");
   
     
 }
