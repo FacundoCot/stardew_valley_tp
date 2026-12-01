@@ -32,6 +32,7 @@ private:
   std::vector<FarmPlotState> plots;
   std::vector<PlacedObjectState> objects_placed;
   CommunityCenterView community_center;
+  std::vector<OreState> depleted_ores;
 
   const int TILE_SIZE = 16;
 
@@ -110,6 +111,7 @@ private:
   void draw_village(const SerializedZone &zone);
   void draw_cave_level(const SerializedZone &zone);
   void draw_community_center(const SerializedZone &zone);
+  bool is_ore_depleted(const int& x, const int& y);
 
 public:
   explicit MapVisual(Visual &visual, Loader &loader, SerializedWorld &&world,

@@ -55,6 +55,7 @@ private:
   EnemyView enemy_visual;
   std::vector<EnemyState> enemies;
   std::vector<ProjectileState> projectiles;
+  std::vector<OreState> depleted_ores;
 
   ZoneId zone_player = ZoneId::HOUSE_ZONE;
 

@@ -67,17 +67,23 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
   }
 
   for (auto& element : zone.static_elements) {
-    if (element.type != StaticElementType::ABANDONED_CHEST && 
-        element.type != StaticElementType::ORE_COAL &&
-        element.type != StaticElementType::ORE_GOLD && 
-        element.type != StaticElementType::ORE_LAPIS &&
-        element.type != StaticElementType::ORE_SILVER &&
+    const bool is_ore = 
+        (element.type == StaticElementType::ORE_COAL ||
+        element.type == StaticElementType::ORE_GOLD ||
+        element.type == StaticElementType::ORE_SILVER ||
+        element.type == StaticElementType::ORE_LAPIS);
+
+    if ( !is_ore &&
+        element.type != StaticElementType::ABANDONED_CHEST && 
         element.type != StaticElementType::TRAP_FLAME_DOWN &&
         element.type != StaticElementType::TRAP_FLAME_LEFT &&
         element.type != StaticElementType::TRAP_FLAME_RIGHT &&
         element.type != StaticElementType::TRAP_FLAME_UP &&
         element.type != StaticElementType::TRAP_SPIKES) {
           continue;
+    }
+    if (is_ore && is_ore_depleted(element.cell.first, element.cell.second)) {
+      continue;
     }
 
     auto item = get_item_rect(element.type);
@@ -97,6 +103,15 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
     visual.get_renderer().Copy(item.second, item.first, SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h));
 
   }
+}
+
+bool MapVisual::is_ore_depleted(const int& x, const int& y) {
+  for (const auto& ore: depleted_ores) {
+    if (ore.cell_x == x && ore.cell_y == y) {
+      return true;
+    }
+  }
+  return false;
 }
 
 std::pair<std::optional<SDL2pp::Rect>, SDL2pp::Texture&> MapVisual::get_item_rect(const StaticElementType& type) {
@@ -443,6 +458,7 @@ void MapVisual::update(const ServerMessage &response) {
   animals = response.animals;
   plots = response.farm_plots;
   objects_placed = response.placed_objects;
+  depleted_ores = response.depleted_ores;
   community_center.update(response);
 }
 
