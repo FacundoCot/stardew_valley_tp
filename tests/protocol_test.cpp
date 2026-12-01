@@ -11,6 +11,8 @@
 //
 // GoogleTest crea una instancia nueva de esta clase
 // antes de ejecutar cada test.
+// Para poder utilizarla en los tests tiene que heredar
+// de testing::Test
 class ProtocolTest : public testing::Test {
 protected:
     // Socket encargado de escuchar conexiones entrantes.
@@ -452,4 +454,150 @@ TEST_F(ProtocolTest, GameStateGift) {
     EXPECT_EQ(received.pending_gift->type, ItemType::POTATO);
     EXPECT_EQ(received.pending_gift->quality, Quality::GOOD);
     EXPECT_EQ(received.pending_gift->quantity, 5);
+}
+
+// Verifico que se reciban correctamente los cultivos y animales.
+TEST_F(ProtocolTest, GameStateFarm) {
+    ServerMessage msg{};
+    msg.type = MessageType::GAME_STATE;
+    msg.zone = ZoneId::FARM_ZONE;
+
+    msg.farm_plots.push_back({
+        10, 15, true, ItemType::POTATO, 1, 3, true, false
+    });
+
+    msg.animals.push_back({
+        300, AnimalType::COW, 12, 18, true
+    });
+
+    server.send_message(msg);
+
+    ServerMessage received = client.rcv_from_server();
+
+    EXPECT_EQ(received.type, msg.type);
+
+    ASSERT_EQ(received.farm_plots.size(), 1);
+
+    const auto& plot = received.farm_plots[0];
+
+    EXPECT_EQ(plot.cell_x, 10);
+    EXPECT_EQ(plot.cell_y, 15);
+    EXPECT_TRUE(plot.has_crop);
+    EXPECT_EQ(plot.crop_type, ItemType::POTATO);
+    EXPECT_EQ(plot.days_grown, 1);
+    EXPECT_EQ(plot.growth_days, 3);
+    EXPECT_TRUE(plot.needs_water);
+    EXPECT_FALSE(plot.ready_to_harvest);
+
+    ASSERT_EQ(received.animals.size(), 1);
+
+    const auto& animal = received.animals[0];
+
+    EXPECT_EQ(animal.id, 300);
+    EXPECT_EQ(animal.type, AnimalType::COW);
+    EXPECT_EQ(animal.cell_x, 12);
+    EXPECT_EQ(animal.cell_y, 18);
+    EXPECT_TRUE(animal.has_product);
+}
+
+// Verifico los objetos colocados y el contenido de un cofre.
+TEST_F(ProtocolTest, GameStateChest) {
+    ServerMessage msg{};
+    msg.type = MessageType::GAME_STATE;
+    msg.zone = ZoneId::HOUSE_ZONE;
+
+    msg.placed_objects.push_back({
+        10, 15, ItemType::CHEST
+    });
+
+    msg.open_chest = ChestState{
+        10, 15,
+        {{3, ItemType::GOLD, Quality::GOOD, 5}}
+    };
+
+    server.send_message(msg);
+
+    ServerMessage received = client.rcv_from_server();
+
+    EXPECT_EQ(received.type, msg.type);
+
+    ASSERT_EQ(received.placed_objects.size(), 1);
+
+    EXPECT_EQ(received.placed_objects[0].cell_x, 10);
+    EXPECT_EQ(received.placed_objects[0].cell_y, 15);
+    EXPECT_EQ(received.placed_objects[0].type, ItemType::CHEST);
+
+    ASSERT_TRUE(received.open_chest.has_value());
+
+    EXPECT_EQ(received.open_chest->cell_x, 10);
+    EXPECT_EQ(received.open_chest->cell_y, 15);
+
+    ASSERT_EQ(received.open_chest->slot_vector.size(), 1);
+
+    const auto& slot = received.open_chest->slot_vector[0];
+
+    EXPECT_EQ(slot.index, 3);
+    EXPECT_EQ(slot.type, ItemType::GOLD);
+    EXPECT_EQ(slot.quality, Quality::GOOD);
+    EXPECT_EQ(slot.quantity, 5);
+}
+
+// Verifico el estado de un bundle del centro comunitario.
+TEST_F(ProtocolTest, GameStateBundle) {
+    ServerMessage msg{};
+    msg.type = MessageType::GAME_STATE;
+    msg.zone = ZoneId::COMMUNITY_CENTER_ZONE;
+
+    BundleState bundle{};
+    bundle.type = BundleType::CROPS;
+    bundle.completed = false;
+
+    bundle.items.push_back({
+        ItemType::STRAWBERRY, 10, 5
+    });
+
+    msg.open_bundle = bundle;
+
+    server.send_message(msg);
+
+    ServerMessage received = client.rcv_from_server();
+
+    EXPECT_EQ(received.type, msg.type);
+
+    ASSERT_TRUE(received.open_bundle.has_value());
+
+    EXPECT_EQ(received.open_bundle->type, BundleType::CROPS);
+    EXPECT_FALSE(received.open_bundle->completed);
+
+    ASSERT_EQ(received.open_bundle->items.size(), 1);
+
+    const auto& item = received.open_bundle->items[0];
+
+    EXPECT_EQ(item.type, ItemType::STRAWBERRY);
+    EXPECT_EQ(item.required, 10);
+    EXPECT_EQ(item.donated, 5);
+}
+
+// Verifico que se reciban correctamente los proyectiles.
+TEST_F(ProtocolTest, GameStateCombat) {
+    ServerMessage msg{};
+    msg.type = MessageType::GAME_STATE;
+
+    msg.projectiles.push_back({
+        EnemyVariant::BLUE_FLAME, 5.5f, 8.25f
+    });
+
+    server.send_message(msg);
+
+    ServerMessage received = client.rcv_from_server();
+
+    EXPECT_EQ(received.type, msg.type);
+
+    ASSERT_EQ(received.projectiles.size(), 1);
+
+    const auto& projectile = received.projectiles[0];
+
+    EXPECT_EQ(projectile.variant, EnemyVariant::BLUE_FLAME);
+    EXPECT_FLOAT_EQ(projectile.x, 5.5f);
+    EXPECT_FLOAT_EQ(projectile.y, 8.25f);
 }
