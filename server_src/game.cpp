@@ -103,6 +103,12 @@ bool Game::add_player_unlocked(int client_id, const std::string &player_name,
     }
 
     if (players.count(player_name) == 0) {
+
+        // Verifico que haya lugar para un nuevo jugador.
+        if (players.size() >= static_cast<std::size_t>(config.max_players)) {
+            return false;
+        }
+
         if (!world->is_walkable(zone, x, y)) {
             return false;
         }
@@ -1617,11 +1623,19 @@ bool Game::interact_with_merchant_unlocked(int client_id, MerchantType merchant)
 
     Player& player = player_it->second;
 
-    if (player.unconscious || !near_merchant_unlocked(player, merchant)) {
+    if (player.unconscious || !near_merchant_unlocked(player, merchant)
+        || player.energy < config.merchant_energy_cost) {
         return false;
     }
 
     player.active_merchant = merchant;
+
+    player.energy -= config.merchant_energy_cost;
+
+    if (player.energy == 0) {
+        player.unconscious = true;
+        check_day_end_unlocked();
+    }
 
     return true;
 }
