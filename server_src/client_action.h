@@ -1,0 +1,166 @@
+#ifndef CLIENT_ACTION_H
+#define CLIENT_ACTION_H
+
+#include <string>
+
+#include "../common_src/messages.h"
+
+class GameActionHandler;
+
+class ClientAction {
+private:
+  int client_id = -1;
+
+protected:
+  // protected para que las clases hijas puedan acceder a este metodo
+  // ya que el client_id es privado y no queremos que sea publico para todas las
+  // clases
+  int get_client_id() const { return client_id; }
+
+public:
+  void set_client_id(int id) { client_id = id; }
+
+  // virtual sirve para permitir el polimorfismo, es decir,
+  // que podamos llamar a un método de una clase base y que se
+  // ejecute la implementación de la clase hija correspondiente.
+
+  // = 0 indica que es un método puro virtual, es decir,
+  // que no tiene implementación en la clase base y que debe ser implementado en
+  // las clases hijas.
+
+  // ponemos el const para que no se pueda modificar el objeto al que apunta el
+  // puntero,
+  //  es decir, que no se pueda modificar el objeto desde la clase hija
+  virtual void execute(GameActionHandler &handler) const = 0;
+
+  // Destructor virtual: asegura que al destruir un objeto mediante un puntero
+  // a la clase padre, se ejecuten también los destructores de las clases hijas.
+  virtual ~ClientAction() = default;
+};
+
+class MoveAction : public ClientAction {
+private:
+  Direction direction;
+
+public:
+  explicit MoveAction(Direction direction);
+
+  void execute(GameActionHandler &handler) const override;
+};
+
+class JoinAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DisconnectAction : public ClientAction {
+public:
+  void execute(GameActionHandler &handler) const override;
+};
+
+class ChatAction : public ClientAction {
+private:
+    std::string text;
+
+public:
+    explicit ChatAction(std::string text);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class ConfirmNextDayAction : public ClientAction {
+  public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class SelectSlotAction : public ClientAction {
+private:
+    int slot_index;
+
+public:
+    explicit SelectSlotAction(int slot_index);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class EnableMultiplayerAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class CloseChestAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DepositItemAction : public ClientAction {
+private:
+    int slot_index;
+    RemoveMode mode;
+
+public:
+    DepositItemAction(int slot_index, RemoveMode mode);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class WithdrawItemAction : public ClientAction {
+private:
+    int slot_index;
+    RemoveMode mode;
+
+public:
+    WithdrawItemAction(int slot_index, RemoveMode mode);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class CloseBundleAction : public ClientAction {
+public:
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DonateItemAction : public ClientAction {
+private:
+    int slot_index;
+
+public:
+    explicit DonateItemAction(int slot_index);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class DonateMoneyAction : public ClientAction {
+private:
+    int quantity;
+
+public:
+    explicit DonateMoneyAction(int quantity);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+class InteractAction : public ClientAction {
+private:
+    int x;
+    int y;
+
+public:
+    InteractAction(int x, int y);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+
+class RespondGiftAction : public ClientAction {
+private:
+    int gift_id;
+    bool accepted;
+
+public:
+    RespondGiftAction(int gift_id, bool accepted);
+
+    void execute(GameActionHandler& handler) const override;
+};
+
+#endif

@@ -1,0 +1,120 @@
+[jugador]
+vida_inicial = 100
+energia_inicial = 100
+dano_espada = 25
+max_jugadores = 4
+
+[tiempo]
+duracion_dia_segundos = 840
+
+[precios_compra]
+semilla_frutilla = 10
+semilla_cebolla = 5
+semilla_papa = 10
+semilla_calabaza = 20
+cofre = 50
+silla = 20
+barril_cerrado = 25
+barril_espadas = 40
+barril_agua = 25
+caja_1 = 15
+caja_2 = 15
+flores_1 = 10
+flores_2 = 10
+sillon = 30
+maceta = 30
+pozo = 60
+estatua = 80
+viga = 20
+vacas = 80
+gallinas = 20
+
+[precios_venta]
+frutilla = 25
+cebolla = 12
+papa = 18
+calabaza = 50
+carbon = 10
+lapislazuli = 40
+plata = 50
+oro = 80
+leche = 30
+huevo = 3
+vacas = 80
+gallinas = 20
+
+[cultivos.frutilla]
+riegos_por_dia = 2
+dias_crecimiento = 4
+dias_rebrote = 2
+riegos_omitidos_permitidos = 0
+
+[cultivos.cebolla]
+riegos_por_dia = 3
+dias_crecimiento = 2
+dias_rebrote = 0
+riegos_omitidos_permitidos = 0
+
+[cultivos.papa]
+riegos_por_dia = 2
+dias_crecimiento = 3
+dias_rebrote = 0
+riegos_omitidos_permitidos = 1
+
+[cultivos.calabaza]
+riegos_por_dia = 1
+dias_crecimiento = 7
+dias_rebrote = 0
+riegos_omitidos_permitidos = 0
+
+[energia_acciones]
+preparar_tierra = 2
+plantar = 1
+regar = 1
+cosechar = 1
+ordenar_vaca = 1
+recoger_huevo = 1
+hablar_comerciante = 1
+
+[calidad_cultivos]
+minutos_riego_por_punto = 60
+penalizacion_riego_omitido = 10
+minutos_cosecha_por_punto = 80
+
+suerte_min_pct = 85
+suerte_max_pct = 115
+
+umbral_bueno = 50
+umbral_excelente = 65
+umbral_increible = 80
+umbral_perfecta = 95
+
+[traps]
+spike_period = 4
+spike_active_time = 2
+spike_damage = 15
+flame_period = 6
+flame_active_time = 2
+flame_damage = 20
+flame_max_length = 6
+
+[mineria]
+energia_por_golpe = 2
+
+[mineria.golpes]
+carbon = 1
+lapislazuli = 2
+plata = 3
+oro = 4
+
+[mineria.probabilidades]
+rotura_lapislazuli_pct = 15
+manada_plata_pct = 10
+
+[animales.vaca]
+dias_produccion = 2
+max_por_granja = 5
+
+[animales.gallina]
+dias_produccion = 1
+max_por_granja = 10
