@@ -34,6 +34,7 @@ void load_music(const std::string& id, const std::string& path);
 
 void play_sfx(const std::string& id);
 void play_music(ZoneId::Kind& zone, int fade_ms = 500);
+void play_end_screen_music(int fade_ms = 500);
 
 void stop_music();
 

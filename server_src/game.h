@@ -32,6 +32,7 @@
 #include "drop_table.h"
 #include "community_center.h"
 #include "enemy_spawner.h"
+#include "mining_rules.h"
 #include "projectile.h"
 #include "chest.h"
 #include "trap.h"
@@ -72,6 +73,7 @@ struct InteractionResult {
     bool success = false;
     std::optional<MerchantType> merchant = std::nullopt;
     const char* error = nullptr;
+    std::optional<std::string> message = std::nullopt;
 };
 
 struct Player {
@@ -114,6 +116,10 @@ private:
     std::shared_ptr<const InteriorZone> house;
     std::pair<float, float> shared_bed_position;
     GameConfig config;
+    MiningRules mining;
+    std::map<ObjectPos, StaticElementType> ore_index;
+    std::map<ObjectPos, int> ore_hits;
+    std::set<ObjectPos> depleted_ores;
     EnemyConfig enemy_config;
     ItemCatalog item_catalog;
     std::map<MerchantType, std::unique_ptr<Merchant>> merchants;
@@ -146,6 +152,7 @@ private:
     int max_health;
     int max_energy;
     int next_gift_id = 1;
+    std::map<ObjectPos, int> abandoned_chests;
 
     std::optional<ItemType> crop_type_for_seed(ItemType seed_type);
     int generate_luck(int minimum, int maximum);
@@ -160,6 +167,7 @@ private:
     uint32_t get_initial_coins() const;
     bool add_player_unlocked(int client_id, const std::string& player_name,
                              ZoneId zone, float x, float y, const CharacterAppearance& appearance);
+    void traverse_portal_unlocked(const std::string& name, Player& player, const Portal& portal);
     MovementResult move_player_unlocked(const std::string& name, Player& player,
                                         float new_x, float new_y);
 
@@ -192,6 +200,10 @@ private:
     //interacciones con objetos
     bool has_placed_object_unlocked(const ObjectPos& pos) const;
     bool can_place_object_unlocked(const ObjectPos& pos) const;
+    bool is_live_ore_unlocked(const ObjectPos& pos) const;
+    InteractionResult mine_ore_unlocked(int client_id, int x, int y);
+    void spawn_orc_herd_unlocked(const ObjectPos& stone);
+    void reset_cave_ores_unlocked(int level);
     bool is_decoration(ItemType type);
     std::vector<PlacedObjectState> placed_objects_state(ZoneId zone) const;
     bool place_object_unlocked(int client_id, int x, int y);
@@ -266,6 +278,10 @@ private:
     void close_unavailable_gifts_unlocked();
     bool offer_gift_unlocked(int client_id, const std::string& receiver_name);
 
+    //cofres abandonados
+    void create_abandoned_chests();
+    InteractionResult loot_abandoned_chest_unlocked(Player& player, const ObjectPos& pos);
+
 public:
     explicit Game(std::shared_ptr<const World> world, const GameConfig& config,
                   const EnemyConfig& enemy_config);
@@ -329,6 +345,7 @@ public:
     bool cheat_animals(int client_id);
     bool cheat_bundle(int client_id, BundleType type);
     bool cheat_bundles(int client_id);
+    bool cheat_next_level(int client_id);
 
     //regalos
     bool respond_gift(int client_id, int gift_id, bool accepted);
