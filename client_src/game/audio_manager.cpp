@@ -6,6 +6,8 @@
 
 
 AudioManager::AudioManager() : mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 4096) {
+
+    Mix_AllocateChannels(32);
     load_everything();
 }
 

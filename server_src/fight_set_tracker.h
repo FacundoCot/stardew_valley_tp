@@ -17,8 +17,6 @@ private:
     };
 
     std::map<std::string, Presence> presence;   // jugador -> sala actual
-    //std::set<ZoneId> clean_skull_rooms;         // salas con calavera cumplidas
-    //std::set<int> skeleton_levels;              // niveles con esqueleto vencido
     FightSetSaveData progress;
     std::map<int, std::set<bool>> vampire_sexes; // group_id -> sexos vencidos (true = vampira)
     std::map<int, int> orc_groups;              // group_id -> muertes
