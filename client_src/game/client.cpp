@@ -15,6 +15,7 @@
 #include "map_visual.h"
 #include "player_visual.h"
 #include "visual.h"
+#include "game_ender.h"
 
 #include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
@@ -29,7 +30,8 @@ Client::Client(Queue<ServerMessage> &responses, ClientProtocol &protocol_rcv)
       loader(visual.get_renderer()), p_visual(visual.get_renderer(), loader),
       h_and_e(loader), clock(loader), inventory(loader),
       menu_game(visual, loader), chat(visual, loader),
-      e_handler(menu_game, chat), audio() {}
+      e_handler(menu_game, chat), audio(), game_ender(visual, loader), 
+      chest_view(visual, loader, inventory) {}
 
 void Client::run() {
   sender.start();
@@ -80,6 +82,9 @@ void Client::run() {
                    "client_src/data/audio/31. A Golden Star Is Born.mp3");
   audio.load_music("cave_level",
                    "client_src/data/audio/65. Mines (Danger!).mp3");
+  audio.load_music("end_screen",
+                   "client_src/data/audio/39. A Stillness In The Rain (Abigail's Melody).mp3");
+
   audio.set_volume_music(volume_music);
 
   int it = 1;
@@ -109,7 +114,7 @@ void Client::simulate_it(Button &btn, int &it, MapVisual &m_visual) {
   while (SDL_PollEvent(&event)) {
 
     ClientMessage msg = e_handler.get_next_event(event, visual, camera,
-                                                 current_state, btn, m_visual);
+                                                 current_state, btn, m_visual, game_ender, chest_view);
 
     if (e_handler.is_disconnect(event) || msg.type == ActionType::DISCONNECT) {
       was_intentional = true;
@@ -155,6 +160,7 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   visual.set_scale(z);
 
   m_visual.draw_map(zone_player);
+  
 
   for (const PlayerState &p : players) {
     p_visual.draw(p, camera, it);
@@ -165,7 +171,10 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
   float zoom_back = 1.0f;
   visual.set_scale(zoom_back);
 
+  game_ender.display_end_scene();
   clock.draw(visual);
+
+  chest_view.draw();
   inventory.draw_inventory(visual, loader);
   h_and_e.draw(visual);
   m_visual.draw_bundle_interface();
@@ -185,18 +194,25 @@ void Client::render(Button &btn, int &it, MapVisual &m_visual) {
 }
 
 void Client::update(ServerMessage &response, MapVisual &m_visual) {
+  zone_player = response.zone;
+
+  game_ender.update(response);
+  if (game_ender.has_game_end()) {
+    audio.play_end_screen_music();
+  } else {
+    audio.play_music(zone_player.kind);
+  }
 
   m_visual.update(response);
   players = std::move(response.players);
 
   self = response.self_player;
   camera.update_pos(self, BODY_WIDTH * 2, BODY_HEIGHT * 2);
-  zone_player = response.zone;
-  audio.play_music(zone_player.kind);
-
+  
   clock.update_from_server(response.time);
   inventory.update_from_server(response);
   h_and_e.update(response);
+  chest_view.update_from_server(response);
 
   if (current_state == ClientState::PLAYING) {
     if (clock.is_finished(response.time)) {

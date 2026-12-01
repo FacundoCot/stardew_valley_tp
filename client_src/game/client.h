@@ -19,6 +19,8 @@
 #include "menu_in_game.h"
 #include "player_visual.h"
 #include "visual.h"
+#include "game_ender.h"
+#include "chest_view.h"
 
 #include <SDL2pp/Rect.hh>
 #include <vector>
@@ -45,8 +47,10 @@ private:
   ChatView chat;
   EventHandler e_handler;
   AudioManager audio;
+  GameEnder game_ender;
+  ChestView chest_view;  
 
-  ZoneId zone_player = ZoneId::FARM_ZONE;
+  ZoneId zone_player = ZoneId::HOUSE_ZONE;
 
   ClientState current_state = ClientState::PLAYING;
 
