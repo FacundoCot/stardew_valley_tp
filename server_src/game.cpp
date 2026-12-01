@@ -776,26 +776,12 @@ InteractionResult Game::mine_ore_unlocked(int client_id, int x, int y) {
     return {};
   }
 
-  int target_x = static_cast<int>(std::floor(player.x));
-  int target_y = static_cast<int>(std::floor(player.y));
-  switch (player.facing) {
-  case Direction::UP:
-    --target_y;
-    break;
-  case Direction::DOWN:
-    ++target_y;
-    break;
-  case Direction::LEFT:
-    --target_x;
-    break;
-  case Direction::RIGHT:
-    ++target_x;
-    break;
-  case Direction::DEFAULT:
-    return {};
-  }
-  if (target_x != x || target_y != y) {
-    return {};
+  const int player_x = static_cast<int>(std::floor(player.x));
+  const int player_y = static_cast<int>(std::floor(player.y));
+
+  if (std::abs(player_x - x) > 3 ||
+      std::abs(player_y - y) > 3) {
+      return {};
   }
 
   const ObjectPos pos{player.zone, x, y};
@@ -848,6 +834,23 @@ InteractionResult Game::mine_ore_unlocked(int client_id, int x, int y) {
   }
   check_day_end_unlocked();
   return {true, std::nullopt, nullptr, message};
+}
+
+std::vector<OreState> Game::depleted_ores_state(ZoneId zone) const {
+    std::vector<OreState> states;
+
+    for (const auto& pos : depleted_ores) {
+        if (pos.zone != zone) {
+            continue;
+        }
+
+        states.push_back({
+            static_cast<uint16_t>(pos.x),
+            static_cast<uint16_t>(pos.y)
+        });
+    }
+
+    return states;
 }
 
 void Game::add_enemy(std::unique_ptr<Enemy> enemy) {
@@ -998,6 +1001,7 @@ ServerMessage Game::game_state(int client_id) const {
     msg.animals = animal_snapshot();
   }
   msg.placed_objects = placed_objects_state(me.zone);
+  msg.depleted_ores = depleted_ores_state(me.zone);
   msg.open_chest = chest_state(client_id, me);
   const auto bundle = get_open_bundle_unlocked(client_id, me);
   if (bundle) {

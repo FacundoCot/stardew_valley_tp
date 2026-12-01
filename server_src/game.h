@@ -192,6 +192,9 @@ private:
     void apply_trap_damage_unlocked();
 
     
+    std::vector<OreState> depleted_ores_state(ZoneId zone) const;
+
+    
     //interacciones con npcs
     bool is_at_shared_bed_unlocked(const Player& player) const;
     bool near_merchant_unlocked(const Player& player, MerchantType merchant) const;

@@ -48,6 +48,8 @@ private:
   //gifts
   std::shared_ptr<ClientAction> recv_respond_gift();
   void send_gift_state(const std::optional<GiftState>& gift);
+
+  void send_depleted_ores(const std::vector<OreState>& ores);
   
 public:
   explicit ServerProtocol(Socket &skt);
