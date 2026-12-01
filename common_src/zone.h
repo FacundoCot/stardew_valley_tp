@@ -16,7 +16,7 @@ struct Rectangle {
     bool contains_cell(int column, int row) const;
     bool contains(float px, float py) const;
 };
-
+ 
 struct ZoneId {
     enum class Kind {
         FARM = 0,

@@ -26,6 +26,34 @@ static int read_positive_int(const toml::table& data,
     return *value;
 }
 
+static int read_mining_positive_int(const toml::table& data,
+                                    const std::string& section,
+                                    const std::string& key) {
+    auto value = section.empty()
+                     ? data["mineria"][key].value<int>()
+                     : data["mineria"][section][key].value<int>();
+    if (!value || *value <= 0) {
+        const std::string path = section.empty()
+                                     ? key
+                                     : section + "." + key;
+        throw std::runtime_error(
+            "Valor invalido en configuracion: mineria." + path);
+    }
+    return *value;
+}
+
+static int read_mining_percentage(
+        const toml::table& data, const std::string& section,
+        const std::string& key) {
+    auto value = data["mineria"][section][key].value<int>();
+    if (!value || *value < 0 || *value > 100) {
+        throw std::runtime_error(
+            "Valor invalido en configuracion: mineria." + section + "." +
+            key);
+    }
+    return *value;
+}
+
 static int read_animal_int(const toml::table& data,
                            const std::string& animal,
                            const std::string& key) {
@@ -97,6 +125,23 @@ GameConfig GameConfig::load(const std::string& path) {
 
     config.day_duration_seconds =
         read_positive_int(data, "tiempo", "duracion_dia_segundos");
+
+    config.mining.energy_per_hit =
+        read_mining_positive_int(data, "", "energia_por_golpe");
+    config.mining.hits_required = {
+        {ItemType::COAL, read_mining_positive_int(
+            data, "golpes", "carbon")},
+        {ItemType::LAPIS_LAZULI, read_mining_positive_int(
+            data, "golpes", "lapislazuli")},
+        {ItemType::SILVER, read_mining_positive_int(
+            data, "golpes", "plata")},
+        {ItemType::GOLD, read_mining_positive_int(
+            data, "golpes", "oro")}
+    };
+    config.mining.lapis_break_percent = read_mining_percentage(
+        data, "probabilidades", "rotura_lapislazuli_pct");
+    config.mining.silver_herd_percent = read_mining_percentage(
+        data, "probabilidades", "manada_plata_pct");
 
     config.buy_prices = read_price_table(data, "precios_compra");
     config.sell_prices = read_price_table(data, "precios_venta");

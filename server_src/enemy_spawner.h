@@ -1,7 +1,9 @@
 #ifndef ENEMY_SPAWNER_H
 #define ENEMY_SPAWNER_H
 
+#include <functional>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "enemy_config.h"
@@ -21,6 +23,10 @@ public:
     EnemySpawner(Random& rng, const EnemyConfig& config): rng(rng), config(config) {}
     std::vector<std::unique_ptr<Enemy>> populate(ZoneId zone, const CaveLevel& level,
                                                   const World& world);
+    std::vector<std::unique_ptr<Enemy>> spawn_orc_herd(
+        ZoneId zone, const CaveLevel& level,
+        std::pair<float, float> anchor,
+        const std::function<bool(int, int)>& is_blocked);
 };
 
 #endif

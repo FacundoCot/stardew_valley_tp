@@ -20,5 +20,5 @@ public:
     bool is_walkable(ZoneId id, float x, float y) const;
     std::optional<Portal> portal_at(ZoneId id, float x, float y) const;
 };
-
+ 
 #endif

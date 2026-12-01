@@ -1,5 +1,5 @@
-file(GLOB CPP_SOURCES "*.cpp")
-file(GLOB H_SOURCES "*.h")
+file(GLOB CPP_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB H_SOURCES CONFIGURE_DEPENDS "*.h")
 
 target_sources(game_server
     PRIVATE ${CPP_SOURCES} ${H_SOURCES}

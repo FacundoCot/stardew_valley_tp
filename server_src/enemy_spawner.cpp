@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -27,7 +28,9 @@ EnemyStats stats(const EnemyTypeConfig& c) {
 std::vector<std::pair<float, float>> group_positions(
         const CaveLevel& level, const std::pair<float, float>& anchor,
         const std::vector<std::pair<float, float>>& spawn_points,
-        int count, Random& rng) {
+        int count, Random& rng,
+        const std::function<bool(int, int)>& is_blocked,
+        bool fill_with_anchor) {
     constexpr int SPAWN_SEARCH_RADIUS = 2;
     const int anchor_x = static_cast<int>(std::floor(anchor.first));
     const int anchor_y = static_cast<int>(std::floor(anchor.second));
@@ -49,7 +52,7 @@ std::vector<std::pair<float, float>> group_positions(
                     break;
                 }
             }
-            if (!is_other_spawn &&
+            if (!is_other_spawn && !is_blocked(x, y) &&
                 level.is_walkable(position.first, position.second)) {
                 candidates.push_back(position);
             }
@@ -62,7 +65,8 @@ std::vector<std::pair<float, float>> group_positions(
     for (int i = 0; i < count && i < static_cast<int>(candidates.size()); ++i) {
         positions.push_back(candidates[static_cast<size_t>(i)]);
     }
-    while (static_cast<int>(positions.size()) < count) {
+    while (fill_with_anchor &&
+           static_cast<int>(positions.size()) < count) {
         positions.push_back(anchor);
     }
     return positions;
@@ -118,7 +122,8 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
                 const int count = rng.range(config.orc_group_min,
                                             config.orc_group_max);
                 const auto positions = group_positions(
-                    level, anchor, points, count, rng);
+                    level, anchor, points, count, rng,
+                    [](int, int) { return false; }, true);
                 const int group_id = next_group_id++;
                 for (const auto& position : positions) {
                     auto enemy = std::make_unique<Orc>(
@@ -130,7 +135,8 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
             }
             case SpawnCategory::VAMPIRE_PAIR: {
                 const auto positions = group_positions(
-                    level, anchor, points, 2, rng);
+                    level, anchor, points, 2, rng,
+                    [](int, int) { return false; }, true);
                 auto female = std::make_unique<Vampire>(
                     zone, positions[0].first, positions[0].second,
                     stats(config.female_vampire), true);
@@ -157,6 +163,30 @@ std::vector<std::unique_ptr<Enemy>> EnemySpawner::populate(
                     config.skull));
                 break;
         }
+    }
+    return result;
+}
+
+std::vector<std::unique_ptr<Enemy>> EnemySpawner::spawn_orc_herd(
+        ZoneId zone, const CaveLevel& level,
+        std::pair<float, float> anchor,
+        const std::function<bool(int, int)>& is_blocked) {
+    const int count = rng.range(config.orc_group_min, config.orc_group_max);
+    const auto positions = group_positions(
+        level, anchor, level.enemy_spawns(), count, rng, is_blocked, false);
+
+    std::vector<std::unique_ptr<Enemy>> result;
+    if (positions.empty()) {
+        return result;
+    }
+
+    const int group_id = next_group_id++;
+    result.reserve(positions.size());
+    for (const auto& position : positions) {
+        auto enemy = std::make_unique<Orc>(
+            zone, position.first, position.second, stats(config.orc));
+        enemy->set_group_id(group_id);
+        result.push_back(std::move(enemy));
     }
     return result;
 }
