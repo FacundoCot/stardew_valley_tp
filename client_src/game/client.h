@@ -21,6 +21,7 @@
 #include "visual.h"
 #include "game_ender.h"
 #include "chest_view.h"
+#include "gift_receiver.h"
 
 #include <SDL2pp/Rect.hh>
 #include <vector>
@@ -49,6 +50,7 @@ private:
   AudioManager audio;
   GameEnder game_ender;
   ChestView chest_view;  
+  GiftReceiver gift_receiver;
 
   ZoneId zone_player = ZoneId::HOUSE_ZONE;
 

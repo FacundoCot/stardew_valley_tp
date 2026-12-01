@@ -47,7 +47,7 @@ ClientMessage EventHandler::get_event_to_protocol(const SDL_Event &e,
 ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
                                            Camera &camera, ClientState &state,
                                            Button &btn, MapVisual &m_visual, GameEnder& g_ender,
-                                           ChestView& chest_v) {
+                                           ChestView& chest_v, GiftReceiver& g_receiver) {
   ClientMessage msg;
   if (e.type == SDL_QUIT) {
     msg.type = ActionType::DISCONNECT;
@@ -64,6 +64,10 @@ ClientMessage EventHandler::get_next_event(const SDL_Event &e, Visual &visual,
   case (ClientState::PLAYING): {
     if (e.type == SDL_KEYDOWN) {
       change_window_dimension(e, visual, camera);
+    }
+
+    if (g_receiver.has_pending_gift()) {
+      return g_receiver.handle_event(e);
     }
 
     if (g_ender.has_game_end()) {

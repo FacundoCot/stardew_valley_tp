@@ -31,7 +31,7 @@ Client::Client(Queue<ServerMessage> &responses, ClientProtocol &protocol_rcv)
       h_and_e(loader), clock(loader), inventory(loader),
       menu_game(visual, loader), chat(visual, loader),
       e_handler(menu_game, chat), audio(), game_ender(visual, loader), 
-      chest_view(visual, loader, inventory) {}
+      chest_view(visual, loader, inventory), gift_receiver(visual, loader, inventory) {}
 
 void Client::run() {
   sender.start();
@@ -114,7 +114,8 @@ void Client::simulate_it(Button &btn, int &it, MapVisual &m_visual) {
   while (SDL_PollEvent(&event)) {
 
     ClientMessage msg = e_handler.get_next_event(event, visual, camera,
-                                                 current_state, btn, m_visual, game_ender, chest_view);
+                                                 current_state, btn, m_visual, game_ender, 
+                                                 chest_view, gift_receiver);
 
     if (e_handler.is_disconnect(event) || msg.type == ActionType::DISCONNECT) {
       was_intentional = true;

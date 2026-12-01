@@ -124,6 +124,10 @@ private:
        {"furnitures", SDL2pp::Rect(0, 688, 16, 32)}},
       {{ItemType::STATUE, Quality::BASE},
        {"furnitures", SDL2pp::Rect(400, 642, 16, 32)}},
+       {{ItemType::ARMCHAIR, Quality::BASE},
+       {"furnitures", SDL2pp::Rect(0, 254, 47, 38)}},
+       {{ItemType::POTTED_PLANT, Quality::BASE},
+       {"furnitures", SDL2pp::Rect(675, 680, 16, 32)}},
 
       // aset misc
       {{ItemType::BEAM, Quality::BASE}, {"beam", SDL2pp::NullOpt}},

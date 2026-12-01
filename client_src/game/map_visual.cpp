@@ -49,6 +49,7 @@ void MapVisual::draw_map(ZoneId &zone) {
 
 void MapVisual::draw_cave_level(const SerializedZone &zone) {
   for (const SerializedVisualTile &tile : zone.visual_tiles) {
+    
     int dest_x = tile.x * TILE_SIZE - camera.get_rect().x;
     int dest_y = tile.y * TILE_SIZE - camera.get_rect().y;
 
@@ -230,6 +231,8 @@ SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
   case ItemType::FLOWERS_1:
   case ItemType::FLOWERS_2:
   case ItemType::STATUE:
+  case ItemType::POTTED_PLANT:
+  case ItemType::ARMCHAIR:
     return loader.get_texture("furnitures");
 
   case ItemType::BEAM:
@@ -248,6 +251,7 @@ SDL2pp::Texture &MapVisual::get_deco_tex(const ItemType &type) {
     return loader.get_texture("well");
   case ItemType::CHEST:
     return loader.get_texture("chest");
+    
 
   default:
     throw std::runtime_error(
@@ -343,7 +347,7 @@ void MapVisual::draw_village(const SerializedZone &zone) {
 
 const SerializedZone &MapVisual::get_zone(ZoneId &kind) {
   for (const auto &z : world.zones) {
-    if (z.id.kind == kind.kind) {
+    if (z.id == kind) {
       return z;
     }
   }

@@ -74,6 +74,8 @@ private:
       {ItemType::FLOWERS_1, SDL2pp::Rect(223, 688, 16, 32)},
       {ItemType::FLOWERS_2, SDL2pp::Rect(0, 688, 16, 32)},
       {ItemType::STATUE, SDL2pp::Rect(400, 642, 16, 32)},
+      {ItemType::POTTED_PLANT, SDL2pp::Rect(675, 680, 16, 32)},
+      {ItemType::ARMCHAIR, SDL2pp::Rect(0, 254, 47, 38)},
 
       // aset misc
       {ItemType::BEAM, SDL2pp::NullOpt},
