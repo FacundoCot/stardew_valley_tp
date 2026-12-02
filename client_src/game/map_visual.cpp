@@ -104,8 +104,6 @@ void MapVisual::draw_cave_level(const SerializedZone &zone) {
       dest_y -= (dest_h - TILE_SIZE);
     }
 
-
-
     visual.get_renderer().Copy(item.second, item.first, 
                                SDL2pp::Rect(dest_x, dest_y, dest_w, dest_h), 
                                0.0, SDL2pp::NullOpt, flip);

@@ -2,7 +2,7 @@
 
 Trabajo práctico final de **Taller de Programación - Cátedra Veiga (FIUBA)**, segundo cuatrimestre de 2026.
 
-Versión reducida de Stardew Valley, desarrollada en C++20 con SDL2 y Qt, bajo una arquitectura cliente-servidor con un protocolo de comunicación propio. Permite jugar individualmente o en modo multijugador cooperativo, cultivar, criar animales, comerciar, explorar mazmorras y completar el centro comunitario. Incluye un editor de mapas independiente.
+Versión reducida de Stardew Valley, desarrollada en C++20 con SDL2 y Qt, bajo una arquitectura cliente-servidor con un protocolo de comunicación propio. Permite jugar individualmente o en modo multijugador cooperativo, cultivar, criar animales, comerciar, explorar mazmorras y completar el centro comunitario. Incluye un editor de mapas independiente. [Gameplay](https://discord.com/channels/758354783223939092/1558971763705122876/1577470800699727903).
 
 ## Integrantes
 
